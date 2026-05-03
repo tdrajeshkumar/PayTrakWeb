@@ -1,0 +1,38 @@
+@model IReadOnlyList<PayTrakWeb.Business.Dtos.EmployeeDto>
+@{
+    ViewData["Title"] = "Employees";
+}
+
+<section class="page-header">
+    <div>
+        <span class="eyebrow">Repository sample</span>
+        <h1>Employees</h1>
+    </div>
+    <p>This page proves the layered request flow with DTOs reaching the MVC surface.</p>
+</section>
+
+<section class="table-card">
+    <table class="table paytrak-table">
+        <thead>
+            <tr>
+                <th>Id</th>
+                <th>Code</th>
+                <th>Name</th>
+                <th>Department</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var employee in Model)
+            {
+                <tr>
+                    <td>@employee.Id</td>
+                    <td>@employee.EmployeeCode</td>
+                    <td>@employee.Name</td>
+                    <td>@employee.Department</td>
+                    <td><span class="status-pill">@employee.Status</span></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</section>

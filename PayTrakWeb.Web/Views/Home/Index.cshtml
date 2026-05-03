@@ -1,0 +1,60 @@
+@model PayTrakWeb.Web.Models.HomeDashboardViewModel
+@{
+    ViewData["Title"] = "Architecture Shell";
+}
+
+<section class="hero-shell">
+    <div class="hero-copy">
+        <span class="eyebrow">ASP.NET Core 8 MVC shell</span>
+        <h1>Layered for migration, not tangled translation.</h1>
+        <p>
+            This starter keeps the web layer thin and routes all employee reads through
+            <strong>Controller -> Service -> Repository -> Database</strong>.
+        </p>
+        <div class="hero-actions">
+            <a class="btn btn-primary" asp-controller="Employees" asp-action="Index">Open employee slice</a>
+        </div>
+    </div>
+    <div class="hero-panel">
+        <div class="metric-card">
+            <span class="metric-label">Employees surfaced</span>
+            <strong class="metric-value">@Model.EmployeeCount</strong>
+        </div>
+        <div class="metric-card">
+            <span class="metric-label">Active</span>
+            <strong class="metric-value">@Model.ActiveCount</strong>
+        </div>
+    </div>
+</section>
+
+<section class="content-grid">
+    <article class="info-card">
+        <h2>Included crosscutting baseline</h2>
+        <ul>
+            <li>Serilog file logging at the host, service, and repository layers.</li>
+            <li>Global exception middleware for MVC and JSON requests.</li>
+            <li>ADO.NET repository isolation with <code>DataTable</code> mapped to DTOs in business logic.</li>
+            <li>Dependency injection extensions that keep startup composition clean.</li>
+        </ul>
+    </article>
+
+    <article class="info-card">
+        <h2>Sample employee slice</h2>
+        <p>The shell includes a lightweight employee list so the architecture is runnable before a real SQL Server connection is configured.</p>
+        <div class="mini-table">
+            @foreach (var employee in Model.Employees)
+            {
+                <div class="mini-row">
+                    <div>
+                        <strong>@employee.Name</strong>
+                        <span>@employee.EmployeeCode</span>
+                    </div>
+                    <div>
+                        <strong>@employee.Department</strong>
+                        <span>@employee.Status</span>
+                    </div>
+                </div>
+            }
+        </div>
+    </article>
+</section>

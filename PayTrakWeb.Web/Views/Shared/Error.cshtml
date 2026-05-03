@@ -1,0 +1,17 @@
+@model ErrorViewModel
+@{
+    ViewData["Title"] = "Error";
+}
+
+<section class="info-card error-card">
+    <span class="eyebrow">Application error</span>
+    <h1>@Model.Message</h1>
+    <p>The request was intercepted by the global exception middleware so the application can fail in a consistent way.</p>
+
+    @if (Model.ShowRequestId)
+    {
+        <p>
+            <strong>Request ID:</strong> <code>@Model.RequestId</code>
+        </p>
+    }
+</section>
