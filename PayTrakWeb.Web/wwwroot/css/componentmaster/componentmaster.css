@@ -1,0 +1,231 @@
+.componentmaster-page {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    color: #253244;
+}
+
+.componentmaster-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: end;
+    gap: 12px;
+}
+
+.componentmaster-eyebrow {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #9a4d00;
+}
+
+.componentmaster-title {
+    margin: 2px 0 0;
+    font-size: 28px;
+    font-weight: 600;
+    color: #1b2738;
+}
+
+.componentmaster-subtitle {
+    margin: 0;
+    max-width: 540px;
+    font-size: 13px;
+    color: #5c6b7f;
+}
+
+.componentmaster-layout {
+    display: grid;
+    grid-template-columns: minmax(420px, 1.05fr) minmax(520px, 1fr);
+    gap: 14px;
+}
+
+.componentmaster-panel {
+    background: #fff;
+    border: 1px solid #d5dde8;
+    border-radius: 10px;
+    box-shadow: 0 10px 22px rgba(18, 33, 58, 0.05);
+    padding: 14px;
+}
+
+.componentmaster-panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+}
+
+.componentmaster-panel-header h2 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 600;
+}
+
+.componentmaster-panel-header span {
+    font-size: 12px;
+    color: #66758a;
+}
+
+.componentmaster-page .crud-toolbar {
+    margin-bottom: 12px;
+}
+
+.componentmaster-page .crud-toolbar .btn {
+    min-width: 74px;
+}
+
+.componentmaster-form-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px 12px;
+}
+
+.componentmaster-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.componentmaster-field-wide {
+    grid-column: span 2;
+}
+
+.componentmaster-field label,
+.componentmaster-section-title,
+.componentmaster-searchlabel {
+    font-size: 12px;
+    font-weight: 600;
+    color: #314257;
+}
+
+.componentmaster-page .form-control-sm,
+.componentmaster-page .form-select-sm,
+.componentmaster-page .btn-sm {
+    font-size: 12px;
+}
+
+.componentmaster-page .form-control-sm,
+.componentmaster-page .form-select-sm {
+    min-height: 31px;
+}
+
+.componentmaster-input-group {
+    display: grid;
+    grid-template-columns: 1fr 44px;
+    gap: 6px;
+}
+
+.componentmaster-section {
+    margin-top: 14px;
+}
+
+.componentmaster-paygroup-wrap,
+.componentmaster-table-wrap {
+    border: 1px solid #d7e0eb;
+    border-radius: 8px;
+    overflow: scroll;
+    background: #fdfefe;
+    height: 420px;
+    max-height: 420px;
+}
+
+.componentmaster-paygroup-wrap {
+    max-height: 150px;
+    overflow-y: auto;
+}
+
+.componentmaster-paygroup-table,
+.componentmaster-page table th,
+.componentmaster-page table td {
+    padding: 6px 8px;
+    font-size: 12px;
+    vertical-align: middle;
+    white-space: nowrap;
+}
+
+.componentmaster-page table thead th {
+    background: #eef3f8;
+    color: #233145;
+    font-weight: 700;
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    box-shadow: inset 0 -1px 0 #d7e0eb;
+}
+
+.componentmaster-select-col {
+    width: 68px;
+}
+
+.componentmaster-formula-box {
+    min-height: 82px;
+    resize: vertical;
+}
+
+.componentmaster-check-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px 12px;
+}
+
+.componentmaster-check-grid .form-check,
+.componentmaster-section .form-check {
+    margin: 0;
+    font-size: 12px;
+}
+
+.componentmaster-searchbar {
+    display: flex;
+    align-items: center;
+    margin-bottom: 12px;
+}
+
+#componentGrid {
+    min-width: 2400px;
+    margin-bottom: 0;
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+#componentGrid tbody tr {
+    cursor: pointer;
+}
+
+#componentGrid tbody tr:hover {
+    background: #f0f6ff;
+}
+
+#componentGrid tbody tr.selected {
+    background: #dfeefe;
+}
+
+.componentmaster-modal-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.3fr 0.8fr;
+    gap: 12px;
+}
+
+@media (max-width: 1350px) {
+    .componentmaster-layout {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 900px) {
+    .componentmaster-header {
+        flex-direction: column;
+        align-items: start;
+    }
+
+    .componentmaster-form-grid,
+    .componentmaster-check-grid,
+    .componentmaster-searchbar,
+    .componentmaster-modal-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .componentmaster-field-wide {
+        grid-column: span 1;
+    }
+}

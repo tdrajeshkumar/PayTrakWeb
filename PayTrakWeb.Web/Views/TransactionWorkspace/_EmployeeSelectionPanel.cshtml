@@ -1,0 +1,60 @@
+@model PayTrakWeb.Web.ViewModels.Transactions.TransactionWorkspaceViewModel
+
+<section class="transaction-workspace-card transaction-workspace-employee-card">
+    <div class="transaction-workspace-card-header">
+        <div>
+            <h2>Employee Selection</h2>
+            <p>Load employees into the reusable workspace, then save or restore selection state.</p>
+        </div>
+        <div class="transaction-workspace-metrics">
+            <div>
+                <span>Total</span>
+                <strong id="employeeTotalCount">@Model.TotalRecords</strong>
+            </div>
+            <div>
+                <span>Selected</span>
+                <strong id="employeeSelectedCount">@Model.SelectedRecords</strong>
+            </div>
+        </div>
+    </div>
+
+    <div class="transaction-workspace-employee-tools">
+        <div class="transaction-workspace-search">
+            <label for="employeeSearch">Search</label>
+            <input type="text"
+                   id="employeeSearch"
+                   class="form-control form-control-sm"
+                   autocomplete="off"
+                   placeholder="Search by employee code or exact name from the current stored procedure behavior" />
+        </div>
+        <div class="transaction-workspace-employee-actions">
+            <button type="button" class="btn btn-sm btn-primary" id="btnEmployeeSearch">Search</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" id="btnSelectAll">Select All</button>
+        </div>
+    </div>
+
+    <div class="transaction-workspace-employee-layout">
+        <div class="transaction-workspace-employee-grid">
+            <table class="table table-sm table-hover mb-0" id="employeeSelectionTable">
+                <thead>
+                    <tr>
+                        <th class="transaction-workspace-check-col">Select</th>
+                        <th>Employee Code</th>
+                        <th>Employee Name</th>
+                    </tr>
+                </thead>
+                <tbody id="employeeSelectionTableBody">
+                    <tr class="transaction-workspace-empty-row">
+                        <td colspan="3">Use Search to load employees for the selected pay group.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="transaction-workspace-side-toolbar">
+            <button type="button" class="btn btn-sm btn-success" id="btnSaveSelection">Save</button>
+            <button type="button" class="btn btn-sm btn-outline-primary" id="btnLoadSelection">Load</button>
+            <button type="button" class="btn btn-sm btn-outline-warning" id="btnClearSelection">Clear</button>
+            <button type="button" class="btn btn-sm btn-outline-dark" id="btnCloseWorkspace">Close</button>
+        </div>
+    </div>
+</section>

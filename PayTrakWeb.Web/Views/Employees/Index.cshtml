@@ -1,38 +1,133 @@
-@model IReadOnlyList<PayTrakWeb.Business.Dtos.EmployeeDto>
+@model PayTrakWeb.Web.ViewModels.Employees.EmployeeViewModel
 @{
-    ViewData["Title"] = "Employees";
+    ViewData["Title"] = "Employee Details";
 }
 
-<section class="page-header">
-    <div>
-        <span class="eyebrow">Repository sample</span>
-        <h1>Employees</h1>
+@section Styles {
+    <link rel="stylesheet" href="~/lib/datatables/jquery.dataTables.min.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/employees/employee.css" asp-append-version="true" />
+}
+
+<section class="employee-page">
+    <div class="employee-header">
+        <div>
+            <span class="employee-eyebrow">Masters</span>
+            <h1 class="employee-title">Employee Details</h1>
+        </div>
+        <p class="employee-subtitle">Single-hit lookup loading, desktop-style form states, and client-side search/typeahead for employee maintenance.</p>
     </div>
-    <p>This page proves the layered request flow with DTOs reaching the MVC surface.</p>
+
+    <partial name="_AlertMessages" />
+
+    <form id="employeeForm" novalidate>
+        @Html.AntiForgeryToken()
+        <input type="hidden" id="Id" value="0" />
+
+        <div class="employee-layout">
+            <section class="employee-panel employee-form-panel">
+                <div class="employee-panel-header">
+                    <h2>Details</h2>
+                    <span id="employeeModeLabel">Initial</span>
+                </div>
+
+                <div class="employee-toolbar">
+                    <button type="button" class="btn btn-sm btn-outline-primary" id="btnAdd">Add</button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" id="btnEdit">Edit</button>
+                    <button type="button" class="btn btn-sm btn-success" id="btnSave">Save</button>
+                    <button type="button" class="btn btn-sm btn-outline-warning" id="btnCancel">Cancel</button>
+                    <button type="button" class="btn btn-sm btn-outline-info" id="btnClear">Clear</button>
+                </div>
+
+                <div class="employee-header-grid">
+                    <div class="employee-field">
+                        <label for="EmployeeCode">Emp. Code</label>
+                        <input type="text" id="EmployeeCode" class="form-control form-control-sm" data-employee-input maxlength="20" />
+                        <span class="validation-message"></span>
+                    </div>
+                    <div class="employee-field">
+                        <label for="ClientCode">GL Code</label>
+                        <input type="text" id="ClientCode" class="form-control form-control-sm" data-employee-input maxlength="20" />
+                        <span class="validation-message"></span>
+                    </div>
+                    <div class="employee-field">
+                        <label for="ActiveStatusId">Active</label>
+                        <select id="ActiveStatusId" class="form-select form-select-sm" data-employee-input></select>
+                        <span class="validation-message"></span>
+                    </div>
+                </div>
+
+                <ul class="nav nav-tabs employee-tabs" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active" id="personal-tab" data-bs-toggle="tab" data-bs-target="#personal-pane" type="button" role="tab">Personal</button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="official-tab" data-bs-toggle="tab" data-bs-target="#official-pane" type="button" role="tab">Official</button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="applicable-tab" data-bs-toggle="tab" data-bs-target="#applicable-pane" type="button" role="tab">Applicable</button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="common-tab" data-bs-toggle="tab" data-bs-target="#common-pane" type="button" role="tab">Common</button>
+                    </li>
+                </ul>
+
+                <div class="tab-content employee-tab-content">
+                    <div class="tab-pane fade show active" id="personal-pane" role="tabpanel">
+                        <partial name="_PersonalTab" model="Model" />
+                    </div>
+                    <div class="tab-pane fade" id="official-pane" role="tabpanel">
+                        <partial name="_OfficialTab" />
+                    </div>
+                    <div class="tab-pane fade" id="applicable-pane" role="tabpanel">
+                        <partial name="_ApplicableTab" />
+                    </div>
+                    <div class="tab-pane fade" id="common-pane" role="tabpanel">
+                        <partial name="_CommonTab" />
+                    </div>
+                </div>
+            </section>
+
+            <section class="employee-panel employee-grid-panel">
+                <div class="employee-panel-header">
+                    <h2>Search</h2>
+                    <span>Fetch once, filter locally</span>
+                </div>
+
+                <div class="employee-search-actions">
+                    <button type="button" class="btn btn-sm btn-outline-primary" id="btnFetchAll">Fetch All</button>
+                    <div class="employee-search-box">
+                        <label for="txtSearch">Search Name</label>
+                        <input type="text" id="txtSearch" class="form-control form-control-sm" autocomplete="off" placeholder="Type employee code or name" />
+                        <div id="employeeTypeahead" class="employee-typeahead d-none"></div>
+                    </div>
+                </div>
+
+                <div class="employee-table-wrap">
+                    <table id="employeeTable" class="table table-sm table-hover employee-table">
+                        <thead>
+                            <tr>
+                                <th>Code</th>
+                                <th>Name</th>
+                                <th>Department</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+    </form>
 </section>
 
-<section class="table-card">
-    <table class="table paytrak-table">
-        <thead>
-            <tr>
-                <th>Id</th>
-                <th>Code</th>
-                <th>Name</th>
-                <th>Department</th>
-                <th>Status</th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach (var employee in Model)
-            {
-                <tr>
-                    <td>@employee.Id</td>
-                    <td>@employee.EmployeeCode</td>
-                    <td>@employee.Name</td>
-                    <td>@employee.Department</td>
-                    <td><span class="status-pill">@employee.Status</span></td>
-                </tr>
-            }
-        </tbody>
-    </table>
-</section>
+@section Scripts {
+    <script src="~/lib/datatables/jquery.dataTables.min.js" asp-append-version="true"></script>
+    <script src="~/js/common/paytrak.shortcuts.js" asp-append-version="true"></script>
+    <script src="~/js/common/paytrak.common.js" asp-append-version="true"></script>
+    <script src="~/js/common/paytrak.datatable.js" asp-append-version="true"></script>
+    <script src="~/js/employees/employee.validation.js" asp-append-version="true"></script>
+    <script src="~/js/employees/employee.lookup.js" asp-append-version="true"></script>
+    <script src="~/js/employees/employee.grid.js" asp-append-version="true"></script>
+    <script src="~/js/employees/employee.events.js" asp-append-version="true"></script>
+    <script src="~/js/employees/employee.js" asp-append-version="true"></script>
+}

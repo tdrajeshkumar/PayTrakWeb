@@ -9,6 +9,12 @@
     <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.7" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Compile Remove="Dtos\PayGroupComponentDto.cs" />
+    <Compile Remove="Dtos\PayGroupComponentsResponseDto.cs" />
+    <Compile Remove="Dtos\PayGroupSaveRequestDto.cs" />
+  </ItemGroup>
+
   <PropertyGroup>
     <TargetFramework>net8.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>

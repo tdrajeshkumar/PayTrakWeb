@@ -1,0 +1,257 @@
+@model PayTrakWeb.Web.ViewModels.ComponentMaster.ComponentMasterPageViewModel
+@{
+    ViewData["Title"] = "Component Master";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/lib/datatables/jquery.dataTables.min.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/componentmaster/componentmaster.css" asp-append-version="true" />
+}
+
+<section class="componentmaster-page">
+    <div class="componentmaster-header">
+        <div>
+            <span class="componentmaster-eyebrow">Masters</span>
+            <h1 class="componentmaster-title">Component Master</h1>
+        </div>
+        <p class="componentmaster-subtitle">Maintain payroll components, pay group mapping, formula flags, and desktop-style search workflow.</p>
+    </div>
+
+    <partial name="_AlertMessages" />
+
+    <form id="componentMasterForm" novalidate>
+        @Html.AntiForgeryToken()
+        <input type="hidden" id="Id" value="0" />
+
+        <div class="componentmaster-layout">
+            <section class="componentmaster-panel componentmaster-form-panel">
+                <div class="componentmaster-panel-header">
+                    <h2>Details</h2>
+                    <span id="componentModeLabel">View Mode</span>
+                </div>
+
+                <partial name="_CrudToolbar" />
+
+                <div class="componentmaster-form-grid">
+                    <div class="componentmaster-field">
+                        <label for="ShortName">Short Name</label>
+                        <input type="text" id="ShortName" class="form-control form-control-sm" maxlength="50" />
+                        <div class="invalid-feedback"></div>
+                    </div>
+
+                    <div class="componentmaster-field componentmaster-field-wide">
+                        <label for="Name">Description</label>
+                        <input type="text" id="Name" class="form-control form-control-sm" maxlength="100" />
+                        <div class="invalid-feedback"></div>
+                    </div>
+
+                    <div class="componentmaster-field">
+                        <label for="GLCode">GL Code</label>
+                        <input type="text" id="GLCode" class="form-control form-control-sm" maxlength="50" />
+                    </div>
+
+                    <div class="componentmaster-field">
+                        <label for="ComponentTypeId">Component Type</label>
+                        <select id="ComponentTypeId" class="form-select form-select-sm">
+                            <option value="">Select Type</option>
+                            @foreach (var item in Model.ComponentTypes)
+                            {
+                                <option value="@item.Value">@item.Text</option>
+                            }
+                        </select>
+                        <div class="invalid-feedback"></div>
+                    </div>
+
+                    <div class="componentmaster-field">
+                        <label for="DataTypeId">Data Type</label>
+                        <select id="DataTypeId" class="form-select form-select-sm">
+                            <option value="">Select Data Type</option>
+                            @foreach (var item in Model.DataTypes)
+                            {
+                                <option value="@item.Value">@item.Text</option>
+                            }
+                        </select>
+                        <div class="invalid-feedback"></div>
+                    </div>
+
+                    <div class="componentmaster-field">
+                        <label for="CalculationTypeId">Calculation Type</label>
+                        <div class="componentmaster-input-group">
+                            <select id="CalculationTypeId" class="form-select form-select-sm">
+                                <option value="">Select Calculation</option>
+                                @foreach (var item in Model.CalculationTypes)
+                                {
+                                    <option value="@item.Value">@item.Text</option>
+                                }
+                            </select>
+                            <button type="button" class="btn btn-sm btn-outline-primary" id="btnFormula" disabled>...</button>
+                        </div>
+                        <div class="invalid-feedback"></div>
+                    </div>
+
+                    <div class="componentmaster-field componentmaster-field-wide">
+                        <label for="ListValues">List Values</label>
+                        <input type="text" id="ListValues" class="form-control form-control-sm" maxlength="500" />
+                    </div>
+
+                    <div class="componentmaster-field">
+                        <label for="SequenceOrder">Sequence Order</label>
+                        <input type="number" id="SequenceOrder" class="form-control form-control-sm" min="0" step="0.001" />
+                        <div class="invalid-feedback"></div>
+                    </div>
+
+                    <div class="componentmaster-field">
+                        <label for="RoundOffTo">Rounded Off To</label>
+                        <select id="RoundOffTo" class="form-select form-select-sm">
+                            <option value="">Select Rounding</option>
+                            @foreach (var item in Model.RoundOffOptions)
+                            {
+                                <option value="@item.Value">@item.Text</option>
+                            }
+                        </select>
+                        <div class="invalid-feedback"></div>
+                    </div>
+
+                    <div class="componentmaster-field">
+                        <label for="RoundOffValue">Value</label>
+                        <input type="number" id="RoundOffValue" class="form-control form-control-sm" min="0" max="255" />
+                        <div class="invalid-feedback"></div>
+                    </div>
+                </div>
+
+                <div class="componentmaster-section">
+                    <div class="componentmaster-section-title">Pay Group</div>
+                    <div class="componentmaster-paygroup-wrap">
+                        <table class="table table-sm table-bordered componentmaster-paygroup-table" id="payGroupTable">
+                            <thead>
+                                <tr>
+                                    <th class="componentmaster-select-col">Select</th>
+                                    <th>Pay Group</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                    <div class="invalid-feedback d-block" id="payGroupValidationMessage"></div>
+                </div>
+
+                <div class="componentmaster-section">
+                    <div class="componentmaster-section-title">Formula</div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="IsFormulaMultiPayGroup" />
+                        <label class="form-check-label" for="IsFormulaMultiPayGroup">Formula Split Pay Group Wise</label>
+                    </div>
+                    <textarea id="Formula" class="form-control form-control-sm componentmaster-formula-box" rows="3" maxlength="2000"></textarea>
+                    <div class="invalid-feedback d-block" id="formulaValidationMessage"></div>
+                </div>
+
+                <div class="componentmaster-section">
+                    <div class="componentmaster-section-title">Payroll Behavior</div>
+                    <div class="componentmaster-check-grid">
+                        <label class="form-check"><input class="form-check-input" type="checkbox" id="ProRata" /><span class="form-check-label">Pro-rata</span></label>
+                        <label class="form-check"><input class="form-check-input" type="checkbox" id="Arrears" /><span class="form-check-label">Arrears</span></label>
+                        <label class="form-check"><input class="form-check-input" type="checkbox" id="ShowInPaySlip" /><span class="form-check-label">Show In Payslip</span></label>
+                        <label class="form-check"><input class="form-check-input" type="checkbox" id="ShowInPayReg" /><span class="form-check-label">Show In Pay Register</span></label>
+                        <label class="form-check"><input class="form-check-input" type="checkbox" id="AffectedByUnpaid" /><span class="form-check-label">Affected By Unpaid</span></label>
+                        <label class="form-check"><input class="form-check-input" type="checkbox" id="AffectedByHalfPaid" /><span class="form-check-label">Affected By Half Paid</span></label>
+                        <label class="form-check"><input class="form-check-input" type="checkbox" id="AffectedByQtrPaid" /><span class="form-check-label">Affected By Qtr. Paid</span></label>
+                        <label class="form-check"><input class="form-check-input" type="checkbox" id="TakenForEncash" /><span class="form-check-label">Taken For Encashment</span></label>
+                        <label class="form-check"><input class="form-check-input" type="checkbox" id="CarryForward" /><span class="form-check-label">Carry Forward</span></label>
+                        <label class="form-check"><input class="form-check-input" type="checkbox" id="AbstractCtc" /><span class="form-check-label">Abstract / CTC</span></label>
+                        <label class="form-check"><input class="form-check-input" type="checkbox" id="Esi" /><span class="form-check-label">ESI</span></label>
+                        <label class="form-check"><input class="form-check-input" type="checkbox" id="ChkImport" /><span class="form-check-label">Show Import</span></label>
+                    </div>
+                </div>
+            </section>
+
+            <section class="componentmaster-panel componentmaster-grid-panel">
+                <div class="componentmaster-panel-header">
+                    <h2>Search</h2>
+                    <span>Loaded by default, filter as you type</span>
+                </div>
+
+                <div class="componentmaster-searchbar">
+                    <input type="text"
+                           id="txtSearchInTable"
+                           class="form-control form-control-sm"
+                           placeholder="Type to filter components.. Esc to reset" />
+                </div>
+
+                <div class="componentmaster-table-wrap">
+                    <table id="componentGrid" class="table table-sm table-hover">
+                        <thead>
+                            <tr>
+                                <th>Description</th>
+                                <th>Short Name</th>
+                                <th>GL Code</th>
+                                <th>Pro-rata</th>
+                                <th>Arrears</th>
+                                <th>Formula</th>
+                                <th>List Values</th>
+                                <th>Sequence Order</th>
+                                <th>Show In Pay Reg</th>
+                                <th>Abstract / CTC</th>
+                                <th>ESI</th>
+                                <th>Round Off To</th>
+                                <th>Round Off Value</th>
+                                <th>Carry Forward</th>
+                                <th>Show In Payslip</th>
+                                <th>Affected By Unpaid</th>
+                                <th>Affected By Half Paid</th>
+                                <th>Affected By Qtr Paid</th>
+                                <th>Taken For Encash</th>
+                                <th>Chk Import</th>
+                                <th>Formula Multi Pay Group</th>
+                                <th>Component Type</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+    </form>
+</section>
+
+<div class="modal fade" id="componentFormulaModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title fs-5">Formula Builder</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="componentmaster-modal-grid">
+                    <div>
+                        <label class="form-label" for="formulaComponentName">Component</label>
+                        <input type="text" id="formulaComponentName" class="form-control form-control-sm" readonly />
+                    </div>
+                    <div>
+                        <label class="form-label" for="formulaEditor">Formula</label>
+                        <textarea id="formulaEditor" class="form-control form-control-sm" rows="7" maxlength="2000"></textarea>
+                        <div class="invalid-feedback d-block" id="formulaModalMessage"></div>
+                    </div>
+                    <div>
+                        <label class="form-label" for="availableComponents">Available Components</label>
+                        <select id="availableComponents" class="form-select form-select-sm" size="12"></select>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-sm btn-outline-secondary" id="btnInsertComponent">Insert Selected</button>
+                <button type="button" class="btn btn-sm btn-success" id="btnSaveFormula">Save Formula</button>
+                <button type="button" class="btn btn-sm btn-outline-dark" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        window.ComponentMasterConfig = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.ClientConfig));
+    </script>
+    <script src="~/lib/datatables/jquery.dataTables.min.js" asp-append-version="true"></script>
+    <script src="~/js/common/paytrak.shortcuts.js" asp-append-version="true"></script>
+    <script src="~/js/common/paytrak.datatable.js" asp-append-version="true"></script>
+    <script src="~/js/componentmaster/componentmaster.js" asp-append-version="true"></script>
+}

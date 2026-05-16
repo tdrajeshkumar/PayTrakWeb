@@ -1,0 +1,177 @@
+.taxcomponent-page {
+    padding: 12px;
+}
+
+.taxcomponent-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 16px;
+    margin-bottom: 10px;
+}
+
+.taxcomponent-eyebrow {
+    display: inline-block;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #5a6f8c;
+}
+
+.taxcomponent-title {
+    margin: 0;
+    font-size: 1.35rem;
+    color: #20344d;
+}
+
+.taxcomponent-subtitle {
+    margin: 0;
+    font-size: 0.9rem;
+    color: #5b6778;
+}
+
+.taxcomponent-layout {
+    display: grid;
+    grid-template-columns: minmax(420px, 48%) minmax(520px, 1fr);
+    gap: 12px;
+}
+
+.taxcomponent-panel {
+    border: 1px solid #d7dee8;
+    border-radius: 8px;
+    padding: 12px;
+    background: #fff;
+}
+
+.taxcomponent-panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 10px;
+}
+
+.taxcomponent-panel-header h2 {
+    margin: 0;
+    font-size: 1rem;
+    color: #20344d;
+}
+
+.taxcomponent-panel-header span {
+    color: #6b7280;
+    font-size: 0.82rem;
+}
+
+.crud-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 10px;
+}
+
+.alert-host {
+    min-height: 0;
+    margin-bottom: 8px;
+}
+
+.taxcomponent-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.taxcomponent-field label,
+.taxcomponent-formula label {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #344054;
+    margin-bottom: 4px;
+}
+
+.taxcomponent-checks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+    margin: 12px 0 8px;
+}
+
+.taxcomponent-formula {
+    margin-top: 8px;
+}
+
+.taxcomponent-formula-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+}
+
+.taxcomponent-formula-box {
+    font-family: Consolas, "Courier New", monospace;
+}
+
+.taxcomponent-searchbar {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 10px;
+}
+
+.taxcomponent-searchbar input {
+    flex: 1;
+}
+
+.taxcomponent-table-wrap {
+    overflow: auto;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+}
+
+#taxComponentTable {
+    margin-bottom: 0;
+}
+
+#taxComponentTable tbody tr {
+    cursor: pointer;
+}
+
+#taxComponentTable tbody tr.selected {
+    background-color: #dbeafe;
+}
+
+.taxcomponent-modal-grid {
+    display: grid;
+    gap: 10px;
+}
+
+.taxcomponent-grid-panel .dataTables_wrapper {
+    padding: 8px;
+}
+
+.taxcomponent-grid-panel .dataTables_scrollHead,
+.taxcomponent-grid-panel .dataTables_scrollHeadInner,
+.taxcomponent-grid-panel .dataTables_scrollHeadInner table,
+.taxcomponent-grid-panel .dataTables_scrollBody table {
+    min-width: 100%;
+}
+
+.taxcomponent-grid-panel .dataTables_scrollBody {
+    border-top: 1px solid #e2e8f0;
+}
+
+#taxComponentTable th,
+#taxComponentTable td {
+    white-space: nowrap;
+}
+
+.taxcomponent-grid-panel .dataTables_filter,
+.taxcomponent-grid-panel .dataTables_length,
+.taxcomponent-grid-panel .dataTables_info,
+.taxcomponent-grid-panel .dataTables_paginate {
+    display: none;
+}
+
+@media (max-width: 1100px) {
+    .taxcomponent-layout {
+        grid-template-columns: 1fr;
+    }
+}

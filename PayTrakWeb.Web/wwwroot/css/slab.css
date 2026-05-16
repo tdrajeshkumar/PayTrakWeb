@@ -1,0 +1,215 @@
+.slab-container {
+    padding: 10px 12px;
+}
+
+.page-header {
+    display: flex;
+    align-items: center;
+    margin-bottom: 4px;
+}
+
+.module-title {
+    color: #1f3f78;
+    letter-spacing: 0.5px;
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+.top-layout {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 8px;
+}
+
+.left-panel {
+    width: 40%;
+}
+
+.right-panel {
+    width: 60%;
+}
+
+.bottom-layout {
+    width: 100%;
+}
+
+.card {
+    border: 1px solid #dcdcdc;
+    border-radius: 6px;
+    padding: 10px;
+    background: #fff;
+}
+
+.form-group {
+    margin-bottom: 8px;
+}
+
+.section-title {
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+.selected-row {
+    background-color: #d9edf7;
+    cursor: pointer;
+}
+
+.detail-toolbar {
+    margin-bottom: 6px;
+}
+
+.btn-remove-row {
+    min-width: 70px;
+}
+
+.action-toolbar {
+    margin-bottom: 10px;
+    display: flex;
+    gap: 8px;
+}
+
+.action-toolbar-bottom {
+    margin-top: 10px;
+    margin-bottom: 0;
+}
+
+.compact-card {
+    padding: 10px;
+}
+
+.compact-control {
+    min-height: 30px;
+    padding: 4px 8px;
+    font-size: 0.84rem;
+}
+
+.compact-row {
+    display: flex;
+    gap: 8px;
+}
+
+.compact-row .form-group {
+    flex: 1;
+}
+
+.search-panel {
+    margin-bottom: 8px;
+}
+
+.search-controls {
+    display: flex;
+    gap: 6px;
+}
+
+.search-controls .form-control {
+    flex: 1;
+}
+
+.records-grid-wrap {
+    max-height: 260px;
+    overflow-y: auto;
+    border: 1px solid #e6e6e6;
+}
+
+#slabDetailTable th,
+#slabDetailTable td {
+    padding: 6px;
+    vertical-align: middle;
+}
+
+.section-inline {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+#existingRecordsTable tbody tr,
+#existingSlabsTable tbody tr {
+    cursor: pointer;
+}
+
+.records-grid-wrap .dataTables_scrollHead,
+.records-grid-wrap .dataTables_scrollHeadInner,
+.records-grid-wrap .dataTables_scrollHeadInner table,
+.records-grid-wrap .dataTables_scrollBody table,
+.slab-list-card .dataTables_scrollHead,
+.slab-list-card .dataTables_scrollHeadInner,
+.slab-list-card .dataTables_scrollHeadInner table,
+.slab-list-card .dataTables_scrollBody table {
+    min-width: 100%;
+}
+
+.records-grid-wrap .dataTables_scrollBody,
+.slab-list-card .dataTables_scrollBody {
+    border-top: 1px solid #e6e6e6;
+}
+
+#existingRecordsTable th,
+#existingRecordsTable td,
+#existingSlabsTable th,
+#existingSlabsTable td {
+    white-space: nowrap;
+}
+
+.records-grid-wrap .dataTables_wrapper .dataTables_filter,
+.records-grid-wrap .dataTables_wrapper .dataTables_length,
+.records-grid-wrap .dataTables_wrapper .dataTables_info,
+.records-grid-wrap .dataTables_wrapper .dataTables_paginate,
+.slab-list-card .dataTables_wrapper .dataTables_filter,
+.slab-list-card .dataTables_wrapper .dataTables_length,
+.slab-list-card .dataTables_wrapper .dataTables_info,
+.slab-list-card .dataTables_wrapper .dataTables_paginate {
+    display: none;
+}
+
+.slab-modern-page .validation-message {
+    display: block;
+    min-height: 18px;
+    margin-top: 4px;
+    color: #dc3545;
+    font-size: 0.75rem;
+}
+
+.slab-layout-modern {
+    align-items: stretch;
+}
+
+.slab-form-grid-modern {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.slab-ranges-header {
+    margin-top: 8px;
+}
+
+.slab-range-wrap {
+    max-height: 360px;
+}
+
+.slab-remove-button {
+    border: none;
+    background: transparent;
+    color: #dc3545;
+    font-size: 1.15rem;
+    line-height: 1;
+}
+
+.slab-remove-button:hover {
+    color: #a61e2f;
+}
+
+.slab-remove-cell {
+    width: 42px;
+    text-align: center;
+}
+
+@media (max-width: 992px) {
+    .slab-form-grid-modern {
+        grid-template-columns: 1fr;
+    }
+}

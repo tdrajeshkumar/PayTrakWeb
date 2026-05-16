@@ -1,0 +1,152 @@
+@model PayTrakWeb.Web.Models.SlabViewModel
+@using System.Text.Json
+@{
+    ViewData["Title"] = "Slab";
+    var initialSlabJson = JsonSerializer.Serialize(Model.ExistingSlabs);
+    var initialRangesJson = JsonSerializer.Serialize(Model.Ranges);
+    var initialSuccessMessage = TempData["Success"] as string ?? string.Empty;
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/lib/datatables/jquery.dataTables.min.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/employees/employee.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/slab.css" asp-append-version="true" />
+}
+
+<section class="employee-page slab-modern-page">
+    <div class="employee-header">
+        <div>
+            <span class="employee-eyebrow">Setup</span>
+            <h1 class="employee-title">Slab Master</h1>
+        </div>
+        <p class="employee-subtitle">Modernized slab maintenance with local grid filtering, inline editing, and range management on top of the new stored-procedure backend.</p>
+    </div>
+
+    <partial name="_AlertMessages" />
+
+    <form id="slabForm" novalidate>
+        @Html.AntiForgeryToken()
+        <input asp-for="Id" type="hidden" />
+        <input asp-for="SearchText" type="hidden" />
+
+        <div class="employee-layout slab-layout-modern">
+            <section class="employee-panel employee-form-panel">
+                <div class="employee-panel-header">
+                    <h2>Details</h2>
+                    <span id="slabModeLabel">Add Mode</span>
+                </div>
+
+                <div class="employee-toolbar">
+                    <button type="button" class="btn btn-sm btn-outline-primary" id="btnAddSlab">Add</button>
+                    <button type="button" class="btn btn-sm btn-success" id="btnSaveSlab">Save</button>
+                    <button type="button" class="btn btn-sm btn-outline-warning" id="btnCancelSlab">Cancel</button>
+                    <button type="button" class="btn btn-sm btn-outline-info" id="btnClearSlab">Clear</button>
+                    <button type="button" class="btn btn-sm btn-outline-primary" id="addRangeButton">Add Range</button>
+                </div>
+
+                <div class="slab-form-grid-modern">
+                    <div class="employee-field">
+                        <label asp-for="ShortName"></label>
+                        <input asp-for="ShortName" class="form-control form-control-sm" maxlength="100" />
+                        <span class="validation-message" data-valmsg-for="ShortName"></span>
+                    </div>
+                    <div class="employee-field">
+                        <label asp-for="SlabTypeId"></label>
+                        <select asp-for="SlabTypeId" asp-items="Model.SlabTypeList" class="form-select form-select-sm">
+                            <option value="">Select slab type</option>
+                        </select>
+                        <span class="validation-message" data-valmsg-for="SlabTypeId"></span>
+                    </div>
+                    <div class="employee-field">
+                        <label asp-for="Gender"></label>
+                        <select asp-for="Gender" asp-items="Model.GenderList" class="form-select form-select-sm"></select>
+                    </div>
+                </div>
+
+                <div class="employee-panel-header slab-ranges-header">
+                    <h2>Ranges</h2>
+                    <span>Lower / Upper / Value</span>
+                </div>
+
+                <div class="employee-table-wrap slab-range-wrap">
+                    <table class="table table-sm table-hover employee-table" id="rangeTable">
+                        <thead>
+                            <tr>
+                                <th>Lower</th>
+                                <th>Upper</th>
+                                <th>Value</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody id="rangeTableBody"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section class="employee-panel employee-grid-panel">
+                <div class="employee-panel-header">
+                    <h2>Search</h2>
+                    <span>Load once, filter locally</span>
+                </div>
+
+                <div class="employee-search-actions">
+                    <button type="button" class="btn btn-sm btn-outline-primary" id="btnRefreshSlabs">Refresh</button>
+                    <div class="employee-search-box">
+                        <label for="txtSlabSearch">Search Slabs</label>
+                        <input type="text" id="txtSlabSearch" class="form-control form-control-sm" autocomplete="off" value="@Model.SearchText" placeholder="Type short name, type, or gender" />
+                    </div>
+                </div>
+
+                <div class="employee-table-wrap">
+                    <table class="table table-sm table-hover employee-table" id="existingSlabsTable">
+                        <thead>
+                            <tr>
+                                <th>Short Name</th>
+                                <th>Slab Type</th>
+                                <th>Gender</th>
+                                <th>Ranges</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+    </form>
+</section>
+
+<template id="rangeRowTemplate">
+    <tr class="slab-range-row">
+        <td>
+            <input type="number" step="0.01" class="form-control form-control-sm" data-range-field="lower" />
+        </td>
+        <td>
+            <input type="number" step="0.01" class="form-control form-control-sm" data-range-field="upper" />
+        </td>
+        <td>
+            <input type="number" step="0.01" class="form-control form-control-sm" data-range-field="value" />
+        </td>
+        <td class="slab-remove-cell">
+            <button type="button" class="slab-remove-button" data-remove-row>&times;</button>
+        </td>
+    </tr>
+</template>
+
+<script>
+    window.slabPageConfig = {
+        initialSlabs: @Html.Raw(initialSlabJson),
+        initialRanges: @Html.Raw(initialRangesJson),
+        initialSuccessMessage: @Html.Raw(JsonSerializer.Serialize(initialSuccessMessage))
+    };
+</script>
+
+@section Scripts {
+    <script src="~/lib/datatables/jquery.dataTables.min.js" asp-append-version="true"></script>
+    <script src="~/js/common/paytrak.shortcuts.js" asp-append-version="true"></script>
+    <script src="~/js/common/paytrak.common.js" asp-append-version="true"></script>
+    <script src="~/js/common/paytrak.datatable.js" asp-append-version="true"></script>
+    <script src="~/js/slab/slab.validation.js" asp-append-version="true"></script>
+    <script src="~/js/slab/slab.grid.js" asp-append-version="true"></script>
+    <script src="~/js/slab/slab.events.js" asp-append-version="true"></script>
+    <script src="~/js/slab/slab.js" asp-append-version="true"></script>
+}

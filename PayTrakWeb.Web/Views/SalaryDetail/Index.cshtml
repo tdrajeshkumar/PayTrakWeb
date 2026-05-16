@@ -1,0 +1,173 @@
+@model PayTrakWeb.Web.ViewModels.SalaryDetail.SalaryDetailViewModel
+
+@{
+    ViewData["Title"] = Model.Title;
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/lib/datatables/jquery.dataTables.min.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/salary-fixed-earnings.css" asp-append-version="true" />
+}
+
+<section class="salary-fixed-page">
+    <div class="salary-fixed-header">
+        <div>
+            <span class="salary-fixed-eyebrow">@Model.Section</span>
+            <h1 class="salary-fixed-title">@Model.Title</h1>
+        </div>
+    </div>
+
+    <partial name="_AlertMessages" />
+
+    <form id="salaryDetailForm" novalidate>
+        @Html.AntiForgeryToken()
+        <input type="hidden" id="salaryMode" value="@((int)Model.Mode)" />
+
+        <div class="salary-fixed-summary-layout">
+            <section class="salary-fixed-panel salary-fixed-top-panel">
+                <div class="salary-fixed-top-grid">
+                    <div class="salary-fixed-field">
+                        <label for="payGroupId">Pay Group</label>
+                        <select id="payGroupId" class="form-select form-select-sm">
+                            <option value="">Select pay group</option>
+                        </select>
+                    </div>
+                    <div class="salary-fixed-field salary-fixed-field-description">
+                        <label for="payGroupDescription">Description</label>
+                        <input type="text" id="payGroupDescription" class="form-control form-control-sm" readonly />
+                    </div>
+                    <div class="salary-fixed-field">
+                        <label for="wagePeriodFrom">Wage Period From</label>
+                        <input type="text" id="wagePeriodFrom" class="form-control form-control-sm" readonly />
+                    </div>
+                    <div class="salary-fixed-field">
+                        <label for="wagePeriodTo">Wage Period To</label>
+                        <input type="text" id="wagePeriodTo" class="form-control form-control-sm" readonly />
+                    </div>
+                </div>
+            </section>
+
+            <section class="salary-fixed-panel salary-fixed-stats-panel">
+                <div class="salary-fixed-stats-header">
+                    <div class="salary-fixed-panel-stats salary-fixed-panel-stats-employee">
+                        <div class="salary-fixed-stat">
+                            <span class="salary-fixed-stat-label">Loaded</span>
+                            <input type="text" id="loadedRecords" class="form-control form-control-sm" value="0" readonly />
+                        </div>
+                        <div class="salary-fixed-stat">
+                            <span class="salary-fixed-stat-label">Employees</span>
+                            <input type="text" id="employeeRecords" class="form-control form-control-sm" value="0" readonly />
+                        </div>
+                        <div class="salary-fixed-stat">
+                            <span class="salary-fixed-stat-label">Selected</span>
+                            <input type="text" id="selectedRecords" class="form-control form-control-sm" value="0" readonly />
+                        </div>
+                    </div>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" id="btnRefreshEmployees">Refresh</button>
+                </div>
+            </section>
+        </div>
+
+        <div class="salary-fixed-layout">
+            <section class="salary-fixed-panel salary-fixed-salary-panel">
+                <div class="salary-fixed-panel-header">
+                    <h2>Salary Detail Values</h2>
+                    <span id="salaryGridStatus">Run Retrieve to load salary details</span>
+                </div>
+
+                <div class="salary-fixed-search-wrap">
+                    <label for="salaryTableSearch">Search In Table</label>
+                    <input type="text" id="salaryTableSearch" class="form-control form-control-sm" placeholder="Type to filter salary rows or components. Esc to reset" />
+                </div>
+
+                <div class="salary-fixed-table-wrap salary-fixed-salary-wrap">
+                    <table class="table table-sm table-hover salary-fixed-table" id="salaryGridTable">
+                        <thead>
+                            <tr>
+                                <th>Emp Code</th>
+                                <th>Name</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="salary-fixed-empty-row">
+                                <td colspan="2">Use Search to load metadata, then Retrieve to load payroll rows.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section class="salary-fixed-panel salary-fixed-employee-panel">
+                <div class="salary-fixed-panel-header salary-fixed-panel-header-employee salary-fixed-employee-status">
+                    <div class="salary-fixed-inline-field salary-fixed-inline-field-entry">
+                        <label>Entry Type</label>
+                        <div class="salary-fixed-radio-group salary-fixed-radio-group-inline">
+                            <label class="form-check">
+                                <input class="form-check-input" type="radio" name="entryType" value="all" id="entryTypeAll" checked />
+                                <span class="form-check-label">All</span>
+                            </label>
+                            <label class="form-check">
+                                <input class="form-check-input" type="radio" name="entryType" value="selection" id="entryTypeSelection" />
+                                <span class="form-check-label">Selection</span>
+                            </label>
+                        </div>
+                    </div>
+                    <span id="employeeGridStatus">Waiting for retrieval</span>
+                </div>
+
+                <div class="salary-fixed-search-wrap">
+                    <label for="employeeSearch">Employee Search</label>
+                    <input type="text"
+                           id="employeeSearch"
+                           class="form-control form-control-sm"
+                           autocomplete="off"
+                           placeholder="Type EmpCode or employee name. Esc to reset" />
+                </div>
+
+                <div class="salary-fixed-table-toolbar">
+                    <div class="salary-fixed-select-all">
+                        <label class="form-check">
+                            <input class="form-check-input" type="checkbox" id="selectAllEmployees" />
+                            <span class="form-check-label">Select All</span>
+                        </label>
+                    </div>
+                    <button type="button" class="btn btn-sm btn-primary salary-fixed-retrieve-btn" id="btnRetrieve">Retrieve</button>
+                </div>
+
+                <div class="salary-fixed-table-wrap">
+                    <table class="table table-sm table-hover salary-fixed-table" id="employeeGridTable">
+                        <thead>
+                            <tr>
+                                <th class="salary-fixed-select-col">Select</th>
+                                <th>Emp Code</th>
+                                <th>Name</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="salary-fixed-empty-row">
+                                <td colspan="3">Use Search to load employees for the selected pay group.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+
+        <section class="salary-fixed-panel salary-fixed-footer-panel">
+            <div class="salary-fixed-actions">
+                <button type="button" class="btn btn-sm btn-success" id="btnSave">Save</button>
+                <button type="button" class="btn btn-sm btn-outline-primary" id="btnLoad">Load</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary" id="btnClear">Clear</button>
+                <button type="button" class="btn btn-sm btn-outline-dark" id="btnClose">Close</button>
+            </div>
+        </section>
+    </form>
+</section>
+
+@section Scripts {
+    <script src="~/lib/datatables/jquery.dataTables.min.js" asp-append-version="true"></script>
+    <script src="~/js/common/paytrak.shortcuts.js" asp-append-version="true"></script>
+    <script src="~/js/common/paytrak.common.js" asp-append-version="true"></script>
+    <script src="~/js/common/paytrak.datatable.js" asp-append-version="true"></script>
+    <script src="~/js/salary-detail-engine.js" asp-append-version="true"></script>
+}

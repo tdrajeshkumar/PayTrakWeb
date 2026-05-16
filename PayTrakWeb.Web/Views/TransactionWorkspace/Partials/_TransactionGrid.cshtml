@@ -1,0 +1,143 @@
+@model PayTrakWeb.Web.ViewModels.Transactions.Grid.TransactionGridViewModel
+
+@if (Model.Columns.Count == 0)
+{
+    <div class="transaction-workspace-placeholder">
+        <div class="transaction-workspace-placeholder-panel">
+            <h3>Ready For Module Data</h3>
+            <p id="detailPlaceholderText">Choose a pay group, load employees if needed, and use Retrieve to build the metadata-driven payroll grid.</p>
+        </div>
+        <div class="transaction-workspace-placeholder-meta">
+            <div>
+                <span>Columns</span>
+                <strong>Metadata Driven</strong>
+            </div>
+            <div>
+                <span>Rows</span>
+                <strong>Runtime Retrieval</strong>
+            </div>
+            <div>
+                <span>Rendering</span>
+                <strong>Reusable Grid</strong>
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <div class="transaction-workspace-grid-shell"
+         data-total-rows="@Model.TotalRows"
+         data-dirty-row-count="@Model.DirtyRowCount"
+         data-has-dirty-rows="@Model.HasDirtyRows.ToString().ToLowerInvariant()">
+        <div class="transaction-workspace-grid-summary">
+            <div class="transaction-workspace-grid-chip">
+                <span>Rows</span>
+                <strong>@Model.TotalRows</strong>
+            </div>
+            <div class="transaction-workspace-grid-chip">
+                <span>Columns</span>
+                <strong>@Model.Columns.Count</strong>
+            </div>
+            <div class="transaction-workspace-grid-chip transaction-workspace-grid-chip-dirty">
+                <span>Dirty Rows</span>
+                <strong id="transactionGridDirtyRowCount">@Model.DirtyRowCount</strong>
+            </div>
+        </div>
+
+        <div class="transaction-workspace-grid-scroll">
+            <table class="table table-sm table-bordered transaction-workspace-grid-table mb-0">
+                <thead>
+                    <tr>
+                        @foreach (var column in Model.Columns.OrderBy(item => item.DisplayOrder))
+                        {
+                            var headerClass = column.ColumnKey switch
+                            {
+                                "EmployeeCode" => "transaction-workspace-grid-frozen transaction-workspace-grid-code",
+                                "EmployeeName" => "transaction-workspace-grid-frozen transaction-workspace-grid-name",
+                                _ => string.Empty
+                            };
+
+                            <th class="@headerClass"
+                                data-column-key="@column.ColumnKey"
+                                data-editor-type="@column.EditorType"
+                                data-decimal-precision="@column.DecimalPrecision"
+                                data-is-required="@column.IsRequired.ToString().ToLowerInvariant()"
+                                data-min-value="@column.MinValue"
+                                data-max-value="@column.MaxValue"
+                                style="width:@(column.Width)px; min-width:@(column.Width)px;">
+                                @column.HeaderText
+                            </th>
+                        }
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.Rows.Count == 0)
+                    {
+                        <tr class="transaction-workspace-empty-row">
+                            <td colspan="@Model.Columns.Count">No transaction rows were returned for the current retrieval criteria.</td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var row in Model.Rows)
+                        {
+                            <tr data-row-id="@row.RowId"
+                                data-employee-code="@row.EmployeeCode"
+                                data-row-version=""
+                                data-last-modified-on=""
+                                class="@(row.IsDirty ? "transaction-workspace-grid-row dirty-row" : "transaction-workspace-grid-row")">
+                                @foreach (var column in Model.Columns.OrderBy(item => item.DisplayOrder))
+                                {
+                                    row.Cells.TryGetValue(column.ColumnKey, out var cell);
+                                    var cellClass = column.ColumnKey switch
+                                    {
+                                        "EmployeeCode" => "transaction-workspace-grid-frozen transaction-workspace-grid-code",
+                                        "EmployeeName" => "transaction-workspace-grid-frozen transaction-workspace-grid-name",
+                                        _ => string.Empty
+                                    };
+
+                                    <td class="transaction-workspace-grid-cell @cellClass @(cell?.IsDirty == true ? "dirty-cell" : string.Empty)"
+                                        data-row-id="@row.RowId"
+                                        data-cell-id="@cell?.CellId"
+                                        data-column-key="@column.ColumnKey">
+                                        @if (column.IsEditable && cell is not null)
+                                        {
+                                            var inputType = column.EditorType == "date" ? "date" : "text";
+                                            var inputMode = column.EditorType == "number" ? "decimal" : "text";
+
+                                            <input type="@inputType"
+                                                   inputmode="@inputMode"
+                                                   class="form-control form-control-sm transaction-grid-input"
+                                                   value="@cell.DisplayValue"
+                                                   data-cell-id="@cell.CellId"
+                                                   data-row-id="@row.RowId"
+                                                   data-column-key="@column.ColumnKey"
+                                                   data-original-value="@cell.OriginalValue"
+                                                   data-raw-value="@cell.RawValue"
+                                                   data-editor-type="@column.EditorType"
+                                                   data-data-type="@column.DataType"
+                                                   data-decimal-precision="@column.DecimalPrecision"
+                                                   data-is-required="@column.IsRequired.ToString().ToLowerInvariant()"
+                                                   data-min-value="@column.MinValue"
+                                                   data-max-value="@column.MaxValue"
+                                                   autocomplete="off" />
+                                        }
+                                        else
+                                        {
+                                            <span class="transaction-workspace-grid-value">@cell?.DisplayValue</span>
+                                        }
+
+                                        <div class="transaction-workspace-grid-error-message"
+                                             data-validation-for="@cell?.CellId">
+                                            @(cell?.ValidationErrors.FirstOrDefault() ?? string.Empty)
+                                        </div>
+                                    </td>
+                                }
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}

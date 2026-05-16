@@ -1,0 +1,112 @@
+@model PayTrakWeb.Web.ViewModels.Transactions.TransactionWorkspaceViewModel
+
+@{
+    ViewData["Title"] = Model.Title;
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/transaction-workspace.css" asp-append-version="true" />
+}
+
+<section class="transaction-workspace-page">
+    <div class="transaction-workspace-header">
+        <div>
+            <span class="transaction-workspace-eyebrow">@Model.Section</span>
+            <h1 class="transaction-workspace-title">@Model.Title</h1>
+            <p class="transaction-workspace-subtitle">Phase 2 dynamic retrieval foundation with shared filtering, employee selection, and metadata-driven payroll grid rendering.</p>
+        </div>
+    </div>
+
+    <partial name="_AlertMessages" />
+
+    <form id="transactionWorkspaceForm" novalidate>
+        @Html.AntiForgeryToken()
+        <input type="hidden" id="transactionModuleType" value="@Model.Configuration.ModuleType" />
+        <input type="hidden" id="transactionGridDirtySnapshot" value="@Model.GridStateSnapshotJson" />
+
+        <section class="transaction-workspace-card transaction-workspace-filter-card">
+            <div class="transaction-workspace-card-header">
+                <div>
+                    <h2>Workspace Filters</h2>
+                    <p>Shared transaction filters intended to support current and future transaction modules.</p>
+                </div>
+                <div class="transaction-workspace-toolbar">
+                    <button type="button" class="btn btn-sm btn-primary" id="btnLoadEmployees">Search</button>
+                    @if (Model.Configuration.SupportsGridRetrieval)
+                    {
+                        <button type="button" class="btn btn-sm btn-success" id="btnRetrieveGrid">Retrieve</button>
+                    }
+                    @if (Model.Configuration.SupportsGridSave)
+                    {
+                        <button type="button" class="btn btn-sm btn-outline-success" id="btnSaveTransactions">Save Grid</button>
+                    }
+                    <button type="button" class="btn btn-sm btn-outline-secondary" id="btnResetWorkspace">Clear</button>
+                </div>
+            </div>
+
+            <div class="transaction-workspace-filter-grid">
+                <div class="transaction-workspace-field">
+                    <label for="payGroupId">Pay Group</label>
+                    <select id="payGroupId" class="form-select form-select-sm">
+                        <option value="">Select pay group</option>
+                        @foreach (var payGroup in Model.PayGroups)
+                        {
+                            <option value="@payGroup.Id">@payGroup.Name</option>
+                        }
+                    </select>
+                </div>
+                <div class="transaction-workspace-field transaction-workspace-field-wide">
+                    <label for="payGroupDescription">Description</label>
+                    <input type="text" id="payGroupDescription" class="form-control form-control-sm" readonly />
+                </div>
+                <div class="transaction-workspace-field">
+                    <label for="wageDateFrom">Wage From</label>
+                    <input type="text" id="wageDateFrom" class="form-control form-control-sm" readonly />
+                </div>
+                <div class="transaction-workspace-field">
+                    <label for="wageDateTo">Wage To</label>
+                    <input type="text" id="wageDateTo" class="form-control form-control-sm" readonly />
+                </div>
+                <div class="transaction-workspace-field transaction-workspace-entry-field">
+                    <label>Entry Mode</label>
+                    <div class="transaction-workspace-radio-group">
+                        <label class="form-check">
+                            <input class="form-check-input" type="radio" name="entryMode" value="1" checked />
+                            <span class="form-check-label">All</span>
+                        </label>
+                        <label class="form-check">
+                            <input class="form-check-input" type="radio" name="entryMode" value="2" />
+                            <span class="form-check-label">Selection</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="transaction-workspace-main-grid">
+            <section class="transaction-workspace-card transaction-workspace-detail-card">
+                <div class="transaction-workspace-card-header">
+                    <div>
+                        <h2>Transaction Detail Grid</h2>
+                        <p>Runtime columns are built from component metadata so the same renderer can support multiple transaction modules.</p>
+                    </div>
+                </div>
+
+                <div id="transactionGridContainer">
+                    <partial name="Partials/_TransactionGrid" model="Model.Grid" />
+                </div>
+            </section>
+
+            <partial name="_EmployeeSelectionPanel" model="Model" />
+        </div>
+
+    </form>
+</section>
+
+@section Scripts {
+    <script src="~/js/common/paytrak.common.js" asp-append-version="true"></script>
+    <script src="~/js/common/paytrak.shortcuts.js" asp-append-version="true"></script>
+    <script src="~/js/transactions/transaction-grid-validation.js" asp-append-version="true"></script>
+    <script src="~/js/transactions/transaction-grid-state.js" asp-append-version="true"></script>
+    <script src="~/js/transaction-workspace.js" asp-append-version="true"></script>
+}

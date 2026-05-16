@@ -1,0 +1,339 @@
+.salary-fixed-page {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.salary-fixed-header {
+    display: flex;
+    align-items: baseline;
+    gap: 0.75rem;
+    flex-wrap: nowrap;
+}
+
+.salary-fixed-eyebrow {
+    display: inline-block;
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #8a5b21;
+    margin-bottom: 0.3rem;
+}
+
+.salary-fixed-title {
+    margin: 0;
+    font-size: 1.55rem;
+    color: #1f2a37;
+}
+
+.salary-fixed-panel {
+    background: #ffffff;
+    border: 1px solid #d9e2ec;
+    border-radius: 1rem;
+    box-shadow: 0 18px 40px rgba(15, 23, 42, 0.05);
+}
+
+.salary-fixed-top-panel,
+.salary-fixed-footer-panel,
+.salary-fixed-stats-panel {
+    padding: 0.8rem 1rem;
+}
+
+.salary-fixed-summary-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr);
+    gap: 1rem;
+    align-items: end;
+}
+
+.salary-fixed-top-grid {
+    display: grid;
+    grid-template-columns: 0.95fr 1.2fr 0.7fr 0.7fr;
+    gap: 0.6rem;
+    align-items: end;
+}
+
+.salary-fixed-field,
+.salary-fixed-stat {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.salary-fixed-field label,
+.salary-fixed-stat-label {
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: #475569;
+}
+
+.salary-fixed-field-description {
+    min-width: 14rem;
+}
+
+.salary-fixed-top-panel .form-control,
+.salary-fixed-top-panel .form-select {
+    min-height: 2.2rem;
+    padding-top: 0.35rem;
+    padding-bottom: 0.35rem;
+    font-size: 0.95rem;
+}
+
+.salary-fixed-radio-group {
+    display: flex;
+    gap: 0.75rem;
+    padding: 0.4rem 0.65rem;
+    border: 1px solid #ced4da;
+    border-radius: 0.5rem;
+    background: #f8fafc;
+}
+
+.salary-fixed-radio-group-inline {
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    gap: 1rem;
+}
+
+.salary-fixed-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr);
+    gap: 1rem;
+}
+
+.salary-fixed-salary-panel,
+.salary-fixed-employee-panel {
+    padding: 0.85rem 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+}
+
+.salary-fixed-panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+}
+
+.salary-fixed-panel-header-employee {
+    align-items: center;
+}
+
+.salary-fixed-employee-status {
+    margin-bottom: 0.1rem;
+}
+
+.salary-fixed-panel-header h2 {
+    margin: 0;
+    font-size: 0.98rem;
+    color: #1f2937;
+}
+
+.salary-fixed-panel-header span {
+    color: #64748b;
+    font-size: 0.82rem;
+}
+
+.salary-fixed-inline-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+}
+
+.salary-fixed-inline-field label {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: #475569;
+}
+
+.salary-fixed-inline-field-entry {
+    min-width: 14rem;
+}
+
+.salary-fixed-retrieve-btn {
+    min-width: 7.75rem;
+    padding-inline: 0.85rem;
+}
+
+.salary-fixed-retrieve-btn-hidden {
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(-0.15rem);
+}
+
+.salary-fixed-panel-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.5rem;
+}
+
+.salary-fixed-stats-header {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: 0.6rem;
+}
+
+.salary-fixed-search-wrap {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.salary-fixed-select-all {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+}
+
+.salary-fixed-table-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: -0.15rem;
+}
+
+.salary-fixed-table-wrap {
+    overflow: auto;
+    border: 1px solid #e2e8f0;
+    border-radius: 0.85rem;
+    background: #fbfdff;
+}
+
+.salary-fixed-salary-wrap {
+    min-height: 20rem;
+}
+
+.salary-fixed-table {
+    margin-bottom: 0;
+    min-width: 100%;
+}
+
+.salary-fixed-table-wrap .dataTables_wrapper {
+    width: 100%;
+}
+
+.salary-fixed-salary-wrap .dataTables_wrapper,
+.salary-fixed-salary-wrap .dataTables_scroll,
+.salary-fixed-salary-wrap .dataTables_scrollHead,
+.salary-fixed-salary-wrap .dataTables_scrollBody {
+    width: 100% !important;
+}
+
+.salary-fixed-salary-wrap .dataTables_scrollBody {
+    overflow-x: auto !important;
+    overflow-y: auto !important;
+}
+
+.salary-fixed-salary-wrap .dataTables_scrollHeadInner,
+.salary-fixed-salary-wrap table.dataTable {
+    min-width: 100%;
+}
+
+.salary-fixed-table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: #eef4ff;
+    color: #334155;
+    font-weight: 700;
+    white-space: nowrap;
+    text-align: left;
+}
+
+.salary-fixed-table tbody td {
+    vertical-align: middle;
+    white-space: nowrap;
+}
+
+.salary-fixed-empty-row td {
+    text-align: center;
+    color: #64748b;
+    padding: 1.25rem 0.75rem;
+}
+
+.salary-fixed-select-col {
+    width: 4rem;
+    text-align: center;
+}
+
+.salary-fixed-number-cell {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+.salary-fixed-table thead th.salary-fixed-number-cell {
+    text-align: right;
+}
+
+.salary-fixed-component-col {
+    min-width: 9rem;
+}
+
+.salary-fixed-footer-panel {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.75rem;
+    align-items: center;
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+    background: rgba(255, 255, 255, 0.98);
+    backdrop-filter: blur(8px);
+}
+
+.salary-fixed-actions {
+    display: flex;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+}
+
+@media (max-width: 1199px) {
+    .salary-fixed-top-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .salary-fixed-summary-layout,
+    .salary-fixed-layout {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 767px) {
+    .salary-fixed-header {
+        flex-direction: column;
+        flex-wrap: wrap;
+    }
+
+    .salary-fixed-top-grid,
+    .salary-fixed-panel-stats {
+        grid-template-columns: 1fr;
+    }
+
+    .salary-fixed-panel-header,
+    .salary-fixed-table-toolbar,
+    .salary-fixed-stats-header {
+        align-items: stretch;
+    }
+
+    .salary-fixed-stats-header,
+    .salary-fixed-table-toolbar {
+        flex-direction: column;
+    }
+
+    .salary-fixed-footer-panel {
+        align-items: stretch;
+    }
+
+    .salary-fixed-actions {
+        width: 100%;
+    }
+
+    .salary-fixed-actions .btn {
+        flex: 1 1 calc(50% - 0.3rem);
+    }
+}

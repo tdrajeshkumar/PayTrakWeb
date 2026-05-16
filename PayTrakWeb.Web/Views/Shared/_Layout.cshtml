@@ -6,47 +6,145 @@
     <title>@ViewData["Title"] - PayTrak Web</title>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/menu.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/PayTrakWeb.Web.styles.css" asp-append-version="true" />
+    @await RenderSectionAsync("Styles", required: false)
 </head>
 <body>
-    <header class="shell-header">
-        <nav class="navbar navbar-expand-lg">
-            <div class="container shell-nav">
-                <a class="navbar-brand brand-lockup" asp-area="" asp-controller="Home" asp-action="Index">
-                    <span class="brand-mark">PT</span>
-                    <span>PayTrak Web</span>
-                </a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav"
-                        aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="collapse navbar-collapse" id="mainNav">
-                    <ul class="navbar-nav ms-auto">
-                        <li class="nav-item">
-                            <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index">Shell</a>
+    @{
+        var hideNavigation = (ViewData["HideNavigation"] as bool?) == true;
+        var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? string.Empty;
+        var currentAction = ViewContext.RouteData.Values["action"]?.ToString() ?? string.Empty;
+
+        bool IsCurrent(string controller, string action)
+            => string.Equals(currentController, controller, StringComparison.OrdinalIgnoreCase)
+               && string.Equals(currentAction, action, StringComparison.OrdinalIgnoreCase);
+
+        bool IsCurrentController(string controller)
+            => string.Equals(currentController, controller, StringComparison.OrdinalIgnoreCase);
+
+        var isSetupOpen =
+            IsCurrentController("Setup")
+            || IsCurrentController("Slab")
+            || IsCurrentController("PayGroup")
+            || IsCurrentController("ComponentMaster");
+
+        var isMastersOpen = IsCurrentController("Masters") || IsCurrentController("Employees") || IsCurrentController("SalaryDetail");
+        var isTransactionsOpen = IsCurrentController("Transactions") || IsCurrentController("TransactionWorkspace");
+        var isProcessingOpen = IsCurrentController("Processing");
+    }
+
+    @if (!hideNavigation)
+    {
+        <div id="ajaxLoadingBar" class="ajax-loading-bar" aria-hidden="true"></div>
+        <div class="app-shell">
+            <aside class="sidebar" id="sidebar">
+                <div class="sidebar-brand">
+                    <a class="sidebar-title" asp-area="" asp-controller="Home" asp-action="Index">Paytrak</a>
+                </div>
+                <nav class="sidebar-nav" aria-label="Primary">
+                    <ul class="sidebar-menu">
+                        <li class="sidebar-item @(IsCurrent("Menu", "File") ? "is-active" : string.Empty)">
+                            <a asp-controller="Menu" asp-action="File" class="@(IsCurrent("Menu", "File") ? "is-active" : string.Empty)">File</a>
                         </li>
-                        <li class="nav-item">
-                            <a class="nav-link" asp-area="" asp-controller="Employees" asp-action="Index">Employees</a>
+                        <li class="sidebar-item sidebar-group @(isSetupOpen ? "is-open is-active" : string.Empty)">
+                            <button type="button" class="sidebar-link">Setup</button>
+                            <ul class="sidebar-submenu">
+                                <li class="@(IsCurrent("Setup", "Slab") || IsCurrentController("Slab") ? "is-active" : string.Empty)"><a asp-controller="Setup" asp-action="Slab" class="@((IsCurrent("Setup", "Slab") || IsCurrentController("Slab")) ? "is-active" : string.Empty)">Slab</a></li>
+                                <li class="@(IsCurrent("PayGroup", "Index") ? "is-active" : string.Empty)"><a asp-controller="PayGroup" asp-action="Index" class="@(IsCurrent("PayGroup", "Index") ? "is-active" : string.Empty)">Pay Group</a></li>
+                                <li class="@(IsCurrent("ComponentMaster", "Index") ? "is-active" : string.Empty)"><a asp-controller="ComponentMaster" asp-action="Index" class="@(IsCurrent("ComponentMaster", "Index") ? "is-active" : string.Empty)">Component</a></li>
+                                <li class="@(IsCurrent("Setup", "TaxComponent") ? "is-active" : string.Empty)"><a asp-controller="Setup" asp-action="TaxComponent" class="@(IsCurrent("Setup", "TaxComponent") ? "is-active" : string.Empty)">Tax Component</a></li>
+                                <li class="@(IsCurrent("Setup", "MasterScreenMapping") ? "is-active" : string.Empty)"><a asp-controller="Setup" asp-action="MasterScreenMapping" class="@(IsCurrent("Setup", "MasterScreenMapping") ? "is-active" : string.Empty)">Master Screen Mapping</a></li>
+                            </ul>
                         </li>
+                        <li class="sidebar-item sidebar-group @(isMastersOpen ? "is-open is-active" : string.Empty)">
+                            <button type="button" class="sidebar-link">Masters</button>
+                            <ul class="sidebar-submenu">
+                                <li class="@((IsCurrent("Masters", "SalaryDetails") || IsCurrent("SalaryDetail", "FixedEarning")) ? "is-active" : string.Empty)"><a asp-controller="SalaryDetail" asp-action="FixedEarning" class="@((IsCurrent("Masters", "SalaryDetails") || IsCurrent("SalaryDetail", "FixedEarning")) ? "is-active" : string.Empty)">Salary Details - Fixed Earnings</a></li>
+                                <li class="@(IsCurrent("SalaryDetail", "FixedDeduction") ? "is-active" : string.Empty)"><a asp-controller="SalaryDetail" asp-action="FixedDeduction" class="@(IsCurrent("SalaryDetail", "FixedDeduction") ? "is-active" : string.Empty)">Salary Details - Fixed Deductions</a></li>
+                                <li class="@(IsCurrent("SalaryDetail", "FixedOther") ? "is-active" : string.Empty)"><a asp-controller="SalaryDetail" asp-action="FixedOther" class="@(IsCurrent("SalaryDetail", "FixedOther") ? "is-active" : string.Empty)">Salary Details - Fixed Others</a></li>
+                                <li class="@(IsCurrent("Employees", "Index") ? "is-active" : string.Empty)"><a asp-controller="Employees" asp-action="Index" class="@(IsCurrent("Employees", "Index") ? "is-active" : string.Empty)">Employee Details</a></li>
+                            </ul>
+                        </li>
+                        <li class="sidebar-item sidebar-group @(isTransactionsOpen ? "is-open is-active" : string.Empty)">
+                            <button type="button" class="sidebar-link">Transactions</button>
+                            <ul class="sidebar-submenu">
+                                <li class="@((IsCurrentController("TransactionWorkspace") && Context.Request.Query["moduleType"] == "1") ? "is-active" : string.Empty)"><a asp-controller="TransactionWorkspace" asp-action="Index" asp-route-moduleType="1" class="@((IsCurrentController("TransactionWorkspace") && Context.Request.Query["moduleType"] == "1") ? "is-active" : string.Empty)">Salary Details - Variable Earnings</a></li>
+                                <li class="@((IsCurrentController("TransactionWorkspace") && Context.Request.Query["moduleType"] == "2") ? "is-active" : string.Empty)"><a asp-controller="TransactionWorkspace" asp-action="Index" asp-route-moduleType="2" class="@((IsCurrentController("TransactionWorkspace") && Context.Request.Query["moduleType"] == "2") ? "is-active" : string.Empty)">Salary Details - Variable Deductions</a></li>
+                                <li class="@((IsCurrentController("TransactionWorkspace") && Context.Request.Query["moduleType"] == "3") ? "is-active" : string.Empty)"><a asp-controller="TransactionWorkspace" asp-action="Index" asp-route-moduleType="3" class="@((IsCurrentController("TransactionWorkspace") && Context.Request.Query["moduleType"] == "3") ? "is-active" : string.Empty)">Salary Details - Variable Others</a></li>
+                                <li class="@((IsCurrentController("TransactionWorkspace") && Context.Request.Query["moduleType"] == "4") ? "is-active" : string.Empty)"><a asp-controller="TransactionWorkspace" asp-action="Index" asp-route-moduleType="4" class="@((IsCurrentController("TransactionWorkspace") && Context.Request.Query["moduleType"] == "4") ? "is-active" : string.Empty)">Adjustment Entry - Earnings</a></li>
+                                <li class="@((IsCurrentController("TransactionWorkspace") && Context.Request.Query["moduleType"] == "5") ? "is-active" : string.Empty)"><a asp-controller="TransactionWorkspace" asp-action="Index" asp-route-moduleType="5" class="@((IsCurrentController("TransactionWorkspace") && Context.Request.Query["moduleType"] == "5") ? "is-active" : string.Empty)">Adjustment Entry - Deductions</a></li>
+                                <li class="@((IsCurrentController("TransactionWorkspace") && Context.Request.Query["moduleType"] == "6") ? "is-active" : string.Empty)"><a asp-controller="TransactionWorkspace" asp-action="Index" asp-route-moduleType="6" class="@((IsCurrentController("TransactionWorkspace") && Context.Request.Query["moduleType"] == "6") ? "is-active" : string.Empty)">Adjustment Entry - Others</a></li>
+                            </ul>
+                        </li>
+                        <li class="sidebar-item sidebar-group @(isProcessingOpen ? "is-open is-active" : string.Empty)">
+                            <button type="button" class="sidebar-link">Processing</button>
+                            <ul class="sidebar-submenu">
+                                <li class="@(IsCurrent("Processing", "Process") ? "is-active" : string.Empty)"><a asp-controller="Processing" asp-action="Process" class="@(IsCurrent("Processing", "Process") ? "is-active" : string.Empty)">Process</a></li>
+                                <li class="@(IsCurrent("Processing", "ConfirmProcess") ? "is-active" : string.Empty)"><a asp-controller="Processing" asp-action="ConfirmProcess" class="@(IsCurrent("Processing", "ConfirmProcess") ? "is-active" : string.Empty)">Confirm Process</a></li>
+                                <li class="@(IsCurrent("Processing", "RevokeProcess") ? "is-active" : string.Empty)"><a asp-controller="Processing" asp-action="RevokeProcess" class="@(IsCurrent("Processing", "RevokeProcess") ? "is-active" : string.Empty)">Revoke Process</a></li>
+                            </ul>
+                        </li>
+                        <li class="sidebar-item @(IsCurrent("Menu", "Import") ? "is-active" : string.Empty)"><a asp-controller="Menu" asp-action="Import" class="@(IsCurrent("Menu", "Import") ? "is-active" : string.Empty)">Import</a></li>
+                        <li class="sidebar-item @(IsCurrent("Menu", "Utilities") ? "is-active" : string.Empty)"><a asp-controller="Menu" asp-action="Utilities" class="@(IsCurrent("Menu", "Utilities") ? "is-active" : string.Empty)">Utilities</a></li>
+                        <li class="sidebar-item @(IsCurrent("Menu", "Invoice") ? "is-active" : string.Empty)"><a asp-controller="Menu" asp-action="Invoice" class="@(IsCurrent("Menu", "Invoice") ? "is-active" : string.Empty)">Invoice</a></li>
+                        <li class="sidebar-item @(IsCurrent("Menu", "Statutory") ? "is-active" : string.Empty)"><a asp-controller="Menu" asp-action="Statutory" class="@(IsCurrent("Menu", "Statutory") ? "is-active" : string.Empty)">Statutory</a></li>
+                        <li class="sidebar-item @(IsCurrent("Menu", "Reports") ? "is-active" : string.Empty)"><a asp-controller="Menu" asp-action="Reports" class="@(IsCurrent("Menu", "Reports") ? "is-active" : string.Empty)">Reports</a></li>
+                        <li class="sidebar-item @(IsCurrent("Menu", "Window") ? "is-active" : string.Empty)"><a asp-controller="Menu" asp-action="Window" class="@(IsCurrent("Menu", "Window") ? "is-active" : string.Empty)">Window</a></li>
                     </ul>
+                </nav>
+            </aside>
+
+            <div class="main-shell">
+                <header class="topbar">
+                    <div class="topbar-left">
+                        <button class="chrome-icon sidebar-toggle" type="button" aria-expanded="true" aria-controls="sidebar">
+                            <span></span>
+                            <span></span>
+                            <span></span>
+                        </button>
+                        <button class="chrome-icon topbar-grid" type="button" aria-label="Applications">
+                            <span></span>
+                            <span></span>
+                            <span></span>
+                            <span></span>
+                            <span></span>
+                            <span></span>
+                            <span></span>
+                            <span></span>
+                            <span></span>
+                        </button>
+                    </div>
+                    <div class="topbar-right">
+                        <form asp-controller="Account" asp-action="Logout" method="post">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="chrome-icon logout-button" aria-label="Logout">
+                                <span class="logout-glyph">&#11013;</span>
+                            </button>
+                        </form>
+                        <div class="profile-chip">T</div>
+                    </div>
+                </header>
+
+                <div class="page-shell">
+                    <main role="main" class="page-content">
+                        @RenderBody()
+                    </main>
                 </div>
             </div>
-        </nav>
-    </header>
-    <div class="container">
-        <main role="main" class="pb-5">
+        </div>
+    }
+    else
+    {
+        <main role="main">
             @RenderBody()
         </main>
-    </div>
-
-    <footer class="footer">
-        <div class="container">
-            <span>PayTrak Web layered MVC starter</span>
-        </div>
-    </footer>
+    }
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/common/paytrak.loading.js" asp-append-version="true"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="~/js/menu.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

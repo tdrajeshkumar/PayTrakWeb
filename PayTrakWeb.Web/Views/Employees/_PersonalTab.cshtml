@@ -1,0 +1,173 @@
+@model PayTrakWeb.Web.ViewModels.Employees.EmployeeViewModel
+
+<div class="employee-form-grid">
+    <div class="employee-field">
+        <label for="TitleId">Title</label>
+        <select id="TitleId" class="form-select form-select-sm" data-employee-input></select>
+        <span class="validation-message"></span>
+    </div>
+    <div class="employee-field">
+        <label for="FirstName">First Name</label>
+        <input type="text" id="FirstName" class="form-control form-control-sm" data-employee-input maxlength="100" />
+        <span class="validation-message"></span>
+    </div>
+    <div class="employee-field">
+        <label for="MiddleName">Middle Name</label>
+        <input type="text" id="MiddleName" class="form-control form-control-sm" data-employee-input maxlength="100" />
+        <span class="validation-message"></span>
+    </div>
+    <div class="employee-field">
+        <label for="LastName">Last Name</label>
+        <input type="text" id="LastName" class="form-control form-control-sm" data-employee-input maxlength="100" />
+        <span class="validation-message"></span>
+    </div>
+
+    <div class="employee-field">
+        <label for="Dob">DOB</label>
+        <input type="date" id="Dob" class="form-control form-control-sm" data-employee-input />
+        <span class="validation-message"></span>
+    </div>
+    <div class="employee-field">
+        <label for="Doj">DOJ</label>
+        <input type="date" id="Doj" class="form-control form-control-sm" data-employee-input />
+        <span class="validation-message"></span>
+    </div>
+    <div class="employee-field">
+        <label for="JoiningAppliedFrom">Joining Applied From</label>
+        <input type="date" id="JoiningAppliedFrom" class="form-control form-control-sm" data-employee-input />
+        <span class="validation-message"></span>
+    </div>
+    <div class="employee-field employee-field-wide">
+        <label>Gender</label>
+        <div class="employee-inline-options">
+            @foreach (var option in Model.GenderOptions)
+            {
+                <label class="form-check">
+                    <input type="radio" class="form-check-input" name="Gender" value="@option.Value" data-employee-input />
+                    <span class="form-check-label">@option.Text</span>
+                </label>
+            }
+        </div>
+        <span class="validation-message"></span>
+    </div>
+
+    <div class="employee-field">
+        <label for="Dol">Leaving Date</label>
+        <input type="date" id="Dol" class="form-control form-control-sm" data-employee-input />
+        <span class="validation-message"></span>
+    </div>
+    <div class="employee-field">
+        <label for="Dor">Resign Date</label>
+        <input type="date" id="Dor" class="form-control form-control-sm" data-employee-input />
+        <span class="validation-message"></span>
+    </div>
+    <div class="employee-field employee-check-inline">
+        <label class="form-check">
+            <input type="checkbox" id="DolStatus" class="form-check-input" data-employee-input />
+            <span class="form-check-label">Leaving Date Active</span>
+        </label>
+        <label class="form-check">
+            <input type="checkbox" id="DorStatus" class="form-check-input" data-employee-input />
+            <span class="form-check-label">Resign Date Active</span>
+        </label>
+    </div>
+
+    <div class="employee-field">
+        <label for="PayModeId">Pay Mode</label>
+        <select id="PayModeId" class="form-select form-select-sm" data-employee-input></select>
+        <span class="validation-message"></span>
+    </div>
+    <div class="employee-field">
+        <label for="BankId">Bank</label>
+        <select id="BankId" class="form-select form-select-sm" data-employee-input></select>
+        <span class="validation-message"></span>
+    </div>
+    <div class="employee-field">
+        <label for="AccountNo">A/C No</label>
+        <input type="text" id="AccountNo" class="form-control form-control-sm" data-employee-input maxlength="30" />
+        <span class="validation-message"></span>
+    </div>
+    <div class="employee-field">
+        <label for="IfscCode">IFSC Code</label>
+        <input type="text" id="IfscCode" class="form-control form-control-sm text-uppercase" data-employee-input maxlength="20" />
+        <span class="validation-message"></span>
+    </div>
+
+    <div class="employee-field">
+        <label for="PfNo">PF No</label>
+        <input type="text" id="PfNo" class="form-control form-control-sm" data-employee-input maxlength="30" />
+        <span class="validation-message"></span>
+    </div>
+    <div class="employee-field">
+        <label for="UanNo">UAN No</label>
+        <input type="text" id="UanNo" class="form-control form-control-sm" data-employee-input maxlength="30" />
+        <span class="validation-message"></span>
+    </div>
+    <div class="employee-field">
+        <label for="EsiNo">ESI No</label>
+        <input type="text" id="EsiNo" class="form-control form-control-sm" data-employee-input maxlength="30" />
+        <span class="validation-message"></span>
+    </div>
+    <div class="employee-field">
+        <label for="PanNo">PAN No</label>
+        <input type="text" id="PanNo" class="form-control form-control-sm text-uppercase" data-employee-input maxlength="20" />
+        <span class="validation-message"></span>
+    </div>
+    <div class="employee-field">
+        <label for="AadhaarNo">Aadhaar No</label>
+        <input type="text" id="AadhaarNo" class="form-control form-control-sm" data-employee-input maxlength="12" />
+        <span class="validation-message"></span>
+    </div>
+
+    <div class="employee-field">
+        <label for="ReimbursementPayModeId">Reim. Pay Mode</label>
+        <select id="ReimbursementPayModeId" class="form-select form-select-sm" data-employee-input></select>
+        <span class="validation-message"></span>
+    </div>
+    <div class="employee-field">
+        <label for="ReimbursementBankId">Reim. Bank</label>
+        <select id="ReimbursementBankId" class="form-select form-select-sm" data-employee-input></select>
+        <span class="validation-message"></span>
+    </div>
+    <div class="employee-field">
+        <label for="ReimbursementAcNo">Reim. A/C No</label>
+        <input type="text" id="ReimbursementAcNo" class="form-control form-control-sm" data-employee-input maxlength="30" />
+        <span class="validation-message"></span>
+    </div>
+    <div class="employee-field">
+        <label for="ReimbursementIfscCode">Reim. IFSC</label>
+        <input type="text" id="ReimbursementIfscCode" class="form-control form-control-sm text-uppercase" data-employee-input maxlength="20" />
+        <span class="validation-message"></span>
+    </div>
+
+    <div class="employee-field">
+        <label for="IncEffectiveFrom">Inc. Effective From</label>
+        <input type="date" id="IncEffectiveFrom" class="form-control form-control-sm" data-employee-input />
+    </div>
+    <div class="employee-field">
+        <label for="IncAppliedFrom">Inc. Applied From</label>
+        <input type="date" id="IncAppliedFrom" class="form-control form-control-sm" data-employee-input />
+    </div>
+    <div class="employee-field">
+        <label for="FatherName">Father Name</label>
+        <input type="text" id="FatherName" class="form-control form-control-sm" data-employee-input maxlength="150" />
+    </div>
+    <div class="employee-field">
+        <label for="Email">Official Email</label>
+        <input type="email" id="Email" class="form-control form-control-sm" data-employee-input maxlength="150" />
+        <span class="validation-message"></span>
+    </div>
+
+    <div class="employee-field">
+        <label for="MaritalStatusId">Marital Status</label>
+        <select id="MaritalStatusId" class="form-select form-select-sm" data-employee-input></select>
+    </div>
+    <div class="employee-field">
+        <label for="NoOfChildren">No. of Children</label>
+        <input type="number" id="NoOfChildren" class="form-control form-control-sm" data-employee-input min="0" max="20" />
+    </div>
+    <div class="employee-field">
+        <label for="ProcessStatusId">Process Status</label>
+        <select id="ProcessStatusId" class="form-select form-select-sm" data-employee-input></select>
+    </div>
+</div>

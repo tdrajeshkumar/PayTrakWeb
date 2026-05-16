@@ -1,0 +1,16 @@
+@model PayTrakWeb.Web.Models.MenuPageViewModel
+@{
+    ViewData["Title"] = Model.PageTitle;
+}
+
+<section class="page-header">
+    <div>
+        <span class="eyebrow">@Model.Section</span>
+        <h1>@Model.PageTitle</h1>
+    </div>
+    <p>@Model.Description</p>
+</section>
+
+<section class="table-card">
+    <p class="placeholder-copy">This page is intentionally lightweight and can be replaced with the real migrated screen when that workflow is ready.</p>
+</section>

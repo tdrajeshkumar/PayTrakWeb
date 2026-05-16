@@ -1,0 +1,99 @@
+.paygroup-page {
+    padding: 8px 10px;
+}
+
+.paygroup-form-card {
+    min-height: 700px;
+}
+
+.paygroup-page .row {
+    margin-top: 0;
+}
+
+.paygroup-page .card-header {
+    padding: 0.5rem 0.75rem;
+}
+
+.paygroup-page .card-body {
+    padding: 0.75rem;
+}
+
+.component-container {
+    max-height: 400px;
+    overflow-y: auto;
+    border: 1px solid #ccc;
+    padding: 10px;
+}
+
+#payGroupGrid tbody tr {
+    cursor: pointer;
+}
+
+#payGroupGrid tbody tr:hover {
+    background-color: #f5f5f5;
+}
+
+#payGroupGrid tbody tr.selected {
+    background-color: #dbeafe;
+}
+
+.component-item {
+    padding: 4px;
+    border-bottom: 1px solid #f1f1f1;
+}
+
+.component-item:hover {
+    background-color: #f8f8f8;
+}
+
+.paygroup-action-toolbar {
+    margin-top: 8px;
+    display: flex;
+    gap: 8px;
+}
+
+.paygroup-page .dataTables_scrollHead,
+.paygroup-page .dataTables_scrollHeadInner,
+.paygroup-page .dataTables_scrollHeadInner table,
+.paygroup-page .dataTables_scrollBody table {
+    min-width: 100%;
+}
+
+.paygroup-page .dataTables_scrollBody {
+    border-top: 1px solid #dee2e6;
+}
+
+#payGroupGrid th,
+#payGroupGrid td {
+    white-space: nowrap;
+}
+
+.paygroup-page .dataTables_wrapper .dataTables_filter,
+.paygroup-page .dataTables_wrapper .dataTables_length,
+.paygroup-page .dataTables_wrapper .dataTables_info,
+.paygroup-page .dataTables_wrapper .dataTables_paginate {
+    display: none;
+}
+
+.paygroup-wage-option {
+    margin-top: 8px;
+}
+
+.paygroup-radio-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+}
+
+.paygroup-wage-option-fixed {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.paygroup-fixed-days-input {
+    width: 180px;
+    max-width: 100%;
+}

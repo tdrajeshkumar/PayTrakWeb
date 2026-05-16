@@ -1,0 +1,304 @@
+@model PayTrakWeb.ViewModels.Slab.SlabViewModel
+
+@{
+    ViewData["Title"] = "Slab";
+}
+
+@section Styles{
+    <link rel="stylesheet" href="~/lib/datatables/jquery.dataTables.min.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/slab.css" asp-append-version="true" />
+}
+
+<form asp-action="Save"
+      method="post">
+    @Html.AntiForgeryToken()
+
+    <div class="slab-container">
+        <input type="hidden" asp-for="Id" />
+        <div asp-validation-summary="All"
+             class="text-danger">
+        </div>
+
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success">
+                @TempData["SuccessMessage"]
+            </div>
+        }
+
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="alert alert-danger">
+                @TempData["ErrorMessage"]
+            </div>
+        }
+
+        <div class="page-header">
+            <h5 class="module-title">Slab Master</h5>
+        </div>
+
+        <div class="top-layout">
+            <div class="left-panel">
+                <div class="card compact-card">
+                    <div class="form-group">
+                        <label>PT Location</label>
+                        <select asp-for="PTLocationId" asp-items="Model.PTLocations" class="form-control compact-control"></select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Short Name</label>
+                        @if (Model.Id > 0)
+                        {
+                            <input asp-for="ShortName"
+                                   class="form-control compact-control"
+                                   readonly />
+                        }
+                        else
+                        {
+                            <input asp-for="ShortName"
+                                   class="form-control compact-control" />
+                        }
+                    </div>
+
+                    <div class="form-group">
+                        <label>Description</label>
+                        <input asp-for="Name" class="form-control compact-control" />
+                    </div>
+
+                    <div class="compact-row">
+                        <div class="form-group">
+                            <label>Slab Type</label>
+                            <select asp-for="SlabType" asp-items="Model.SlabTypes" class="form-control compact-control"></select>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Purpose</label>
+                            <select asp-for="Purpose" asp-items="Model.PurposeList" class="form-control compact-control"></select>
+                        </div>
+                    </div>
+
+                    <div class="compact-row">
+                        <div class="form-group">
+                            <label>Month 1</label>
+                            <select asp-for="Month1" asp-items="Model.Months" class="form-control compact-control"></select>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Month 2</label>
+                            <select asp-for="Month2" asp-items="Model.Months" class="form-control compact-control"></select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="right-panel">
+                <div class="card compact-card">
+                    <div class="section-title">
+                        Existing Records
+                    </div>
+
+                    <div class="search-panel">
+                        <div class="search-controls">
+                            <input type="text"
+                                   id="txtGridSearch"
+                                   class="form-control compact-control"
+                                   placeholder="Type to filter slabs.. Esc to reset" />
+                        </div>
+                    </div>
+
+                    <div class="records-grid-wrap">
+                        <table id="existingRecordsTable"
+                               class="table table-sm table-bordered table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Short Name</th>
+                                    <th>Type</th>
+                                    <th>Month1</th>
+                                    <th>Month2</th>
+                                    <th>Purpose</th>
+                                </tr>
+                            </thead>
+
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="bottom-layout">
+            <div class="card compact-card">
+                <div class="section-title section-inline">
+                    <span>Slab Details</span>
+                    <button type="button"
+                            id="btnAddRow"
+                            class="btn btn-primary btn-sm">
+                        Add Row
+                    </button>
+                </div>
+
+                <table class="table table-sm table-bordered" id="slabDetailTable">
+                    <thead>
+                        <tr>
+                            <th>Lower</th>
+                            <th>Higher</th>
+                            <th>PAge</th>
+                            <th>Value</th>
+                            <th>Gender</th>
+                            <th>MinAge</th>
+                            <th>MaxAge</th>
+                            <th>Employee Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="slabDetailBody">
+                        @for (int i = 0; i < Model.SlabDetails.Count; i++)
+                        {
+                            <tr class="detail-row">
+                                <td>
+                                    <input type="hidden"
+                                           asp-for="SlabDetails[i].Id"
+                                           class="detail-id" />
+                                    <input type="hidden"
+                                           asp-for="SlabDetails[i].SlabId" />
+                                    <input type="hidden"
+                                           asp-for="SlabDetails[i].IsToBeDeleted"
+                                           class="delete-flag" />
+                                    <input asp-for="SlabDetails[i].Lower" class="form-control compact-control" />
+                                </td>
+
+                                <td>
+                                    <input asp-for="SlabDetails[i].Higher" class="form-control compact-control" />
+                                </td>
+
+                                <td>
+                                    <input asp-for="SlabDetails[i].PAge" class="form-control compact-control" />
+                                </td>
+
+                                <td>
+                                    <input asp-for="SlabDetails[i].Value" class="form-control compact-control" />
+                                </td>
+
+                                <td>
+                                    <select asp-for="SlabDetails[i].Gender" class="form-control compact-control">
+                                        <option value="">All</option>
+                                        <option value="M">Male</option>
+                                        <option value="F">Female</option>
+                                    </select>
+                                </td>
+
+                                <td>
+                                    <input asp-for="SlabDetails[i].MinAge" class="form-control compact-control" />
+                                </td>
+
+                                <td>
+                                    <input asp-for="SlabDetails[i].MaxAge" class="form-control compact-control" />
+                                </td>
+
+                                <td>
+                                    <select asp-for="SlabDetails[i].EmployeeStatusId"
+                                            asp-items="Model.EmployeeStatuses"
+                                            class="form-control compact-control">
+                                    </select>
+                                </td>
+
+                                <td>
+                                    <button type="button"
+                                            class="btn btn-danger btn-sm btn-remove-row">
+                                        Remove
+                                    </button>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+
+                <script type="text/template" id="detailRowTemplate">
+                    <tr class="detail-row">
+                        <td>
+                            <input type="hidden"
+                                   name="SlabDetails[__index__].Id"
+                                   value="0"
+                                   class="detail-id" />
+                            <input type="hidden"
+                                   name="SlabDetails[__index__].SlabId"
+                                   value="0" />
+                            <input type="hidden"
+                                   name="SlabDetails[__index__].IsToBeDeleted"
+                                   value="false"
+                                   class="delete-flag" />
+                            <input name="SlabDetails[__index__].Lower"
+                                   class="form-control compact-control" />
+                        </td>
+                        <td>
+                            <input name="SlabDetails[__index__].Higher"
+                                   class="form-control compact-control" />
+                        </td>
+                        <td>
+                            <input name="SlabDetails[__index__].PAge"
+                                   class="form-control compact-control" />
+                        </td>
+                        <td>
+                            <input name="SlabDetails[__index__].Value"
+                                   class="form-control compact-control" />
+                        </td>
+                        <td>
+                            <select name="SlabDetails[__index__].Gender"
+                                    class="form-control compact-control">
+                                <option value="">All</option>
+                                <option value="M">Male</option>
+                                <option value="F">Female</option>
+                            </select>
+                        </td>
+                        <td>
+                            <input name="SlabDetails[__index__].MinAge"
+                                   class="form-control compact-control" />
+                        </td>
+                        <td>
+                            <input name="SlabDetails[__index__].MaxAge"
+                                   class="form-control compact-control" />
+                        </td>
+                        <td>
+                            <select name="SlabDetails[__index__].EmployeeStatusId"
+                                    class="form-control compact-control">
+                                @foreach (var item in Model.EmployeeStatuses)
+                                {
+                                    <option value="@item.Value">
+                                        @item.Text
+                                    </option>
+                                }
+                            </select>
+                        </td>
+                        <td>
+                            <button type="button"
+                                    class="btn btn-danger btn-sm btn-remove-row">
+                                Remove
+                            </button>
+                        </td>
+                    </tr>
+                </script>
+
+                <div class="action-toolbar action-toolbar-bottom">
+                    <button type="submit"
+                            class="btn btn-success">
+                        Save
+                    </button>
+
+                    <a asp-action="Index"
+                       class="btn btn-secondary">
+                        Clear
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+
+@section Scripts{
+    <script src="~/lib/datatables/jquery.dataTables.min.js" asp-append-version="true"></script>
+    <script src="~/js/common/paytrak.datatable.js" asp-append-version="true"></script>
+    <script src="~/js/slab.js" asp-append-version="true"></script>
+    <partial name="_ValidationScriptsPartial" />
+}

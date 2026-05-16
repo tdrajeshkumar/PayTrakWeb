@@ -1,26 +1,17 @@
 using Microsoft.AspNetCore.Mvc;
-using PayTrakWeb.Business.Abstractions;
+using PayTrakWeb.Web.Infrastructure;
 using PayTrakWeb.Web.Models;
 
 namespace PayTrakWeb.Web.Controllers;
 
+[RequireLogin]
 public class HomeController : Controller
 {
-    private readonly IEmployeeService _employeeService;
-
-    public HomeController(IEmployeeService employeeService)
+    public IActionResult Index()
     {
-        _employeeService = employeeService;
-    }
-
-    public async Task<IActionResult> Index(CancellationToken cancellationToken)
-    {
-        var employees = await _employeeService.GetEmployeesAsync(cancellationToken);
         var model = new HomeDashboardViewModel
         {
-            EmployeeCount = employees.Count,
-            ActiveCount = employees.Count(employee => employee.Status.Equals("Active", StringComparison.OrdinalIgnoreCase)),
-            Employees = employees.Take(3).ToList()
+            Username = HttpContext.Session.GetString(SessionKeys.Username) ?? "protel"
         };
 
         return View(model);

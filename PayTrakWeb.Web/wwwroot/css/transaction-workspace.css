@@ -1,0 +1,468 @@
+.transaction-workspace-page {
+    display: grid;
+    gap: 1.25rem;
+}
+
+.transaction-workspace-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+}
+
+.transaction-workspace-eyebrow {
+    display: inline-block;
+    margin-bottom: 0.35rem;
+    color: #6c757d;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.transaction-workspace-title {
+    margin: 0;
+    color: #1f2a37;
+    font-size: 1.9rem;
+    font-weight: 700;
+}
+
+.transaction-workspace-subtitle {
+    margin: 0.45rem 0 0;
+    max-width: 62rem;
+    color: #52606d;
+}
+
+.transaction-workspace-card {
+    background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+    border: 1px solid #d8e1ea;
+    border-radius: 1rem;
+    box-shadow: 0 18px 40px rgba(15, 23, 42, 0.05);
+}
+
+.transaction-workspace-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+    padding: 1.15rem 1.25rem 0;
+}
+
+.transaction-workspace-card-header h2 {
+    margin: 0;
+    color: #1f2a37;
+    font-size: 1.1rem;
+    font-weight: 700;
+}
+
+.transaction-workspace-card-header p {
+    margin: 0.35rem 0 0;
+    color: #66758a;
+    font-size: 0.9rem;
+}
+
+.transaction-workspace-filter-card {
+    padding-bottom: 1.2rem;
+}
+
+.transaction-workspace-filter-grid {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 1rem;
+    padding: 1.25rem;
+}
+
+.transaction-workspace-field {
+    grid-column: span 3;
+}
+
+.transaction-workspace-field-wide {
+    grid-column: span 4;
+}
+
+.transaction-workspace-entry-field {
+    grid-column: span 2;
+}
+
+.transaction-workspace-field label {
+    display: inline-block;
+    margin-bottom: 0.4rem;
+    color: #344054;
+    font-size: 0.82rem;
+    font-weight: 600;
+}
+
+.transaction-workspace-radio-group {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    min-height: 31px;
+    padding: 0.3rem 0;
+}
+
+.transaction-workspace-main-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(24rem, 0.95fr);
+    gap: 1.25rem;
+}
+
+.transaction-workspace-detail-card,
+.transaction-workspace-employee-card {
+    min-height: 32rem;
+}
+
+.transaction-workspace-placeholder {
+    display: grid;
+    gap: 1rem;
+    padding: 1.25rem;
+}
+
+.transaction-workspace-grid-shell {
+    display: grid;
+    gap: 0.9rem;
+    padding: 1.25rem;
+}
+
+.transaction-workspace-grid-summary {
+    display: flex;
+    gap: 0.75rem;
+    justify-content: flex-end;
+}
+
+.transaction-workspace-grid-chip {
+    min-width: 7rem;
+    padding: 0.75rem 0.9rem;
+    border: 1px solid #d9e4ee;
+    border-radius: 0.85rem;
+    background: #fff;
+}
+
+.transaction-workspace-grid-chip span {
+    display: block;
+    color: #66758a;
+    font-size: 0.76rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+}
+
+.transaction-workspace-grid-chip strong {
+    display: block;
+    margin-top: 0.25rem;
+    color: #12344d;
+    font-size: 1rem;
+}
+
+.transaction-workspace-grid-chip-dirty strong {
+    color: #9a6700;
+}
+
+.transaction-workspace-grid-scroll {
+    overflow: auto;
+    max-height: 70vh;
+    border: 1px solid #d9e4ee;
+    border-radius: 0.95rem;
+    background: #fff;
+}
+
+.transaction-workspace-grid-table {
+    min-width: max-content;
+    font-size: 0.84rem;
+}
+
+.transaction-workspace-grid-table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    background: #eff5fa;
+    color: #183b56;
+    white-space: nowrap;
+}
+
+.transaction-workspace-grid-table td,
+.transaction-workspace-grid-table th {
+    padding: 0.45rem 0.55rem;
+    vertical-align: middle;
+    white-space: nowrap;
+}
+
+.transaction-workspace-grid-value {
+    display: inline-block;
+    min-width: 2rem;
+}
+
+.transaction-workspace-grid-row {
+    transition: background-color 0.15s ease;
+}
+
+.transaction-workspace-grid-frozen {
+    position: sticky;
+    z-index: 2;
+    background: #fff;
+}
+
+.transaction-workspace-grid-table thead .transaction-workspace-grid-frozen {
+    z-index: 4;
+    background: #eff5fa;
+}
+
+.transaction-workspace-grid-code {
+    left: 0;
+}
+
+.transaction-workspace-grid-name {
+    left: 160px;
+}
+
+.transaction-workspace-grid-cell {
+    position: relative;
+}
+
+.transaction-grid-input {
+    min-width: 5.8rem;
+    padding: 0.22rem 0.4rem;
+    border-color: #d0dae5;
+    font-size: 0.82rem;
+    line-height: 1.25;
+    text-align: right;
+}
+
+.transaction-grid-input:focus {
+    border-color: #0d6efd;
+    box-shadow: 0 0 0 0.12rem rgba(13, 110, 253, 0.12);
+}
+
+.transaction-workspace-grid-error-message {
+    min-height: 0.85rem;
+    margin-top: 0.15rem;
+    color: #b42318;
+    font-size: 0.68rem;
+    line-height: 1.2;
+}
+
+.dirty-cell {
+    background-color: #fff7d6 !important;
+}
+
+.dirty-row td {
+    background-image: linear-gradient(90deg, rgba(255, 193, 7, 0.12), rgba(255, 193, 7, 0));
+}
+
+.dirty-row td:first-child {
+    box-shadow: inset 4px 0 0 #f59e0b;
+}
+
+.input-validation-error {
+    border-color: #dc3545 !important;
+    background-color: #fff5f5;
+}
+
+.transaction-workspace-grid-loading-panel {
+    margin: 1.25rem;
+    padding: 3rem 1.5rem;
+    border: 1px dashed #b8c7d8;
+    border-radius: 1rem;
+    background:
+        radial-gradient(circle at top right, rgba(26, 95, 122, 0.12), transparent 35%),
+        linear-gradient(135deg, #f8fbfd 0%, #eef4f8 100%);
+    color: #183b56;
+    font-weight: 600;
+    text-align: center;
+}
+
+.transaction-workspace-placeholder-panel {
+    display: grid;
+    place-items: center;
+    min-height: 18rem;
+    border: 1px dashed #b8c7d8;
+    border-radius: 1rem;
+    background:
+        radial-gradient(circle at top right, rgba(26, 95, 122, 0.12), transparent 35%),
+        linear-gradient(135deg, #f8fbfd 0%, #eef4f8 100%);
+    text-align: center;
+}
+
+.transaction-workspace-placeholder-panel h3 {
+    margin: 0 0 0.65rem;
+    color: #183b56;
+    font-size: 1.2rem;
+}
+
+.transaction-workspace-placeholder-panel p {
+    max-width: 32rem;
+    margin: 0;
+    color: #52606d;
+}
+
+.transaction-workspace-placeholder-meta {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.75rem;
+}
+
+.transaction-workspace-placeholder-meta div,
+.transaction-workspace-metrics div {
+    padding: 0.85rem 1rem;
+    border: 1px solid #d9e4ee;
+    border-radius: 0.85rem;
+    background: #fff;
+}
+
+.transaction-workspace-placeholder-meta span,
+.transaction-workspace-metrics span {
+    display: block;
+    color: #66758a;
+    font-size: 0.76rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.transaction-workspace-placeholder-meta strong,
+.transaction-workspace-metrics strong {
+    display: block;
+    margin-top: 0.3rem;
+    color: #12344d;
+    font-size: 1rem;
+}
+
+.transaction-workspace-metrics {
+    display: flex;
+    gap: 0.75rem;
+}
+
+.transaction-workspace-employee-tools {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    align-items: end;
+    padding: 1.1rem 1.25rem 0.95rem;
+}
+
+.transaction-workspace-search {
+    flex: 1;
+}
+
+.transaction-workspace-search label {
+    display: inline-block;
+    margin-bottom: 0.4rem;
+    color: #344054;
+    font-size: 0.82rem;
+    font-weight: 600;
+}
+
+.transaction-workspace-employee-actions,
+.transaction-workspace-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+}
+
+.transaction-workspace-toolbar-bottom {
+    padding: 1.2rem 1.25rem 0;
+    justify-content: flex-end;
+}
+
+.transaction-workspace-employee-grid {
+    min-width: 0;
+}
+
+.transaction-workspace-employee-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 5.25rem;
+    gap: 0.9rem;
+    padding: 0 1.25rem 1.25rem;
+}
+
+.transaction-workspace-side-toolbar {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+}
+
+.transaction-workspace-side-toolbar .btn {
+    width: 100%;
+}
+
+.transaction-workspace-employee-grid table {
+    margin-bottom: 0;
+}
+
+.transaction-workspace-check-col {
+    width: 6rem;
+}
+
+.transaction-workspace-empty-row td {
+    padding: 1.3rem 0.75rem;
+    color: #66758a;
+    text-align: center;
+}
+
+@media (max-width: 1200px) {
+    .transaction-workspace-main-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .transaction-workspace-detail-card,
+    .transaction-workspace-employee-card {
+        min-height: auto;
+    }
+}
+
+@media (max-width: 900px) {
+    .transaction-workspace-field,
+    .transaction-workspace-field-wide,
+    .transaction-workspace-entry-field {
+        grid-column: span 6;
+    }
+
+    .transaction-workspace-card-header,
+    .transaction-workspace-employee-tools {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .transaction-workspace-placeholder-meta {
+        grid-template-columns: 1fr;
+    }
+
+    .transaction-workspace-metrics {
+        width: 100%;
+    }
+
+    .transaction-workspace-employee-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .transaction-workspace-side-toolbar {
+        flex-direction: row;
+        flex-wrap: wrap;
+    }
+
+    .transaction-workspace-side-toolbar .btn {
+        width: auto;
+        flex: 1 1 calc(50% - 0.55rem);
+    }
+}
+
+@media (max-width: 640px) {
+    .transaction-workspace-filter-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .transaction-workspace-field,
+    .transaction-workspace-field-wide,
+    .transaction-workspace-entry-field {
+        grid-column: span 1;
+    }
+
+    .transaction-workspace-employee-actions .btn,
+    .transaction-workspace-toolbar .btn,
+    .transaction-workspace-side-toolbar .btn {
+        width: 100%;
+    }
+
+    .transaction-workspace-side-toolbar {
+        flex-direction: column;
+    }
+}
