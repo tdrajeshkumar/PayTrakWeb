@@ -1,4 +1,5 @@
 using PayTrakWeb.Web.ViewModels.Transactions;
+using PayTrakWeb.Web.ViewModels.Common.EmployeeSearch;
 
 namespace PayTrakWeb.Web.ViewModels.Utilities;
 
@@ -38,6 +39,10 @@ public sealed class TaxSheetViewModel
 
     public string LastCommand { get; set; } = string.Empty;
 
+    public int EmployeeSelectionTotalCount { get; set; }
+
+    public int EmployeeSelectionSelectedCount { get; set; }
+
     public bool ContextLoaded { get; set; }
 
     public string? StatusMessage { get; set; }
@@ -53,6 +58,8 @@ public sealed class TaxSheetViewModel
     public IReadOnlyList<TaxSheetFilterValueViewModel> FilterValues { get; set; } = [];
 
     public IReadOnlyList<TaxSheetEmployeeViewModel> Employees { get; set; } = [];
+
+    public EmployeeSearchDrawerViewModel EmployeeDrawer { get; set; } = new();
 
     public TaxSheetRegisterViewModel? RegisterResult { get; set; }
 

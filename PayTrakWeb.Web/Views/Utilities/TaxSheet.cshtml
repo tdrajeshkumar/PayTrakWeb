@@ -2,9 +2,19 @@
 
 @{
     ViewData["Title"] = Model.Title;
+    var employeeTotalCount = Model.EmployeeSelectionTotalCount > 0 ? Model.EmployeeSelectionTotalCount : Model.Employees.Count;
+    var employeeSelectedCount = Model.EmployeeSelectionSelectedCount > 0
+        ? Model.EmployeeSelectionSelectedCount
+        : Model.SelectedEmployeeCodesRaw.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Length;
+    var employeeScopeText = Model.SelectionMode == "filter"
+        ? $"Filtered [{employeeTotalCount}/{employeeTotalCount}]"
+        : Model.SelectionMode == "selection"
+            ? $"{employeeSelectedCount}/{employeeTotalCount}"
+            : $"All [{employeeTotalCount}/{employeeTotalCount}]";
 }
 
 @section Styles {
+    <link rel="stylesheet" href="~/css/common/employee-search.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/tax-sheet.css" asp-append-version="true" />
 }
 
@@ -18,9 +28,12 @@
 
     <partial name="_AlertMessages" />
 
-    <form method="get" asp-action="Index" class="tax-sheet-shell" id="taxSheetForm" autocomplete="off">
+    <form method="post" asp-action="Index" class="tax-sheet-shell" id="taxSheetForm" autocomplete="off">
+        @Html.AntiForgeryToken()
         <input type="hidden" id="currentEmployeeCode" name="currentEmployeeCode" value="@Model.CurrentEmployeeCode" />
         <input type="hidden" id="selectionMode" name="selectionMode" value="@Model.SelectionMode" />
+        <input type="hidden" id="employeeSelectionTotalCount" name="employeeSelectionTotalCount" value="@employeeTotalCount" />
+        <input type="hidden" id="employeeSelectionSelectedCount" name="employeeSelectionSelectedCount" value="@employeeSelectedCount" />
         <input type="hidden" name="excelPath" value="@Model.ExcelPath" />
         <input type="hidden" name="exportFileToken" value="@Model.ExportFileToken" />
 
@@ -60,13 +73,6 @@
                     </div>
                 </div>
 
-                <div class="tax-sheet-field-row tax-sheet-field-row-selected">
-                    <div class="tax-sheet-field tax-sheet-field-employeecodes">
-                        <label for="selectedEmployeeCodes">Selected Employee Codes</label>
-                        <input id="selectedEmployeeCodes" name="selectedEmployeeCodes" type="text" class="form-control form-control-sm" value="@Model.SelectedEmployeeCodesRaw" placeholder="E0001,E0002" readonly autocomplete="off" />
-                    </div>
-                </div>
-
                 <div class="tax-sheet-field-row tax-sheet-field-row-filter">
                     <div class="tax-sheet-field tax-sheet-field-filtercheck">
                         <label>&nbsp;</label>
@@ -101,6 +107,15 @@
                     <button type="submit" name="command" value="tax-register" class="btn btn-sm btn-primary">Tax Register</button>
                     <button type="submit" name="command" value="export-tax-register" class="btn btn-sm btn-outline-success">Export To Tax Register</button>
                     <button type="submit" name="command" value="export-tax-sheet" class="btn btn-sm btn-outline-dark">Export To Tax Sheet</button>
+                    <div class="tax-sheet-selected-summary" id="taxSheetEmployeeScopeSummary" data-total="@employeeTotalCount" data-mode="@Model.SelectionMode">
+                        <span>Selected Employees:</span>
+                        <strong id="taxSheetEmployeeScopeText">@employeeScopeText</strong>
+                        <button type="button" class="btn btn-sm btn-outline-secondary tax-sheet-selected-view" id="btnViewSelectedEmployees" aria-label="View selected employees">
+                            <svg aria-hidden="true" viewBox="0 0 24 24" focusable="false">
+                                <path d="M12 5c5 0 8.5 4.2 9.7 6.1.3.5.3 1.1 0 1.6C20.5 14.8 17 19 12 19s-8.5-4.2-9.7-6.1a1.5 1.5 0 0 1 0-1.6C3.5 9.2 7 5 12 5Zm0 2C8.3 7 5.5 9.9 4.4 12 5.5 14.1 8.3 17 12 17s6.5-2.9 7.6-5C18.5 9.9 15.7 7 12 7Zm0 2.1a2.9 2.9 0 1 1 0 5.8 2.9 2.9 0 0 1 0-5.8Z" />
+                            </svg>
+                        </button>
+                    </div>
                 </div>
 
                 <div class="tax-sheet-export-row">
@@ -166,70 +181,7 @@
                 }
             </div>
         </section>
-        <div class="tax-sheet-drawer-backdrop" id="taxSheetEmployeeDrawerBackdrop" hidden></div>
-        <aside class="tax-sheet-card tax-sheet-drawer" id="taxSheetEmployeeDrawer" aria-hidden="true">
-        <div class="tax-sheet-drawer-header">
-            <div>
-                <h2>Select Employees</h2>
-                <p class="tax-sheet-drawer-subtitle">Load employees for the selected pay-group context, then choose one or more employee codes.</p>
-            </div>
-            <div class="tax-sheet-drawer-header-actions">
-                <div class="tax-sheet-drawer-summary-inline">
-                    <span>Total:</span>
-                    <strong>@Model.Employees.Count</strong>
-                    <span>Selected:</span>
-                    <strong id="taxSheetSelectedCount">0</strong>
-                </div>
-                <button type="button" class="btn-close" id="btnHideEmployeeDrawer" aria-label="Close"></button>
-            </div>
-        </div>
-        <div class="tax-sheet-drawer-body">
-            <div class="tax-sheet-drawer-topbar">
-                <div class="tax-sheet-drawer-actions">
-                    <button type="button" class="btn btn-sm btn-primary" id="btnLoadEmployees">Load Employees</button>
-                    <button type="button" class="btn btn-sm btn-success" id="btnApplyEmployeeSelection">Apply Selection</button>
-                    <button type="button" class="btn btn-sm btn-outline-warning" id="btnClearEmployeeSelection">Clear</button>
-                    <button type="button" class="btn btn-sm btn-outline-dark" id="btnHideEmployeeDrawerSecondary">Hide</button>
-                </div>
-                <div class="tax-sheet-drawer-options">
-                    <label class="form-check tax-sheet-inline-check">
-                        <input id="showInactive" class="form-check-input" type="checkbox" name="showInactive" value="true" @(Model.ShowInactive ? "checked" : null) />
-                        <span class="form-check-label">Show Inactive</span>
-                    </label>
-                    <label class="form-check tax-sheet-inline-check">
-                        <input id="selectAllEmployees" class="form-check-input" type="checkbox" />
-                        <span class="form-check-label">Select All</span>
-                    </label>
-                </div>
-                <div class="tax-sheet-field">
-                    <label for="employeeSearch">Search Employees</label>
-                    <input id="employeeSearch" type="text" class="form-control form-control-sm" placeholder="Type EmpCode or name" />
-                </div>
-            </div>
-
-            <div class="tax-sheet-drawer-list" id="employeeList">
-                @if (Model.Employees.Count == 0)
-                {
-                    <div class="tax-sheet-employee-empty">Use Load Employees to load employees for the selected criteria.</div>
-                }
-                else
-                {
-                    @foreach (var employee in Model.Employees)
-                    {
-                        <label class="tax-sheet-employee-row @(employee.Selected ? "is-selected" : null)"
-                               data-employee-code="@employee.EmployeeCode"
-                               data-employee-name="@employee.EmployeeName">
-                            <span class="tax-sheet-employee-select">
-                                <input type="checkbox" class="form-check-input tax-sheet-employee-check" value="@employee.EmployeeCode" @(Model.SelectedEmployeeCodesRaw.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Contains(employee.EmployeeCode) ? "checked" : null) />
-                            </span>
-                            <span class="tax-sheet-employee-code">@employee.EmployeeCode</span>
-                            <span class="tax-sheet-employee-name">@employee.EmployeeName</span>
-                        </label>
-                    }
-                }
-            </div>
-        </div>
-        </aside>
+        <partial name="~/Views/Shared/EmployeeSearch/_EmployeeSearchDrawer.cshtml" model="Model.EmployeeDrawer" />
 
         <div id="taxSheetPreviewContainer">
         @if (Model.Preview is not null)
@@ -304,6 +256,7 @@
 
 @section Scripts {
     <script src="~/js/common/paytrak.common.js" asp-append-version="true"></script>
+    <script src="~/js/common/employee-search.js" asp-append-version="true"></script>
     <script src="~/js/utilities-tax-sheet.js" asp-append-version="true"></script>
     @if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
     {

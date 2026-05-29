@@ -7,6 +7,7 @@ using PayTrakWeb.Business.Execution.Operational.Enums;
 using PayTrakWeb.Business.Execution.Operational.Models;
 using PayTrakWeb.Common.Exceptions;
 using PayTrakWeb.Web.Infrastructure;
+using PayTrakWeb.Web.ViewModels.Common.EmployeeSearch;
 using PayTrakWeb.Web.ViewModels.Transactions;
 using PayTrakWeb.Web.ViewModels.Utilities;
 
@@ -50,12 +51,89 @@ public sealed class UtilitiesTaxSheetController : Controller
         string? command = null,
         string? excelPath = null,
         string? exportFileToken = null,
+        int employeeSelectionTotalCount = 0,
+        int employeeSelectionSelectedCount = 0,
         CancellationToken cancellationToken = default)
+    {
+        return await RenderAsync(
+            payGroupId,
+            wageMonth,
+            wageYear,
+            showInactive,
+            selectionMode,
+            selectedEmployeeCodes,
+            filterKey,
+            filterValue,
+            currentEmployeeCode,
+            command,
+            excelPath,
+            exportFileToken,
+            employeeSelectionTotalCount,
+            employeeSelectionSelectedCount,
+            cancellationToken).ConfigureAwait(false);
+    }
+
+    [HttpPost("")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> IndexPost(
+        int payGroupId = 0,
+        int wageMonth = 0,
+        int wageYear = 0,
+        bool showInactive = false,
+        string? selectionMode = null,
+        string? selectedEmployeeCodes = null,
+        string? filterKey = null,
+        string? filterValue = null,
+        string? currentEmployeeCode = null,
+        string? command = null,
+        string? excelPath = null,
+        string? exportFileToken = null,
+        int employeeSelectionTotalCount = 0,
+        int employeeSelectionSelectedCount = 0,
+        CancellationToken cancellationToken = default)
+    {
+        return await RenderAsync(
+            payGroupId,
+            wageMonth,
+            wageYear,
+            showInactive,
+            selectionMode,
+            selectedEmployeeCodes,
+            filterKey,
+            filterValue,
+            currentEmployeeCode,
+            command,
+            excelPath,
+            exportFileToken,
+            employeeSelectionTotalCount,
+            employeeSelectionSelectedCount,
+            cancellationToken).ConfigureAwait(false);
+    }
+
+    private async Task<IActionResult> RenderAsync(
+        int payGroupId,
+        int wageMonth,
+        int wageYear,
+        bool showInactive,
+        string? selectionMode,
+        string? selectedEmployeeCodes,
+        string? filterKey,
+        string? filterValue,
+        string? currentEmployeeCode,
+        string? command,
+        string? excelPath,
+        string? exportFileToken,
+        int employeeSelectionTotalCount,
+        int employeeSelectionSelectedCount,
+        CancellationToken cancellationToken)
     {
         var resolvedMonth = wageMonth == 0 ? DateTime.Today.Month : wageMonth;
         var resolvedYear = wageYear == 0 ? DateTime.Today.Year : wageYear;
         var normalizedMode = NormalizeSelectionMode(selectionMode);
         var normalizedCommand = (command ?? string.Empty).Trim().ToLowerInvariant();
+        var normalizedEmployeeCodes = normalizedMode == TaxWorkspaceEmployeeSelectionMode.SelectedEmployees
+            ? selectedEmployeeCodes?.Trim() ?? string.Empty
+            : string.Empty;
         var request = new TaxWorkspaceRequest
         {
             PayGroupId = payGroupId,
@@ -63,7 +141,7 @@ public sealed class UtilitiesTaxSheetController : Controller
             WageYear = resolvedYear,
             ShowInactive = showInactive,
             SelectionMode = normalizedMode,
-            EmployeeCodes = ParseEmployeeCodes(selectedEmployeeCodes),
+            EmployeeCodes = ParseEmployeeCodes(normalizedEmployeeCodes),
             FilterKey = filterKey?.Trim(),
             FilterValue = filterValue?.Trim(),
             CurrentEmployeeCode = currentEmployeeCode?.Trim()
@@ -76,12 +154,14 @@ public sealed class UtilitiesTaxSheetController : Controller
             WageYear = resolvedYear,
             ShowInactive = showInactive,
             SelectionMode = ToViewSelectionMode(normalizedMode),
-            SelectedEmployeeCodesRaw = selectedEmployeeCodes?.Trim() ?? string.Empty,
+            SelectedEmployeeCodesRaw = normalizedEmployeeCodes,
             FilterKey = filterKey?.Trim() ?? string.Empty,
             FilterValue = filterValue?.Trim() ?? string.Empty,
             CurrentEmployeeCode = currentEmployeeCode?.Trim() ?? string.Empty,
             ExcelPath = excelPath ?? string.Empty,
             ExportFileToken = Path.GetFileName(exportFileToken ?? string.Empty),
+            EmployeeSelectionTotalCount = Math.Max(0, employeeSelectionTotalCount),
+            EmployeeSelectionSelectedCount = Math.Max(0, employeeSelectionSelectedCount),
             LastCommand = normalizedCommand,
             PayGroups = await LoadPayGroupsAsync().ConfigureAwait(false),
             FilterOptions = (await _workspaceService.GetFilterOptionsAsync(cancellationToken).ConfigureAwait(false))
@@ -101,7 +181,7 @@ public sealed class UtilitiesTaxSheetController : Controller
                 Label = item.Label
             }).ToList();
 
-        var shouldLoadEmployees = normalizedCommand is "refresh" or "load-employees" or "tax-register" or "export-tax-register" or "export-tax-sheet"
+        var shouldLoadEmployees = normalizedCommand is "refresh" or "load-employees"
                                   || !string.IsNullOrWhiteSpace(model.CurrentEmployeeCode);
 
         if (shouldLoadEmployees && string.IsNullOrWhiteSpace(model.ErrorMessage))
@@ -121,6 +201,10 @@ public sealed class UtilitiesTaxSheetController : Controller
                     EmployeeName = item.EmployeeName,
                     Selected = string.Equals(item.EmployeeCode, model.CurrentEmployeeCode, StringComparison.OrdinalIgnoreCase)
                 }).ToList();
+                model.EmployeeSelectionTotalCount = model.Employees.Count;
+                model.EmployeeSelectionSelectedCount = normalizedMode == TaxWorkspaceEmployeeSelectionMode.SelectedEmployees
+                    ? request.EmployeeCodes.Count
+                    : model.Employees.Count;
 
                 await WriteEmployeeLoadTraceAsync(
                     $"LoadEmployees:Success Count={model.Employees.Count}",
@@ -239,6 +323,7 @@ public sealed class UtilitiesTaxSheetController : Controller
             }
         }
 
+        model.EmployeeDrawer = BuildEmployeeDrawer(model);
         ViewData["NavigationSection"] = "Utilities";
         ViewData["Title"] = model.Title;
         return View("~/Views/Utilities/TaxSheet.cshtml", model);
@@ -290,6 +375,85 @@ public sealed class UtilitiesTaxSheetController : Controller
         }
 
         return PartialView("~/Views/Utilities/_TaxSheetPreview.cshtml", (previewModel, errorMessage));
+    }
+
+    [HttpPost("Employees")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Employees(
+        int payGroupId = 0,
+        int wageMonth = 0,
+        int wageYear = 0,
+        bool showInactive = false,
+        string? selectionMode = null,
+        string? selectedEmployeeCodes = null,
+        string? filterKey = null,
+        string? filterValue = null,
+        string? currentEmployeeCode = null,
+        CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            var resolvedMonth = wageMonth == 0 ? DateTime.Today.Month : wageMonth;
+            var resolvedYear = wageYear == 0 ? DateTime.Today.Year : wageYear;
+            var normalizedMode = NormalizeSelectionMode(selectionMode);
+            var normalizedEmployeeCodes = normalizedMode == TaxWorkspaceEmployeeSelectionMode.SelectedEmployees
+                ? selectedEmployeeCodes?.Trim() ?? string.Empty
+                : string.Empty;
+
+            var request = new TaxWorkspaceRequest
+            {
+                PayGroupId = payGroupId,
+                WageMonth = resolvedMonth,
+                WageYear = resolvedYear,
+                ShowInactive = showInactive,
+                SelectionMode = normalizedMode,
+                EmployeeCodes = ParseEmployeeCodes(normalizedEmployeeCodes),
+                FilterKey = filterKey?.Trim(),
+                FilterValue = filterValue?.Trim(),
+                CurrentEmployeeCode = currentEmployeeCode?.Trim()
+            };
+
+            await WriteEmployeeLoadTraceAsync(
+                "AjaxLoadEmployees:Start",
+                request,
+                "ajax-load-employees",
+                cancellationToken).ConfigureAwait(false);
+
+            var employees = await _workspaceService.LoadEmployeesAsync(request, cancellationToken).ConfigureAwait(false);
+
+            await WriteEmployeeLoadTraceAsync(
+                $"AjaxLoadEmployees:Success Count={employees.Count}",
+                request,
+                "ajax-load-employees",
+                cancellationToken).ConfigureAwait(false);
+
+            return Json(new
+            {
+                success = true,
+                employees = employees.Select(item => new
+                {
+                    employeeCode = item.EmployeeCode,
+                    employeeName = item.EmployeeName
+                })
+            });
+        }
+        catch (AppException ex)
+        {
+            return BadRequest(new
+            {
+                success = false,
+                message = ex.Message
+            });
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Unable to load Tax Sheet employees through AJAX.");
+            return StatusCode(500, new
+            {
+                success = false,
+                message = "Unable to load Tax Sheet employees."
+            });
+        }
     }
 
     [HttpGet("Open")]
@@ -361,6 +525,44 @@ public sealed class UtilitiesTaxSheetController : Controller
                 Name = item.Name,
                 ShortName = item.ShortName
             }).ToList();
+    }
+
+    private EmployeeSearchDrawerViewModel BuildEmployeeDrawer(TaxSheetViewModel model)
+    {
+        var selectedCodes = ParseEmployeeCodes(model.SelectedEmployeeCodesRaw)
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+        return new EmployeeSearchDrawerViewModel
+        {
+            DrawerId = "taxSheetEmployeeDrawer",
+            BackdropId = "taxSheetEmployeeDrawerBackdrop",
+            Title = "Select Employees",
+            Subtitle = "Load employees for the selected pay-group context, then choose one or more employee codes.",
+            ToggleButtonId = "btnToggleEmployeeDrawer",
+            SearchInputId = "employeeSearch",
+            TableBodyId = "employeeList",
+            LoadUrl = Url.Action("Employees", "UtilitiesTaxSheet") ?? string.Empty,
+            SelectionModeInputName = "employeeSelectionMode",
+            SelectedCodesInputName = "selectedEmployeeCodes",
+            SelectionMode = model.SelectionMode == "selection" ? "selection" : "all",
+            SelectedEmployeeCodesRaw = model.SelectedEmployeeCodesRaw,
+            SupportsFilterMode = false,
+            SupportsIncludeTerminated = true,
+            IncludeTerminatedInputName = "showInactive",
+            IncludeTerminatedLabel = "Show Inactive",
+            IncludeTerminatedEmployees = model.ShowInactive,
+            SupportsPersistedSelection = false,
+            CollapseFullSelectionToAllScope = true,
+            EmptyMessage = "Use Load Employees to load employees for the selected criteria.",
+            Employees = model.Employees
+                .Select(item => new EmployeeSearchDrawerEmployeeViewModel
+                {
+                    EmployeeCode = item.EmployeeCode,
+                    EmployeeName = item.EmployeeName,
+                    IsSelected = selectedCodes.Contains(item.EmployeeCode)
+                })
+                .ToList()
+        };
     }
 
     private async Task<string> SaveExportAsync(TaxSheetGeneratedFileDto generatedFile, CancellationToken cancellationToken)

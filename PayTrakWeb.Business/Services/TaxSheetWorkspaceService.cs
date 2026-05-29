@@ -98,13 +98,18 @@ public sealed class TaxSheetWorkspaceService : ITaxSheetWorkspaceService
         ValidateRequest(request, requireEmployeeSelection: true);
         ValidateSelectionInputs(request, requireCurrentEmployee: false);
 
-        var employees = await LoadEmployeesAsync(request, cancellationToken).ConfigureAwait(false);
-        if (employees.Count == 0)
+        var employeeCodesCsv = string.Empty;
+        if (request.SelectionMode != TaxWorkspaceEmployeeSelectionMode.All)
         {
-            throw new AppException("Employee list is empty for the selected Tax Register criteria.");
+            var employees = await LoadEmployeesAsync(request, cancellationToken).ConfigureAwait(false);
+            if (employees.Count == 0)
+            {
+                throw new AppException("Employee list is empty for the selected Tax Register criteria.");
+            }
+
+            employeeCodesCsv = string.Join(",", employees.Select(item => item.EmployeeCode));
         }
 
-        var employeeCodesCsv = string.Join(",", employees.Select(item => item.EmployeeCode));
         var (fromDate, toDate) = ResolvePeriod(request);
         var result = await _taxRegisterRepository.GetTaxRegisterAsync(
             employeeCodesCsv,

@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using PayTrakWeb.Data.Abstractions;
+using PayTrakWeb.Data.Abstractions.Common;
 using PayTrakWeb.Data.Abstractions.Adjustments;
 using PayTrakWeb.Data.Abstractions.ConfirmProcess;
 using PayTrakWeb.Data.Abstractions.Imports;
@@ -8,10 +9,12 @@ using PayTrakWeb.Data.Abstractions.Processing;
 using PayTrakWeb.Data.Abstractions.Reconciliation;
 using PayTrakWeb.Data.Abstractions.RevokeProcess;
 using PayTrakWeb.Data.Abstractions.Transactions;
+using PayTrakWeb.Data.Abstractions.Utilities;
 using PayTrakWeb.Data.Configuration;
 using PayTrakWeb.Data.Repositories.Adjustments;
 using PayTrakWeb.Data.Repositories.ConfirmProcess;
 using PayTrakWeb.Data.Repositories;
+using PayTrakWeb.Data.Repositories.Common;
 using PayTrakWeb.Data.Repositories.Imports;
 using PayTrakWeb.Data.Repositories.Legacy;
 using PayTrakWeb.Data.Repositories.Processing;
@@ -29,6 +32,7 @@ public static class ServiceCollectionExtensions
         services.Configure<DataAccessOptions>(configuration.GetSection(DataAccessOptions.SectionName));
         services.AddScoped<IEmployeeRepository, EmployeeRepository>();
         services.AddScoped<IEmployeeLookupRepository, EmployeeLookupRepository>();
+        services.AddScoped<IEmployeeSearchRepository, EmployeeSearchRepository>();
         services.AddScoped<ISlabRepository, SlabRepository>();
         services.AddScoped<IPayGroupRepository, PayGroupRepository>();
         services.AddScoped<IComponentMasterRepository, ComponentMasterRepository>();
@@ -75,6 +79,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IUtilitiesTaxSheetWorkspaceRepository, UtilitiesTaxSheetWorkspaceRepository>();
         services.AddScoped<IUtilitiesTaxRegisterRepository, UtilitiesTaxRegisterRepository>();
         services.AddScoped<IUtilitiesTaxSheetExportRepository, UtilitiesTaxSheetExportRepository>();
+        services.AddScoped<IUtilitiesPaySheetReportRepository, UtilitiesPaySheetReportRepository>();
         services.AddScoped<IViewSalaryDataRepository, ViewSalaryDataRepository>();
         services.AddScoped<IViewTaxDataRepository, ViewTaxDataRepository>();
         return services;

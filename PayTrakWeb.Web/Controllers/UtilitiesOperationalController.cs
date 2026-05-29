@@ -183,16 +183,15 @@ public sealed class UtilitiesOperationalController : Controller
             safeToken);
     }
 
-    [HttpGet("PaySheet")]
+    [NonAction]
     public IActionResult PaySheet(int payGroupId, int wageMonth = 0, int wageYear = 0, string? selectionMode = null)
     {
-        return RedirectToAction("ReportBrowser", "ReportsDocument", new
+        return RedirectToAction("Index", "UtilitiesPaySheet", new
         {
             payGroupId,
             wageMonth,
             wageYear,
-            selectionMode,
-            navigationSection = "Utilities"
+            selectionMode
         })!;
     }
 

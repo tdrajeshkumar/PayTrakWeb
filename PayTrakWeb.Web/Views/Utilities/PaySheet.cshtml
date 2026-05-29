@@ -1,0 +1,213 @@
+@model PayTrakWeb.Web.ViewModels.Utilities.PaySheetViewModel
+
+@{
+    ViewData["Title"] = Model.Title;
+    var selectedReport = Model.ReportTypes.FirstOrDefault(item => item.Key == Model.ReportKey);
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/common/employee-search.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/pay-sheet.css" asp-append-version="true" />
+}
+
+<section class="pay-sheet-page" data-last-command="@Model.LastCommand">
+    <header class="pay-sheet-header">
+        <div>
+            <span class="pay-sheet-eyebrow">@Model.Section</span>
+            <h1 class="pay-sheet-title">@Model.Title</h1>
+            <p class="pay-sheet-subtitle">Prepare and export payroll report data using the shared employee selection workspace.</p>
+        </div>
+    </header>
+
+    <partial name="_AlertMessages" />
+
+    <form method="post" asp-action="Index" class="pay-sheet-shell" id="paySheetForm" autocomplete="off">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="excelPath" value="@Model.ExcelPath" />
+        <input type="hidden" name="exportFileToken" value="@Model.ExportFileToken" />
+
+        <section class="pay-sheet-card pay-sheet-filter-card">
+            <div class="pay-sheet-card-header">
+                <h2>Report Context</h2>
+            </div>
+
+            <div class="pay-sheet-context-rows">
+                <div class="pay-sheet-context-row pay-sheet-context-row-primary">
+                    <div class="pay-sheet-field">
+                        <label for="payGroupId">Pay Group</label>
+                        <select id="payGroupId" name="payGroupId" class="form-select form-select-sm">
+                            <option value="0">Select pay group</option>
+                            @foreach (var payGroup in Model.PayGroups)
+                            {
+                                <option value="@payGroup.Id"
+                                        selected="@(payGroup.Id == Model.PayGroupId)"
+                                        data-description="@payGroup.Name">
+                                    @payGroup.ShortName
+                                </option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="pay-sheet-field pay-sheet-description-field">
+                        <label for="payGroupDescription">Description</label>
+                        <input id="payGroupDescription" type="text" value="@Model.PayGroupDescription" class="form-control form-control-sm" readonly />
+                    </div>
+
+                    <div class="pay-sheet-field">
+                        <label for="wageMonth">Month</label>
+                        <select id="wageMonth" name="wageMonth" class="form-select form-select-sm">
+                            @for (var month = 1; month <= 12; month++)
+                            {
+                                <option value="@month" selected="@(month == Model.WageMonth)">@(new DateTime(2000, month, 1).ToString("MMM").ToUpperInvariant())</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="pay-sheet-field">
+                        <label for="wageYear">Year</label>
+                        <input id="wageYear" name="wageYear" type="number" min="2000" max="2100" value="@Model.WageYear" class="form-control form-control-sm" />
+                    </div>
+
+                    <div class="pay-sheet-field pay-sheet-employee-field">
+                        <label>Employees</label>
+                        <div class="pay-sheet-employee-trigger">
+                            <button type="button"
+                                    class="btn btn-sm btn-outline-primary"
+                                    id="btnToggleEmployeeDrawer"
+                                    aria-controls="paySheetEmployeeDrawer"
+                                    aria-expanded="false">
+                                Select Employees
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pay-sheet-context-row pay-sheet-context-row-report">
+                    <div class="pay-sheet-field pay-sheet-report-field">
+                        <label for="reportKey">Report Type</label>
+                        <select id="reportKey" name="reportKey" class="form-select form-select-sm">
+                            <option value="">Select report type</option>
+                            @foreach (var report in Model.ReportTypes)
+                            {
+                                <option value="@report.Key"
+                                        selected="@(report.Key == Model.ReportKey)"
+                                        data-requires-pt-location="@report.RequiresPtLocation.ToString().ToLowerInvariant()"
+                                        data-supports-preview="@report.SupportsPreview.ToString().ToLowerInvariant()"
+                                        data-supports-export="@report.SupportsExport.ToString().ToLowerInvariant()"
+                                        data-availability="@report.AvailabilityStatus">
+                                    @report.Label
+                                </option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="pay-sheet-field" data-pt-location-field>
+                        <label for="ptLocation">PT Location</label>
+                        <select id="ptLocation" name="ptLocation" class="form-select form-select-sm">
+                            <option value=""></option>
+                            @foreach (var location in Model.PtLocations)
+                            {
+                                <option value="@location.Value" selected="@(location.Value == Model.PtLocation)">@location.Label</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="pay-sheet-field pay-sheet-filter-mode-field">
+                        <label>Report Filter</label>
+                        <label class="form-check pay-sheet-filter-check">
+                            <input class="form-check-input" type="radio" name="selectionMode" value="filter" @(Model.SelectionMode == "filter" ? "checked" : null) />
+                            <span class="form-check-label">Filter With</span>
+                        </label>
+                    </div>
+
+                    <div class="pay-sheet-field">
+                        <label for="filterKey">Filter Select</label>
+                        <select id="filterKey" name="filterKey" class="form-select form-select-sm">
+                            @foreach (var option in Model.FilterOptions)
+                            {
+                                <option value="@option.Key" selected="@(option.Key == Model.FilterKey)">@option.Label</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="pay-sheet-field">
+                        <label for="filterValue">Filter Value</label>
+                        <select id="filterValue" name="filterValue" class="form-select form-select-sm">
+                            <option value=""></option>
+                            @foreach (var value in Model.FilterValues)
+                            {
+                                <option value="@value.Value" selected="@(value.Value == Model.FilterValue)">@value.Label</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="pay-sheet-action-toolbar pay-sheet-context-row-actions">
+                <button type="submit" name="command" value="prepare" class="btn btn-sm btn-success">Prepare Data</button>
+                <button type="submit" name="command" value="export" class="btn btn-sm btn-outline-success">Export</button>
+                <div class="pay-sheet-employee-summary" aria-live="polite">
+                    <span>Selected Employees:</span>
+                    <strong id="paySheetSelectedEmployeeSummary">All [0/0]</strong>
+                    <button type="button"
+                            class="pay-sheet-employee-view-btn"
+                            id="btnViewEmployeeSelection"
+                            aria-label="View selected employees"
+                            title="View selected employees">
+                        <span aria-hidden="true">&#128065;</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <section class="pay-sheet-card pay-sheet-results-card">
+            <div class="pay-sheet-card-header pay-sheet-results-header">
+                <div>
+                    <h2>Report Preview</h2>
+                    @if (selectedReport is not null)
+                    {
+                        <p>@selectedReport.Label</p>
+                    }
+                </div>
+                <div class="pay-sheet-grid-summary-text">
+                    <span>Rows:</span>
+                    <strong id="paySheetGridTotalRows">@(Model.GridResult?.Rows.Count ?? 0)</strong>
+                    <span>Columns:</span>
+                    <strong id="paySheetGridTotalColumns">@(Model.GridResult?.Columns.Count ?? 0)</strong>
+                </div>
+            </div>
+
+            @if (Model.CanOpenExport)
+            {
+                <div class="pay-sheet-export-status">
+                    <span>Latest Export</span>
+                    <a asp-action="Open" asp-route-fileToken="@Model.ExportFileToken">@System.IO.Path.GetFileName(Model.ExcelPath)</a>
+                </div>
+            }
+
+            <div id="paySheetGridContainer">
+                <partial name="~/Views/Utilities/Partials/_PaySheetReportGrid.cshtml" model="Model.GridResult" />
+            </div>
+        </section>
+
+        <partial name="~/Views/Shared/EmployeeSearch/_EmployeeSearchDrawer.cshtml" model="Model.EmployeeDrawer" />
+    </form>
+</section>
+
+@section Scripts {
+    <script src="~/js/common/paytrak.common.js" asp-append-version="true"></script>
+    <script src="~/js/common/employee-search.js" asp-append-version="true"></script>
+    <script src="~/js/utilities-pay-sheet.js" asp-append-version="true"></script>
+    @if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
+    {
+        <script>PayTrakCommon.showMessage(@Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.ErrorMessage)), false);</script>
+    }
+    else if (!string.IsNullOrWhiteSpace(Model.WarningMessage))
+    {
+        <script>PayTrakCommon.showMessage(@Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.WarningMessage)), false);</script>
+    }
+    else if (!string.IsNullOrWhiteSpace(Model.StatusMessage))
+    {
+        <script>PayTrakCommon.showMessage(@Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.StatusMessage)), true);</script>
+    }
+}

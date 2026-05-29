@@ -1,0 +1,133 @@
+@model PayTrakWeb.Web.ViewModels.Utilities.PaySheetGridResultViewModel?
+
+@functions {
+    private static string NormalizeColumn(string column)
+    {
+        return new string((column ?? string.Empty)
+            .Where(char.IsLetterOrDigit)
+            .Select(char.ToUpperInvariant)
+            .ToArray());
+    }
+
+    private static bool IsEmployeeCodeColumn(string column)
+    {
+        var normalized = NormalizeColumn(column);
+        return normalized is "EMPLOYEECODE" or "EMPCODE" or "EMPCD" or "ECODE";
+    }
+
+    private static bool IsEmployeeNameColumn(string column)
+    {
+        var normalized = NormalizeColumn(column);
+        return normalized is "EMPLOYEENAME" or "EMPNAME" or "NAME";
+    }
+
+    private static int ResolveWidth(string column)
+    {
+        if (IsEmployeeCodeColumn(column))
+        {
+            return 108;
+        }
+
+        if (IsEmployeeNameColumn(column))
+        {
+            return 240;
+        }
+
+        var length = Math.Max((column ?? string.Empty).Length, 8);
+        return Math.Clamp(length * 11, 96, 180);
+    }
+
+    private static string ResolveClass(string column)
+    {
+        if (IsEmployeeCodeColumn(column))
+        {
+            return "pay-sheet-grid-frozen pay-sheet-grid-code";
+        }
+
+        if (IsEmployeeNameColumn(column))
+        {
+            return "pay-sheet-grid-frozen pay-sheet-grid-name";
+        }
+
+        return string.Empty;
+    }
+}
+
+@if (Model is null)
+{
+    <div class="pay-sheet-placeholder">
+        <div class="pay-sheet-placeholder-panel">
+            <h3>Ready For Report Data</h3>
+            <p>Choose the report context and use Prepare Data to preview supported Pay Sheet reports.</p>
+        </div>
+    </div>
+}
+else if (Model.Columns.Count == 0)
+{
+    <div class="pay-sheet-placeholder">
+        <div class="pay-sheet-placeholder-panel">
+            <h3>No Records</h3>
+            <p>The selected report did not return preview rows for the current criteria.</p>
+        </div>
+    </div>
+}
+else
+{
+    <div class="pay-sheet-grid-shell"
+         data-total-rows="@Model.Rows.Count"
+         data-total-columns="@Model.Columns.Count">
+        <div class="pay-sheet-grid-scroll">
+            <table class="table-sm table-bordered pay-sheet-grid-table mb-0"
+                   style="--pay-sheet-code-width:108px; --pay-sheet-name-width:240px;">
+                <colgroup>
+                    @foreach (var column in Model.Columns)
+                    {
+                        var width = ResolveWidth(column);
+                        <col style="width:@(width)px; min-width:@(width)px;" />
+                    }
+                </colgroup>
+                <thead>
+                    <tr>
+                        @foreach (var column in Model.Columns)
+                        {
+                            var width = ResolveWidth(column);
+                            <th class="@ResolveClass(column)"
+                                style="width:@(width)px; min-width:@(width)px;">
+                                @column
+                            </th>
+                        }
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.Rows.Count == 0)
+                    {
+                        <tr class="pay-sheet-empty-row">
+                            <td colspan="@Model.Columns.Count">No report rows were returned for the current criteria.</td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var row in Model.Rows)
+                        {
+                            <tr>
+                                @foreach (var column in Model.Columns)
+                                {
+                                    var width = ResolveWidth(column);
+                                    var isName = IsEmployeeNameColumn(column);
+                                    <td class="pay-sheet-grid-cell @ResolveClass(column)"
+                                        style="width:@(width)px; min-width:@(width)px; max-width:@(width)px;">
+                                        <div class="pay-sheet-grid-display @(isName ? "pay-sheet-grid-display-name" : string.Empty)">
+                                            <span class="pay-sheet-grid-value @(isName ? "pay-sheet-grid-value-name" : string.Empty)">
+                                                @(row.TryGetValue(column, out var value) ? value : string.Empty)
+                                            </span>
+                                        </div>
+                                    </td>
+                                }
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}

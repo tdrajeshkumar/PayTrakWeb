@@ -64,6 +64,7 @@
             || IsCurrentController("UtilitiesOperational")
             || IsCurrentController("UtilitiesCopyComponent")
             || IsCurrentController("UtilitiesPaySheetHeader")
+            || IsCurrentController("UtilitiesPaySheet")
             || IsCurrentController("UtilitiesMailEmployees");
         var isReportsOpen = IsNavigationSection("Reports")
             || (IsCurrent("Menu", "Reports") || IsCurrentController("ReportsDocument"))
@@ -156,7 +157,7 @@
                                 <li class="@(IsCurrent("UtilitiesOperational", "ViewLog") ? "is-active" : string.Empty)"><a asp-controller="UtilitiesOperational" asp-action="ViewLog" class="@(IsCurrent("UtilitiesOperational", "ViewLog") ? "is-active" : string.Empty)">View Log</a></li>
                                 <li class="@(IsCurrentController("UtilitiesPaySheetHeader") ? "is-active" : string.Empty)"><a asp-controller="UtilitiesPaySheetHeader" asp-action="Index" class="@(IsCurrentController("UtilitiesPaySheetHeader") ? "is-active" : string.Empty)">Pay Sheet Header Setting</a></li>
                                 <li class="@(IsCurrentController("UtilitiesTaxSheetHeader") ? "is-active" : string.Empty)"><a asp-controller="UtilitiesTaxSheetHeader" asp-action="Index" class="@(IsCurrentController("UtilitiesTaxSheetHeader") ? "is-active" : string.Empty)">Tax Sheet Header Setting</a></li>
-                                <li class="@((IsCurrentController("ReportsDocument") && IsNavigationSection("Utilities") && (IsCurrent("ReportsDocument", "ReportBrowser") || IsCurrent("ReportsDocument", "Index"))) ? "is-active" : string.Empty)"><a asp-controller="UtilitiesOperational" asp-action="PaySheet" class="@((IsCurrentController("ReportsDocument") && IsNavigationSection("Utilities") && (IsCurrent("ReportsDocument", "ReportBrowser") || IsCurrent("ReportsDocument", "Index"))) ? "is-active" : string.Empty)">Pay Sheet</a></li>
+                                <li class="@(IsCurrentController("UtilitiesPaySheet") ? "is-active" : string.Empty)"><a asp-controller="UtilitiesPaySheet" asp-action="Index" class="@(IsCurrentController("UtilitiesPaySheet") ? "is-active" : string.Empty)">Pay Sheet</a></li>
                                 <li class="@(IsCurrentController("UtilitiesTaxSheet") ? "is-active" : string.Empty)"><a asp-controller="UtilitiesTaxSheet" asp-action="Index" class="@(IsCurrentController("UtilitiesTaxSheet") ? "is-active" : string.Empty)">Tax Sheet</a></li>
                                 <li class="@(IsCurrent("UtilitiesOperational", "PayReconciliation") ? "is-active" : string.Empty)"><a asp-controller="UtilitiesOperational" asp-action="PayReconciliation" class="@(IsCurrent("UtilitiesOperational", "PayReconciliation") ? "is-active" : string.Empty)">Pay Reconciliation Statement</a></li>
                                 <li class="@(IsCurrent("UtilitiesOperational", "TaxComponentTree") ? "is-active" : string.Empty)"><a asp-controller="UtilitiesOperational" asp-action="TaxComponentTree" class="@(IsCurrent("UtilitiesOperational", "TaxComponentTree") ? "is-active" : string.Empty)">Tax Component Tree</a></li>

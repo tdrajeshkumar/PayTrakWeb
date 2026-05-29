@@ -56,10 +56,6 @@
     align-items: end;
 }
 
-.tax-sheet-field-row-selected {
-    grid-template-columns: minmax(18rem, 1fr);
-}
-
 .tax-sheet-field-row-filter {
     grid-template-columns: auto minmax(11rem, 12rem) minmax(14rem, 16rem);
     align-items: end;
@@ -95,6 +91,37 @@
     align-items: end;
 }
 
+.tax-sheet-selected-summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 31px;
+    margin-left: 0.2rem;
+    color: #51667f;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.tax-sheet-selected-summary strong {
+    color: #12344d;
+    font-weight: 700;
+}
+
+.tax-sheet-selected-view {
+    width: 1.9rem;
+    height: 1.9rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+}
+
+.tax-sheet-selected-view svg {
+    width: 1rem;
+    height: 1rem;
+    fill: currentColor;
+}
+
 .tax-sheet-field-export {
     flex: 1 1 28rem;
 }
@@ -110,47 +137,6 @@
     margin: 0;
     font-size: 1rem;
     color: #1f2a37;
-}
-
-.tax-sheet-employee-row {
-    display: grid;
-    grid-template-columns: auto minmax(6rem, 0.45fr) minmax(0, 1fr);
-    align-items: center;
-    gap: 0.55rem;
-    padding: 0.55rem 0.65rem;
-    border: 1px solid #dde6ef;
-    border-radius: 0.7rem;
-    background: #ffffff;
-    transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
-    cursor: pointer;
-}
-
-.tax-sheet-employee-row:hover {
-    border-color: #bfd2eb;
-    background: #f8fbff;
-}
-
-.tax-sheet-employee-row.is-selected {
-    border-color: #6ea8fe;
-    background: #edf4ff;
-    box-shadow: 0 0 0 1px rgba(13, 110, 253, 0.08);
-}
-
-.tax-sheet-employee-select {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.tax-sheet-employee-code {
-    color: #1f2a37;
-    font-size: 0.82rem;
-    font-weight: 700;
-}
-
-.tax-sheet-employee-name {
-    color: #51667f;
-    font-size: 0.78rem;
 }
 
 .tax-sheet-employee-empty,
@@ -275,112 +261,6 @@
     margin-top: -0.05rem;
 }
 
-.tax-sheet-drawer-backdrop {
-    position: fixed;
-    inset: 0;
-    z-index: 1080;
-    background: rgba(15, 23, 42, 0.16);
-}
-
-.tax-sheet-drawer {
-    position: fixed;
-    top: 1rem;
-    right: 0;
-    bottom: 1rem;
-    z-index: 1090;
-    width: min(31rem, calc(100vw - 2rem));
-    min-height: 0;
-    display: flex;
-    flex-direction: column;
-    border-radius: 1rem 0 0 1rem;
-    transform: translateX(calc(100% + 1rem));
-    transition: transform 0.28s ease;
-    overflow: hidden;
-}
-
-.tax-sheet-drawer.is-open {
-    transform: translateX(0);
-}
-
-.tax-sheet-drawer-header {
-    padding: 0.75rem 1rem 0.55rem;
-    display: flex;
-    align-items: start;
-    justify-content: space-between;
-    gap: 0.75rem;
-    border-bottom: 1px solid #e5ebf2;
-}
-
-.tax-sheet-drawer-header h2 {
-    margin: 0;
-    font-size: 0.98rem;
-    font-weight: 700;
-    color: #1f2a37;
-}
-
-.tax-sheet-drawer-subtitle {
-    margin: 0.18rem 0 0;
-    color: #51667f;
-    font-size: 0.8rem;
-}
-
-.tax-sheet-drawer-header-actions {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-}
-
-.tax-sheet-drawer-summary-inline {
-    display: flex;
-    align-items: center;
-    gap: 0.25rem;
-    color: #66758a;
-    font-size: 0.78rem;
-    font-weight: 600;
-    flex-wrap: wrap;
-}
-
-.tax-sheet-drawer-summary-inline strong {
-    margin-right: 0.45rem;
-    color: #12344d;
-    font-size: 0.88rem;
-    font-weight: 700;
-}
-
-.tax-sheet-drawer-body {
-    display: grid;
-    grid-template-rows: auto minmax(0, 1fr);
-    gap: 0.55rem;
-    padding: 0.75rem 1rem 1rem;
-    min-height: 0;
-    flex: 1;
-}
-
-.tax-sheet-drawer-topbar {
-    display: grid;
-    gap: 0.55rem;
-}
-
-.tax-sheet-drawer-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.45rem;
-}
-
-.tax-sheet-drawer-options {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-}
-
-.tax-sheet-drawer-list {
-    display: grid;
-    gap: 0.35rem;
-    max-height: 100%;
-    overflow: auto;
-    padding-right: 0.1rem;
-}
-
 @media (max-width: 1200px) {
     .tax-sheet-field-row-top {
         grid-template-columns: minmax(9rem, 1fr) minmax(16rem, 1.5fr) minmax(7rem, 0.8fr) minmax(7rem, 0.7fr);
@@ -396,12 +276,6 @@
     .tax-sheet-field-row-top,
     .tax-sheet-field-row-filter {
         grid-template-columns: 1fr;
-    }
-
-    .tax-sheet-drawer {
-        width: min(100vw, calc(100vw - 1rem));
-        top: 0.5rem;
-        bottom: 0.5rem;
     }
 }
 
