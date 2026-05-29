@@ -1,0 +1,74 @@
+@model PayTrakWeb.Web.ViewModels.Adjustments.Workspace.CreateManualAdjustmentViewModel
+@{
+    Layout = "_Layout";
+}
+
+<div class="transaction-shell import-shell">
+    <div class="transaction-header-card">
+        <div>
+            <p class="transaction-eyebrow">Adjustments</p>
+            <h1 class="transaction-title">@Model.Title</h1>
+            <p class="transaction-subtitle">Create a controlled manual adjustment, validate it against paygroup metadata, review the outcome, and commit only when the workflow is clean.</p>
+        </div>
+    </div>
+
+    @if (Model.Errors.Count > 0)
+    {
+        <div class="alert alert-danger mt-3">
+            @foreach (var error in Model.Errors)
+            {
+                <div>@error</div>
+            }
+        </div>
+    }
+
+    <section class="transaction-panel mt-4">
+        <header class="transaction-panel-header">
+            <h2>Manual Adjustment Request</h2>
+        </header>
+        <div class="transaction-panel-body">
+            <form method="post" asp-action="Review" asp-route-workspaceKey="@Model.WorkspaceKey" class="row g-3">
+                @Html.AntiForgeryToken()
+                <input asp-for="CompanyId" type="hidden" />
+                <div class="col-md-4">
+                    <label class="form-label" asp-for="PayGroupId">Pay Group</label>
+                    <select class="form-select" asp-for="PayGroupId">
+                        <option value="0">Select pay group</option>
+                        @foreach (var payGroup in Model.PayGroups)
+                        {
+                            <option value="@payGroup.Id">@payGroup.Name</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label" asp-for="WageMonth">Month</label>
+                    <input class="form-control" asp-for="WageMonth" type="number" min="1" max="12" />
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label" asp-for="WageYear">Year</label>
+                    <input class="form-control" asp-for="WageYear" type="number" min="2000" max="2100" />
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" asp-for="EmployeeCode">Employee Code</label>
+                    <input class="form-control" asp-for="EmployeeCode" />
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" asp-for="ComponentCode">Component Code</label>
+                    <input class="form-control" asp-for="ComponentCode" />
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" asp-for="Amount">Amount</label>
+                    <input class="form-control" asp-for="Amount" type="number" step="0.01" />
+                </div>
+                <div class="col-md-12">
+                    <label class="form-label" asp-for="Remarks">Remarks</label>
+                    <textarea class="form-control" asp-for="Remarks" rows="3"></textarea>
+                </div>
+                <div class="col-12 d-flex gap-2">
+                    <button class="btn btn-primary" type="submit">Validate And Review</button>
+                    <a class="btn btn-outline-secondary" asp-action="Index" asp-route-workspaceKey="@Model.WorkspaceKey" asp-route-payGroupId="@Model.PayGroupId" asp-route-wageMonth="@Model.WageMonth" asp-route-wageYear="@Model.WageYear">Back To Workspace</a>
+                </div>
+            </form>
+        </div>
+    </section>
+</div>

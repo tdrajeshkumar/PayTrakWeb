@@ -1,0 +1,152 @@
+@model PayTrakWeb.Web.ViewModels.Utilities.PaySheetHeaderSettingWorkspaceViewModel
+
+@{
+    ViewData["Title"] = Model.Title;
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/pay-sheet-header-setting.css" asp-append-version="true" />
+}
+
+<section class="header-setting-page">
+    <div class="header-setting-hero">
+        <div>
+            <span class="header-setting-eyebrow">@Model.Section</span>
+            <h1 class="header-setting-title">@Model.Title</h1>
+        </div>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(Model.StatusMessage))
+    {
+        <div class="alert alert-success">@Model.StatusMessage</div>
+    }
+
+    @if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
+    {
+        <div class="alert alert-danger">@Model.ErrorMessage</div>
+    }
+
+    <form method="get" asp-action="Index" class="header-setting-card">
+        <header class="header-setting-card-header">
+            <h2>Pay Group</h2>
+        </header>
+        <div class="header-setting-context-grid">
+            <div>
+                <label for="payGroupId">Pay Group</label>
+                <select id="payGroupId" name="payGroupId" class="form-select form-select-sm">
+                    <option value="0">Select pay group</option>
+                    @foreach (var payGroup in Model.PayGroups)
+                    {
+                        <option value="@payGroup.Value" selected="@(payGroup.Value == Model.PayGroupId.ToString())">@payGroup.Text</option>
+                    }
+                </select>
+            </div>
+            <div class="header-setting-context-actions">
+                <button type="submit" class="btn btn-sm btn-primary">Load Headers</button>
+                <a asp-action="Index" class="btn btn-sm btn-outline-secondary">Clear</a>
+            </div>
+        </div>
+    </form>
+
+    <form method="post" asp-action="Save" id="paySheetHeaderForm" class="header-setting-card">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="payGroupId" value="@Model.PayGroupId" />
+
+        <header class="header-setting-card-header">
+            <h2>Header Selection</h2>
+        </header>
+
+        @if (!Model.CanEdit)
+        {
+            <div class="alert alert-info mb-0">Select a pay group to begin configuring pay-sheet headers.</div>
+        }
+        else
+        {
+            <div class="header-setting-transfer-grid">
+                <div class="header-setting-list-panel">
+                    <label for="availableHeaders">Available Headers</label>
+                    <div id="availableHeaders" class="header-setting-listbox" role="listbox" aria-multiselectable="true" tabindex="0">
+                        @foreach (var column in Model.AvailableColumns)
+                        {
+                            <div class="header-setting-available-row" data-available-row data-actual="@column.ActualColumn" data-display="@column.DisplayColumn" role="option" aria-selected="false">
+                                <div class="header-setting-row-order header-setting-row-order-muted">+</div>
+                                <div class="header-setting-row-text">@column.DisplayText</div>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <div class="header-setting-transfer-actions">
+                    <button type="button" class="btn btn-sm btn-outline-primary" data-header-transfer="add">&gt;</button>
+                    <button type="button" class="btn btn-sm btn-outline-primary" data-header-transfer="add-all">&gt;&gt;</button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" data-header-transfer="remove">&lt;</button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" data-header-transfer="remove-all">&lt;&lt;</button>
+                </div>
+
+                <div class="header-setting-selected-panel">
+                    <div class="header-setting-selected-header">
+                        <label>Selected Headers</label>
+                    </div>
+                    <div id="selectedHeaders" class="header-setting-selected-list">
+                        @for (var index = 0; index < Model.SelectedColumns.Count; index++)
+                        {
+                            <div class="header-setting-row" data-header-row>
+                                <input type="hidden" name="selections[@index].ActualColumn" value="@Model.SelectedColumns[index].ActualColumn" data-header-actual />
+                                <input type="hidden" name="selections[@index].DisplayColumn" value="@Model.SelectedColumns[index].DisplayColumn" data-header-display />
+                                <input type="hidden" name="selections[@index].SequenceNo" value="@Model.SelectedColumns[index].SequenceNo" data-header-sequence />
+                                <div class="header-setting-row-order" data-header-order>@Model.SelectedColumns[index].SequenceNo</div>
+                                <div class="header-setting-row-text">@Model.SelectedColumns[index].DisplayText</div>
+                                <label class="header-setting-row-flag">
+                                    <input type="checkbox" name="selections[@index].IsRequired" value="true" @(Model.SelectedColumns[index].IsRequired ? "checked" : null) />
+                                    <input type="hidden" name="selections[@index].IsRequired" value="false" />
+                                    Required
+                                </label>
+                                <div class="header-setting-row-actions">
+                                    <button type="button" class="btn btn-sm btn-outline-secondary" data-header-move="up">Up</button>
+                                    <button type="button" class="btn btn-sm btn-outline-secondary" data-header-move="down">Down</button>
+                                    <button type="button" class="btn btn-sm btn-outline-danger" data-header-remove="true">Remove</button>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <div class="header-setting-toolbar">
+                <span>@Model.SelectedColumns.Count selected header(s).</span>
+                <button type="submit" class="btn btn-sm btn-success">Save Header Setting</button>
+            </div>
+        }
+    </form>
+
+    <template id="headerSettingRowTemplate">
+        <div class="header-setting-row" data-header-row>
+            <input type="hidden" data-header-actual />
+            <input type="hidden" data-header-display />
+            <input type="hidden" data-header-sequence />
+            <div class="header-setting-row-order" data-header-order></div>
+            <div class="header-setting-row-text"></div>
+            <label class="header-setting-row-flag">
+                <input type="checkbox" value="true" />
+                <input type="hidden" value="false" />
+                Required
+            </label>
+            <div class="header-setting-row-actions">
+                <button type="button" class="btn btn-sm btn-outline-secondary" data-header-move="up">Up</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary" data-header-move="down">Down</button>
+                <button type="button" class="btn btn-sm btn-outline-danger" data-header-remove="true">Remove</button>
+            </div>
+        </div>
+    </template>
+
+    <template id="availableHeaderRowTemplate">
+        <div class="header-setting-available-row" data-available-row role="option" aria-selected="false">
+            <div class="header-setting-row-order header-setting-row-order-muted">+</div>
+            <div class="header-setting-row-text"></div>
+        </div>
+    </template>
+</section>
+
+@section Scripts {
+    <script src="~/js/utilities/pay-sheet-header-setting.js" asp-append-version="true"></script>
+}

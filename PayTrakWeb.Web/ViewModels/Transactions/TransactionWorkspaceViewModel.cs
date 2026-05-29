@@ -8,6 +8,8 @@ public sealed class TransactionWorkspaceViewModel
 
     public string Section { get; set; } = "Transactions";
 
+    public bool IsImportMode { get; set; }
+
     public TransactionModuleConfigurationViewModel Configuration { get; set; } = new();
 
     public TransactionFilterViewModel Filter { get; set; } = new();
@@ -23,6 +25,14 @@ public sealed class TransactionWorkspaceViewModel
     public int DirtyRowCount { get; set; }
 
     public string GridStateSnapshotJson { get; set; } = "{}";
+
+    public string WorkflowMode { get; set; } = string.Empty;
+
+    public bool SupportsInlineEditing { get; set; }
+
+    public bool SupportsImportWorkflow { get; set; }
+
+    public bool SupportsDirectPersistence { get; set; }
 
     public List<TransactionPayGroupOptionViewModel> PayGroups { get; set; } = [];
 

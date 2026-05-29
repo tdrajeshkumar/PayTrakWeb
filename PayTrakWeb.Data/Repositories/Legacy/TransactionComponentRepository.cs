@@ -24,10 +24,10 @@ public sealed class TransactionComponentRepository : ITransactionComponentReposi
     public async Task<List<TransactionComponentRecord>> GetComponentsAsync(
         int payGroupId,
         int componentTypeId,
-        int calculationTypeId,
+        int? calculationTypeId,
         CancellationToken cancellationToken = default)
     {
-        const string query = """
+        var query = """
                              select
                                  CM.ShortName as ColumnKey,
                                  CM.ShortName as HeaderText,
@@ -42,10 +42,20 @@ public sealed class TransactionComponentRepository : ITransactionComponentReposi
                                  on CM.Id = PGD.ComponentId
                              where PGD.PayGroupId = @PayGroupId
                                and CM.ComponentTypeId = @ComponentTypeId
-                               and CM.CalculationTypeId = @CalculationTypeId
                                and isnull(CM.ChkImport, 0) = 1
-                             order by isnull(CM.DataTypeId, 0), isnull(CM.SequenceOrder, 0), CM.ShortName;
                              """;
+
+        if (calculationTypeId.HasValue && calculationTypeId.Value > 0)
+        {
+            query += """
+                        and CM.CalculationTypeId = @CalculationTypeId
+                      """;
+        }
+
+        query += """
+                  
+                  order by isnull(CM.DataTypeId, 0), isnull(CM.SequenceOrder, 0), CM.ShortName;
+                  """;
 
         try
         {
@@ -55,7 +65,10 @@ public sealed class TransactionComponentRepository : ITransactionComponentReposi
             await using var command = new SqlCommand(query, connection);
             command.Parameters.AddWithValue("@PayGroupId", payGroupId);
             command.Parameters.AddWithValue("@ComponentTypeId", componentTypeId);
-            command.Parameters.AddWithValue("@CalculationTypeId", calculationTypeId);
+            if (calculationTypeId.HasValue && calculationTypeId.Value > 0)
+            {
+                command.Parameters.AddWithValue("@CalculationTypeId", calculationTypeId.Value);
+            }
 
             await connection.OpenAsync(cancellationToken);
             await using var reader = await command.ExecuteReaderAsync(cancellationToken);

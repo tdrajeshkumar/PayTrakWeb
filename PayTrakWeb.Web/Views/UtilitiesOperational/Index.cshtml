@@ -1,0 +1,102 @@
+@model PayTrakWeb.Web.ViewModels.Utilities.UtilitiesOperationalViewModel
+
+@{
+    ViewData["Title"] = Model.Title;
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/utilities-operational.css" asp-append-version="true" />
+}
+
+<section class="utilities-operational-page">
+    <div class="utilities-operational-header">
+        <div>
+            <span class="utilities-operational-eyebrow">@Model.Section</span>
+            <h1 class="utilities-operational-title">@Model.Title</h1>
+            <p class="utilities-operational-subtitle">@Model.Description</p>
+        </div>
+    </div>
+
+    <section class="utilities-operational-card">
+        <header class="utilities-operational-card-header">
+            <h2>Operational Context</h2>
+            <p>These viewer pages keep the legacy Utilities names while routing through the shared operational execution model.</p>
+        </header>
+        <form method="get" asp-action="@ViewContext.RouteData.Values["action"]" class="utilities-operational-filter-grid">
+            <div>
+                <label for="payGroupId">Pay Group</label>
+                <select id="payGroupId" name="payGroupId" class="form-select form-select-sm">
+                    <option value="0">Select pay group</option>
+                    @foreach (var payGroup in Model.PayGroups)
+                    {
+                        <option value="@payGroup.Id" selected="@(payGroup.Id == Model.PayGroupId)">@payGroup.Name</option>
+                    }
+                </select>
+            </div>
+            <div>
+                <label for="wageMonth">Month</label>
+                <input id="wageMonth" name="wageMonth" type="number" min="1" max="12" value="@Model.WageMonth" class="form-control form-control-sm" />
+            </div>
+            <div>
+                <label for="wageYear">Year</label>
+                <input id="wageYear" name="wageYear" type="number" min="2000" max="2100" value="@Model.WageYear" class="form-control form-control-sm" />
+            </div>
+            <div>
+                <label for="activeState">Active State</label>
+                <select id="activeState" name="activeState" class="form-select form-select-sm">
+                    <option value="Active" selected="@(Model.ActiveState == "Active")">Active</option>
+                    <option value="All" selected="@(Model.ActiveState == "All")">All</option>
+                    <option value="Inactive" selected="@(Model.ActiveState == "Inactive")">Inactive</option>
+                </select>
+            </div>
+            <div class="utilities-operational-filter-actions">
+                <button type="submit" class="btn btn-sm btn-primary">Apply Context</button>
+                <a asp-action="@ViewContext.RouteData.Values["action"]" class="btn btn-sm btn-outline-secondary">Clear</a>
+            </div>
+        </form>
+    </section>
+
+    <section class="utilities-operational-context-grid">
+        <article class="utilities-operational-metric">
+            <span class="utilities-operational-metric-label">Execution Key</span>
+            <strong>@Model.Context.ExecutionKey</strong>
+        </article>
+        <article class="utilities-operational-metric">
+            <span class="utilities-operational-metric-label">Renderer</span>
+            <strong>@Model.Context.Renderer</strong>
+        </article>
+        <article class="utilities-operational-metric">
+            <span class="utilities-operational-metric-label">Distribution</span>
+            <strong>@Model.Context.DistributionStrategy</strong>
+        </article>
+        <article class="utilities-operational-metric">
+            <span class="utilities-operational-metric-label">Export</span>
+            <strong>@Model.Context.ExportStrategy</strong>
+        </article>
+        <article class="utilities-operational-metric">
+            <span class="utilities-operational-metric-label">Resolved Period</span>
+            <strong>@Model.Context.ResolvedWageDateFrom to @Model.Context.ResolvedWageDateTo</strong>
+        </article>
+        <article class="utilities-operational-metric">
+            <span class="utilities-operational-metric-label">Session Scope</span>
+            <strong>@Model.Context.SessionScope</strong>
+        </article>
+    </section>
+
+    <section class="utilities-operational-card">
+        <header class="utilities-operational-card-header">
+            <h2>Operational Viewers</h2>
+            <p>Choose the viewer surface that matches the analyst task while keeping the pay-group and period context stable.</p>
+        </header>
+        <div class="utilities-operational-links">
+            @foreach (var link in Model.Links)
+            {
+                <a class="utilities-operational-link-card" href="@link.Href">
+                    <span class="utilities-operational-link-badge">@link.Badge</span>
+                    <h3>@link.Title</h3>
+                    <p>@link.Description</p>
+                </a>
+            }
+        </div>
+    </section>
+</section>

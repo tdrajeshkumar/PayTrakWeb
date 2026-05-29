@@ -1,0 +1,85 @@
+@model PayTrakWeb.Web.ViewModels.Imports.MasterImports.MasterImportReviewPageViewModel
+@{
+    Layout = "_Layout";
+}
+
+<div class="transaction-shell import-shell">
+    <div class="transaction-header-card">
+        <div>
+            <p class="transaction-eyebrow">Master Import Review</p>
+            <h1 class="transaction-title">@Model.Title</h1>
+            <p class="transaction-subtitle">@Model.DisplayName import is staged from sheet <strong>@Model.SheetName</strong> into target <strong>@Model.TargetTableName</strong>. Review the error rows, then import only the valid records.</p>
+        </div>
+    </div>
+
+    <div class="transaction-workspace-grid">
+        <section class="transaction-panel">
+            <header class="transaction-panel-header d-flex justify-content-between align-items-center">
+                <h2>Error Review</h2>
+                <div class="d-flex gap-2">
+                    @Html.AntiForgeryToken()
+                    <button class="btn btn-primary" id="btn-master-commit" data-session-id="@Model.SessionId" type="button">Import Masters</button>
+                    <a class="btn btn-outline-secondary" href="@Url.Action("DownloadLog", "MasterImport", new { sessionId = Model.SessionId })">Download Log</a>
+                </div>
+            </header>
+            <div class="transaction-panel-body p-0">
+                <div id="master-review-message" class="p-3 small text-muted border-bottom">
+                    Total rows: @Model.Summary.TotalRows | Valid: @Model.Summary.ValidRows | Errors: @Model.Summary.ErrorRows | Inserted: @Model.Summary.InsertedRows | Skipped: @Model.Summary.SkippedRows | Duration: @Model.Summary.Duration
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-sm table-striped mb-0">
+                        <thead>
+                            <tr>
+                                <th>Row</th>
+                                <th>Short Name</th>
+                                <th>Name</th>
+                                <th>Status</th>
+                                <th>Diagnostics</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        @if (Model.ErrorRows.Count == 0)
+                        {
+                            <tr>
+                                <td colspan="5" class="text-center text-muted py-4">No error rows remain in the current dump review.</td>
+                            </tr>
+                        }
+                        else
+                        {
+                            @foreach (var row in Model.ErrorRows)
+                            {
+                                <tr class="table-warning">
+                                    <td>@row.RowNumber</td>
+                                    <td>@row.ShortName</td>
+                                    <td>@row.Name</td>
+                                    <td>@(row.IsCommitted ? "Committed" : "Error")</td>
+                                    <td>@Html.Raw(row.ValidationSummary)</td>
+                                </tr>
+                            }
+                        }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <aside class="transaction-sidebar-panel">
+            <header class="transaction-panel-header">
+                <h2>Activity Log</h2>
+            </header>
+            <div class="transaction-sidebar-actions">
+                @foreach (var item in Model.ActivityLog)
+                {
+                    <div class="small border rounded p-2">
+                        <div class="fw-semibold">@item.ActionName</div>
+                        <div class="text-muted">@item.ActionOn.ToString("dd MMM yyyy HH:mm:ss")</div>
+                        <div>@item.Details</div>
+                    </div>
+                }
+            </div>
+        </aside>
+    </div>
+</div>
+
+<script src="~/js/imports/master-import.js" asp-append-version="true"></script>

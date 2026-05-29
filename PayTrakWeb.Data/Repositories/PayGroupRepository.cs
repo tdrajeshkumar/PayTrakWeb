@@ -291,4 +291,54 @@ public class PayGroupRepository : IPayGroupRepository
 
         await cmd.ExecuteNonQueryAsync();
     }
+
+    public async Task ReplaceMappingsAsync(int payGroupId, IReadOnlyList<int> componentIds)
+    {
+        using SqlConnection con = new(_connectionString);
+        await con.OpenAsync();
+        using var transaction = await con.BeginTransactionAsync();
+
+        try
+        {
+            const string deleteQuery = @"
+            delete from PayGroupDetails
+            where PayGroupId = @PayGroupId";
+
+            using (SqlCommand deleteCommand = new(deleteQuery, con, (SqlTransaction)transaction))
+            {
+                deleteCommand.Parameters.AddWithValue("@PayGroupId", payGroupId);
+                await deleteCommand.ExecuteNonQueryAsync();
+            }
+
+            if (componentIds.Count > 0)
+            {
+                const string insertQuery = @"
+                insert into PayGroupDetails
+                (
+                    PayGroupId,
+                    ComponentId
+                )
+                values
+                (
+                    @PayGroupId,
+                    @ComponentId
+                )";
+
+                foreach (var componentId in componentIds.Distinct())
+                {
+                    using SqlCommand insertCommand = new(insertQuery, con, (SqlTransaction)transaction);
+                    insertCommand.Parameters.AddWithValue("@PayGroupId", payGroupId);
+                    insertCommand.Parameters.AddWithValue("@ComponentId", componentId);
+                    await insertCommand.ExecuteNonQueryAsync();
+                }
+            }
+
+            await transaction.CommitAsync();
+        }
+        catch
+        {
+            await transaction.RollbackAsync();
+            throw;
+        }
+    }
 }

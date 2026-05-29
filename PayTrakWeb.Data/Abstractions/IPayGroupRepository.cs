@@ -20,4 +20,6 @@ public interface IPayGroupRepository
     Task DeleteMappingsAsync(int payGroupId);
 
     Task InsertMappingAsync(int payGroupId, int componentId);
+
+    Task ReplaceMappingsAsync(int payGroupId, IReadOnlyList<int> componentIds);
 }

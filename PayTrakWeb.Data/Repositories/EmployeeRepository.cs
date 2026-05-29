@@ -68,6 +68,52 @@ public sealed class EmployeeRepository : IEmployeeRepository
         }
     }
 
+    public async Task<IReadOnlyList<EmployeeCommunicationRecipientModel>> GetCommunicationRecipientsAsync(int? payGroupId, CancellationToken cancellationToken = default)
+    {
+        const string sql = """
+                           select Id,
+                                  EmpCode,
+                                  Name,
+                                  OfficialEmailId,
+                                  PayGroupId
+                           from dbo.Employees
+                           where OfficialEmailId is not null
+                                 and ltrim(rtrim(OfficialEmailId)) <> ''
+                                 and (@PayGroupId is null or PayGroupId = @PayGroupId)
+                           order by Name, EmpCode;
+                           """;
+
+        try
+        {
+            await using var connection = new SqlConnection(_connectionString);
+            await connection.OpenAsync(cancellationToken);
+            await using var command = new SqlCommand(sql, connection);
+            command.Parameters.AddWithValue("@PayGroupId", payGroupId.HasValue && payGroupId.Value > 0 ? payGroupId.Value : DBNull.Value);
+
+            await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+            var result = new List<EmployeeCommunicationRecipientModel>();
+
+            while (await reader.ReadAsync(cancellationToken))
+            {
+                result.Add(new EmployeeCommunicationRecipientModel
+                {
+                    Id = ToInt(reader["Id"]),
+                    EmployeeCode = reader["EmpCode"]?.ToString() ?? string.Empty,
+                    EmployeeName = reader["Name"]?.ToString() ?? string.Empty,
+                    Email = reader["OfficialEmailId"]?.ToString() ?? string.Empty,
+                    PayGroupId = ToInt(reader["PayGroupId"])
+                });
+            }
+
+            return result;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Employee communication recipient load failed for pay group {PayGroupId}", payGroupId);
+            throw new DataAccessException("Unable to load employee communication recipients.", ex);
+        }
+    }
+
     public async Task<EmployeeModel?> GetByIdAsync(int id, CancellationToken cancellationToken = default)
     {
         try
@@ -96,6 +142,43 @@ public sealed class EmployeeRepository : IEmployeeRepository
         {
             _logger.LogError(ex, "Employee get-by-id failed for {EmployeeId}", id);
             throw new DataAccessException("Unable to load employee details.", ex);
+        }
+    }
+
+    public async Task<EmployeeModel?> GetByEmployeeCodeAsync(string employeeCode, CancellationToken cancellationToken = default)
+    {
+        const string sql = """
+                           select top 1 Id, EmpCode, ClientCode, Title, Name, MiddleName, LastName, Gender, DOB, DOJ, JoiningAppliedFrom,
+                                  DOL, DOR, PayGroupId, LeaveGroupId, DepartmentID, CostCentreId, GradeId, DivisionId, DesignationId,
+                                  CategoryId, LocationId, PTLocationId, TDSLocationId, State, PayModeId, Bank, ACNo, IFSCCode, PFNo,
+                                  UANNo, AadhaarNo, ESINo, FatherName, CompanyAddress1, CompanyAddress2, CompanyCity, CompanyState,
+                                  OfficialEmailId, MaritalStatusId, NoOfChildren, ReimbursementPayModeId, ReimbursementBank, ReimbursementAcNo,
+                                  PreCompanyPFNo, PreCompanyUANNo, NewJoineePensionEligibility, ProcessStatusId, ActiveStatusId,
+                                  IncEffectiveFrom, IncAppliedFrom, Col1, Col2, Col3, Col4, Col5, Col6, Col7, Col8, Col9, Col10,
+                                  PANNo, LevelGroupId, ReimbursementIFSCCode, IsPFApplicable, IsESIApplicable, IsPensionApplicable,
+                                  DORStatus, DOLStatus
+                           from dbo.Employees
+                           where EmpCode = @EmployeeCode;
+                           """;
+
+        try
+        {
+            await using var connection = new SqlConnection(_connectionString);
+            await connection.OpenAsync(cancellationToken);
+            await using var command = new SqlCommand(sql, connection);
+            command.Parameters.AddWithValue("@EmployeeCode", employeeCode);
+            await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+            if (!await reader.ReadAsync(cancellationToken))
+            {
+                return null;
+            }
+
+            return MapEmployee(reader);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Employee get-by-code failed for {EmployeeCode}", employeeCode);
+            throw new DataAccessException("Unable to load employee by code.", ex);
         }
     }
 

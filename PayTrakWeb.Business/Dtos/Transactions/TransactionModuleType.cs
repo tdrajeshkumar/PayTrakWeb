@@ -8,8 +8,9 @@ public enum TransactionModuleType
     AdjustmentEarning = 4,
     AdjustmentDeduction = 5,
     AdjustmentOthers = 6,
-    TaxAdjustmentEntry = 7,
-    LeaveEntry = 8,
-    SchedulerEntry = 9,
-    ReschedulerEntry = 10
+    TaxEntry = 7,
+    TaxAdjustmentEntry = 8,
+    LeaveEntry = 9,
+    SchedulerEntry = 10,
+    ReschedulerEntry = 11
 }

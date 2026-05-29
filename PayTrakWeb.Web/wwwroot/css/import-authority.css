@@ -1,0 +1,186 @@
+.import-shell {
+    gap: 1rem;
+}
+
+.import-shell .transaction-header-card {
+    padding: 0.4rem 0.15rem 0.2rem;
+}
+
+.import-section-heading {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+}
+
+.import-section-tooltip-trigger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.65rem;
+    height: 1.65rem;
+    border: 1px solid #cdd9e5;
+    border-radius: 999px;
+    background: #f6f9fc;
+    color: #526a84;
+    font-size: 0.9rem;
+    font-weight: 700;
+    line-height: 1;
+    cursor: pointer;
+    transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+}
+
+.import-section-tooltip-trigger:hover,
+.import-section-tooltip-trigger:focus-visible {
+    border-color: #9bb3cc;
+    background: #eaf3fb;
+    color: #1f4d7a;
+    outline: none;
+}
+
+.import-authority-table-wrap {
+    border: 1px solid #e0e7ef;
+    border-radius: 0.9rem;
+    background: #fff;
+}
+
+.import-authority-table,
+.import-authority-preview-table {
+    margin-bottom: 0;
+}
+
+.import-authority-table thead th,
+.import-authority-preview-table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: #f3f7fb;
+    color: #3a4a5c;
+    font-size: 0.78rem;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+}
+
+.import-authority-table tbody td,
+.import-authority-preview-table tbody td {
+    vertical-align: top;
+}
+
+.import-authority-edit-table > :not(caption) > * > * {
+    padding-top: 0.7rem;
+    padding-bottom: 0.7rem;
+}
+
+.import-authority-table td code {
+    font-size: 0.8rem;
+    color: #b42318;
+}
+
+.import-authority-edit-table th:nth-child(1) {
+    width: 20rem;
+}
+
+.import-authority-edit-table th:nth-child(2) {
+    width: 18rem;
+}
+
+.import-authority-edit-table th:nth-child(3) {
+    width: 7rem;
+}
+
+.import-authority-edit-table select.form-select {
+    min-width: 14rem;
+}
+
+.sheet-combobox {
+    position: relative;
+    min-width: 14rem;
+}
+
+.sheet-combobox-toggle {
+    min-width: 2.75rem;
+}
+
+.sheet-combobox-menu {
+    position: absolute;
+    top: calc(100% + 0.25rem);
+    left: 0;
+    right: 0;
+    z-index: 20;
+    max-height: 14rem;
+    overflow-y: auto;
+    border: 1px solid #d6e0ea;
+    border-radius: 0.75rem;
+    background: #fff;
+    box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
+    padding: 0.3rem;
+}
+
+.sheet-combobox-option {
+    display: block;
+    width: 100%;
+    border: none;
+    border-radius: 0.55rem;
+    background: transparent;
+    color: #1f2a37;
+    text-align: left;
+    padding: 0.55rem 0.7rem;
+}
+
+.sheet-combobox-option:hover,
+.sheet-combobox-option:focus-visible {
+    background: #eef5fc;
+    outline: none;
+}
+
+.sheet-combobox-empty {
+    color: #6b7b8d;
+    padding: 0.55rem 0.7rem;
+    font-size: 0.9rem;
+}
+
+.import-authority-edit-table .form-check {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 1.8rem;
+}
+
+.import-authority-preview-wrap {
+    border: 1px solid #e0e7ef;
+    border-radius: 0.9rem;
+    overflow: auto;
+    background: #fff;
+}
+
+.import-shell details {
+    border: 1px solid #d8e1ea;
+    border-radius: 0.85rem;
+    background: linear-gradient(180deg, #ffffff 0%, #fbfdff 100%);
+    padding: 0.85rem 1rem;
+}
+
+.import-shell details summary {
+    cursor: pointer;
+    list-style: none;
+}
+
+.import-shell details summary::-webkit-details-marker {
+    display: none;
+}
+
+.import-shell details summary::after {
+    content: "+";
+    float: right;
+    color: #526a84;
+    font-weight: 700;
+}
+
+.import-shell details[open] summary::after {
+    content: "-";
+}
+
+@media (max-width: 768px) {
+    .import-authority-edit-table select.form-select {
+        min-width: 14rem;
+    }
+}

@@ -1,0 +1,123 @@
+@model PayTrakWeb.Web.ViewModels.Imports.AdjustmentImports.AdjustmentImportReviewPageViewModel
+@{
+    Layout = "_Layout";
+}
+
+<div class="transaction-shell import-shell">
+    <div class="transaction-header-card">
+        <div>
+            <p class="transaction-eyebrow">Adjustment Import Review</p>
+            <h1 class="transaction-title">@Model.Title</h1>
+            <p class="transaction-subtitle">Session <strong>@Model.Session.SessionId</strong> is in operational review. Resolve issues through re-upload rather than in-browser mutation.</p>
+        </div>
+    </div>
+
+    <section class="transaction-panel">
+        <header class="transaction-panel-header d-flex justify-content-between align-items-center">
+            <h2>Review Workspace</h2>
+            <div class="d-flex gap-2">
+                @Html.AntiForgeryToken()
+                <button class="btn btn-primary" id="btn-adjustment-commit" data-session-id="@Model.Session.SessionId" type="button">Commit Import</button>
+            </div>
+        </header>
+        <div class="transaction-panel-body p-0">
+            <div id="adjustment-review-message" class="p-3 small text-muted border-bottom">
+                Total rows: @Model.TotalRows | Page: @Model.PageNumber / @Math.Max(Model.TotalPages, 1) | Invalid rows on page: @Model.InvalidRowsOnPage | Conflict rows on page: @Model.ConflictRowsOnPage
+            </div>
+
+            <form method="get" class="p-3 border-bottom">
+                <input type="hidden" name="pageNumber" value="1" />
+                <div class="row g-2 align-items-end">
+                    <div class="col-md-2">
+                        <label class="form-label" for="filter-is-valid">Is Valid</label>
+                        <select id="filter-is-valid" class="form-select" name="isValid">
+                            <option value="">All</option>
+                            <option value="true" selected="@(Model.Filters.IsValid == true)">Valid</option>
+                            <option value="false" selected="@(Model.Filters.IsValid == false)">Invalid</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label" for="filter-conflict-only">Conflicts</label>
+                        <select id="filter-conflict-only" class="form-select" name="conflictRowsOnly">
+                            <option value="">All</option>
+                            <option value="true" selected="@(Model.Filters.ConflictRowsOnly == true)">Conflicts Only</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label" for="filter-employee-code">Employee Code</label>
+                        <input id="filter-employee-code" class="form-control" type="text" name="employeeCode" value="@Model.Filters.EmployeeCode" />
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label" for="filter-component-code">Component Code</label>
+                        <input id="filter-component-code" class="form-control" type="text" name="componentCode" value="@Model.Filters.ComponentCode" />
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label" for="filter-validation-text">Validation Text</label>
+                        <input id="filter-validation-text" class="form-control" type="text" name="validationErrorContains" value="@Model.Filters.ValidationErrorContains" />
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label" for="filter-page-size">Page Size</label>
+                        <select id="filter-page-size" class="form-select" name="pageSize">
+                            <option value="50" selected="@(Model.PageSize == 50)">50</option>
+                            <option value="100" selected="@(Model.PageSize == 100)">100</option>
+                            <option value="250" selected="@(Model.PageSize == 250)">250</option>
+                            <option value="500" selected="@(Model.PageSize == 500)">500</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="mt-3 d-flex gap-2">
+                    <button class="btn btn-outline-primary" type="submit">Apply Filters</button>
+                    <a class="btn btn-outline-secondary" href="@Url.Action("Review", "AdjustmentImport", new { sessionId = Model.Session.SessionId, area = "" })">Reset</a>
+                </div>
+            </form>
+
+            <div class="table-responsive">
+                <table class="table table-sm table-striped mb-0">
+                    <thead>
+                        <tr>
+                            <th>Row</th>
+                            <th>Employee Code</th>
+                            <th>Employee Name</th>
+                            <th>Component Code</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                            <th>Conflict</th>
+                            <th>Diagnostics</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    @foreach (var row in Model.Rows)
+                    {
+                        <tr class="@(row.IsValid ? string.Empty : (row.HasConflict ? "table-danger" : "table-warning"))">
+                            <td>@row.RowNumber</td>
+                            <td>@row.EmployeeCode</td>
+                            <td>@(row.EmployeeName ?? string.Empty)</td>
+                            <td>@row.ComponentCode</td>
+                            <td>@(row.Amount?.ToString("0.00") ?? string.Empty)</td>
+                            <td>@(row.IsValid ? "Valid" : "Invalid")</td>
+                            <td>@(row.HasConflict ? "Yes" : "No")</td>
+                            <td>@(row.HasConflict ? row.ConflictReason : row.ValidationErrors)</td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="p-3 border-top d-flex justify-content-between align-items-center small">
+                <span>Showing @Model.Rows.Count rows on this page.</span>
+                <div class="d-flex gap-2">
+                    @{
+                        var previousPage = Math.Max(Model.PageNumber - 1, 1);
+                        var nextPage = Model.TotalPages == 0 ? 1 : Math.Min(Model.PageNumber + 1, Model.TotalPages);
+                    }
+                    <a class="btn btn-sm btn-outline-secondary @(Model.PageNumber <= 1 ? "disabled" : null)"
+                       href="@Url.Action("Review", "AdjustmentImport", new { sessionId = Model.Session.SessionId, pageNumber = previousPage, pageSize = Model.PageSize, isValid = Model.Filters.IsValid, conflictRowsOnly = Model.Filters.ConflictRowsOnly, employeeCode = Model.Filters.EmployeeCode, componentCode = Model.Filters.ComponentCode, validationErrorContains = Model.Filters.ValidationErrorContains, sortBy = Model.Filters.SortBy, sortDescending = Model.Filters.SortDescending })">Previous</a>
+                    <a class="btn btn-sm btn-outline-secondary @((Model.TotalPages == 0 || Model.PageNumber >= Model.TotalPages) ? "disabled" : null)"
+                       href="@Url.Action("Review", "AdjustmentImport", new { sessionId = Model.Session.SessionId, pageNumber = nextPage, pageSize = Model.PageSize, isValid = Model.Filters.IsValid, conflictRowsOnly = Model.Filters.ConflictRowsOnly, employeeCode = Model.Filters.EmployeeCode, componentCode = Model.Filters.ComponentCode, validationErrorContains = Model.Filters.ValidationErrorContains, sortBy = Model.Filters.SortBy, sortDescending = Model.Filters.SortDescending })">Next</a>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+
+<script src="~/js/imports/adjustment-import.js"></script>

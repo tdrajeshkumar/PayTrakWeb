@@ -13,7 +13,6 @@
         <div>
             <span class="transaction-workspace-eyebrow">@Model.Section</span>
             <h1 class="transaction-workspace-title">@Model.Title</h1>
-            <p class="transaction-workspace-subtitle">Phase 2 dynamic retrieval foundation with shared filtering, employee selection, and metadata-driven payroll grid rendering.</p>
         </div>
     </div>
 
@@ -23,72 +22,193 @@
         @Html.AntiForgeryToken()
         <input type="hidden" id="transactionModuleType" value="@Model.Configuration.ModuleType" />
         <input type="hidden" id="transactionGridDirtySnapshot" value="@Model.GridStateSnapshotJson" />
+        <input type="hidden" id="transactionSupportsDirectPersistence" value="@Model.SupportsDirectPersistence.ToString().ToLowerInvariant()" />
+        <input type="hidden" id="transactionSupportsImportWorkflow" value="@Model.SupportsImportWorkflow.ToString().ToLowerInvariant()" />
+        <input type="hidden" id="transactionSupportsInlineEditing" value="@Model.SupportsInlineEditing.ToString().ToLowerInvariant()" />
+        <input type="hidden" id="transactionWorkflowMode" value="@Model.WorkflowMode" />
+        <input type="hidden" id="transactionPeriodManagedByPayGroup" value="@Model.Configuration.PeriodManagedByPayGroup.ToString().ToLowerInvariant()" />
+        <input type="hidden" id="transactionImportMode" value="@Model.IsImportMode.ToString().ToLowerInvariant()" />
+        <input type="hidden" id="transactionImportSessionId" value="" />
+        <input type="hidden" id="transactionImportWorkbookVersionId" value="" />
 
-        <section class="transaction-workspace-card transaction-workspace-filter-card">
-            <div class="transaction-workspace-card-header">
-                <div>
-                    <h2>Workspace Filters</h2>
-                    <p>Shared transaction filters intended to support current and future transaction modules.</p>
+        @if (Model.IsImportMode)
+        {
+            <section class="transaction-workspace-card transaction-workspace-filter-card">
+                <div class="transaction-workspace-card-header">
+                    <div>
+                        <h2>Import Workbook</h2>
+                    </div>
                 </div>
-                <div class="transaction-workspace-toolbar">
-                    <button type="button" class="btn btn-sm btn-primary" id="btnLoadEmployees">Search</button>
+
+                <div class="transaction-workspace-import-fields">
+                    <div class="transaction-workspace-import-field">
+                        <label class="transaction-workspace-filter-label" for="payGroupId">Pay Group</label>
+                        <select id="payGroupId" class="form-select form-select-sm">
+                            <option value="">Select pay group</option>
+                            @foreach (var payGroup in Model.PayGroups)
+                            {
+                                <option value="@payGroup.Id" selected="@(payGroup.Id == Model.Filter.PayGroupId)">@payGroup.Name</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="transaction-workspace-import-field transaction-workspace-import-field-description">
+                        <label class="transaction-workspace-filter-label" for="payGroupDescription">Description</label>
+                        <input type="text" id="payGroupDescription" class="form-control form-control-sm" readonly />
+                    </div>
+                    <div class="transaction-workspace-import-field">
+                        <label class="transaction-workspace-filter-label" for="wageDateFrom">@Model.Configuration.PeriodFromLabel</label>
+                        <input type="date"
+                               id="wageDateFrom"
+                               class="form-control form-control-sm"
+                               value="@(Model.Filter.WageFrom?.ToString("yyyy-MM-dd"))"
+                               @(Model.Configuration.PeriodInputsReadOnly ? "readonly" : null) />
+                    </div>
+                    <div class="transaction-workspace-import-field">
+                        <label class="transaction-workspace-filter-label" for="wageDateTo">@Model.Configuration.PeriodToLabel</label>
+                        <input type="date"
+                               id="wageDateTo"
+                               class="form-control form-control-sm"
+                               value="@(Model.Filter.WageTo?.ToString("yyyy-MM-dd"))"
+                               @(Model.Configuration.PeriodInputsReadOnly ? "readonly" : null) />
+                    </div>
+                </div>
+
+                <div class="transaction-workspace-import-upload-row">
+                    <div class="transaction-workspace-import-field transaction-workspace-import-upload-field">
+                        <label class="transaction-workspace-filter-label" for="importWorkbookFile">Workbook</label>
+                        <input type="file" id="importWorkbookFile" class="form-control form-control-sm" accept=".xlsx" />
+                    </div>
+                    <div class="transaction-workspace-toolbar transaction-workspace-toolbar-bottom transaction-workspace-import-toolbar">
+                        <button type="button" class="btn btn-sm btn-primary" id="btnUploadImportWorkbook">Upload</button>
+                        <a class="btn btn-sm btn-outline-secondary" asp-controller="Home" asp-action="Index">Cancel</a>
+                    </div>
+                </div>
+            </section>
+        }
+
+        @if (!Model.SupportsDirectPersistence)
+        {
+            <section class="transaction-workspace-card transaction-workspace-mode-card">
+                <div class="transaction-workspace-mode-banner">
+                    <div>
+                        <h2>@Model.WorkflowMode Mode</h2>
+                        <p>Import workflow is required for persistence in this module. Retrieval, review, and operator context stay inside the shared workspace.</p>
+                    </div>
+                    @if (Model.SupportsImportWorkflow)
+                    {
+                        <a class="btn btn-sm btn-outline-primary"
+                           href="@Url.Action("Import", "TransactionWorkspace", new { moduleType = Model.Configuration.ModuleType })">
+                            Import Workflow
+                        </a>
+                    }
+                </div>
+            </section>
+        }
+
+        @if (!Model.IsImportMode)
+        {
+            <section class="transaction-workspace-card transaction-workspace-filter-card">
+                <div class="transaction-workspace-card-header">
+                    <div>
+                        <h2>Workspace Filters</h2>
+                    </div>
+                </div>
+
+                <div class="transaction-workspace-filter-grid transaction-workspace-filter-grid-stacked">
+                    <div class="transaction-workspace-filter-label">Pay Group</div>
+                    <div class="transaction-workspace-filter-label">Description</div>
+                    <div class="transaction-workspace-filter-label">@Model.Configuration.PeriodFromLabel</div>
+                    <div class="transaction-workspace-filter-label">@Model.Configuration.PeriodToLabel</div>
+                    <div class="transaction-workspace-filter-label transaction-workspace-filter-label-action"></div>
+
+                    <div class="transaction-workspace-filter-control">
+                        <select id="payGroupId" class="form-select form-select-sm">
+                            <option value="">Select pay group</option>
+                            @foreach (var payGroup in Model.PayGroups)
+                            {
+                                <option value="@payGroup.Id" selected="@(payGroup.Id == Model.Filter.PayGroupId)">@payGroup.Name</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="transaction-workspace-filter-control transaction-workspace-filter-control-description">
+                        <input type="text" id="payGroupDescription" class="form-control form-control-sm" readonly />
+                    </div>
+                    <div class="transaction-workspace-filter-control transaction-workspace-filter-control-date">
+                        <input type="date"
+                               id="wageDateFrom"
+                               class="form-control form-control-sm"
+                               value="@(Model.Filter.WageFrom?.ToString("yyyy-MM-dd"))"
+                               @(Model.Configuration.PeriodInputsReadOnly ? "readonly" : null) />
+                    </div>
+                    <div class="transaction-workspace-filter-control transaction-workspace-filter-control-date">
+                        <input type="date"
+                               id="wageDateTo"
+                               class="form-control form-control-sm"
+                               value="@(Model.Filter.WageTo?.ToString("yyyy-MM-dd"))"
+                               @(Model.Configuration.PeriodInputsReadOnly ? "readonly" : null) />
+                    </div>
+                    <div class="transaction-workspace-filter-control transaction-workspace-filter-control-action">
+                        <button type="button"
+                                class="btn btn-sm btn-outline-primary transaction-workspace-select-employees-button"
+                                id="btnToggleEmployeeDrawer"
+                                aria-controls="employeeSelectionDrawer"
+                                aria-expanded="false"
+                                aria-label="Open employee selection">
+                            Select Employees
+                        </button>
+                    </div>
+                </div>
+
+                <div class="transaction-workspace-toolbar transaction-workspace-toolbar-bottom">
                     @if (Model.Configuration.SupportsGridRetrieval)
                     {
                         <button type="button" class="btn btn-sm btn-success" id="btnRetrieveGrid">Retrieve</button>
                     }
-                    @if (Model.Configuration.SupportsGridSave)
+                    @if (Model.Configuration.SupportsGridSave || Model.SupportsImportWorkflow)
                     {
-                        <button type="button" class="btn btn-sm btn-outline-success" id="btnSaveTransactions">Save Grid</button>
+                        <button type="button"
+                                class="btn btn-sm btn-outline-success"
+                                id="btnSaveTransactions"
+                                @(Model.SupportsDirectPersistence ? null : "disabled")
+                                title="@(Model.SupportsDirectPersistence ? "Save transaction rows" : "Direct save is disabled for this workflow-oriented module.")">
+                            Save Grid
+                        </button>
                     }
                     <button type="button" class="btn btn-sm btn-outline-secondary" id="btnResetWorkspace">Clear</button>
                 </div>
-            </div>
-
-            <div class="transaction-workspace-filter-grid">
-                <div class="transaction-workspace-field">
-                    <label for="payGroupId">Pay Group</label>
-                    <select id="payGroupId" class="form-select form-select-sm">
-                        <option value="">Select pay group</option>
-                        @foreach (var payGroup in Model.PayGroups)
-                        {
-                            <option value="@payGroup.Id">@payGroup.Name</option>
-                        }
-                    </select>
-                </div>
-                <div class="transaction-workspace-field transaction-workspace-field-wide">
-                    <label for="payGroupDescription">Description</label>
-                    <input type="text" id="payGroupDescription" class="form-control form-control-sm" readonly />
-                </div>
-                <div class="transaction-workspace-field">
-                    <label for="wageDateFrom">Wage From</label>
-                    <input type="text" id="wageDateFrom" class="form-control form-control-sm" readonly />
-                </div>
-                <div class="transaction-workspace-field">
-                    <label for="wageDateTo">Wage To</label>
-                    <input type="text" id="wageDateTo" class="form-control form-control-sm" readonly />
-                </div>
-                <div class="transaction-workspace-field transaction-workspace-entry-field">
-                    <label>Entry Mode</label>
-                    <div class="transaction-workspace-radio-group">
-                        <label class="form-check">
-                            <input class="form-check-input" type="radio" name="entryMode" value="1" checked />
-                            <span class="form-check-label">All</span>
-                        </label>
-                        <label class="form-check">
-                            <input class="form-check-input" type="radio" name="entryMode" value="2" />
-                            <span class="form-check-label">Selection</span>
-                        </label>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <div class="transaction-workspace-main-grid">
-            <section class="transaction-workspace-card transaction-workspace-detail-card">
+            </section>
+        }
+        else
+        {
+            <section class="transaction-workspace-card transaction-workspace-filter-card">
                 <div class="transaction-workspace-card-header">
                     <div>
-                        <h2>Transaction Detail Grid</h2>
-                        <p>Runtime columns are built from component metadata so the same renderer can support multiple transaction modules.</p>
+                        <h2>Import Actions</h2>
+                    </div>
+                </div>
+                <div class="transaction-workspace-toolbar transaction-workspace-toolbar-bottom">
+                    <button type="button"
+                            class="btn btn-sm btn-outline-success"
+                            id="btnSaveTransactions"
+                            title="Save imported transaction rows">
+                        Save Grid
+                    </button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" id="btnResetWorkspace">Clear</button>
+                </div>
+            </section>
+        }
+
+        <div class="transaction-workspace-content-shell">
+            <section class="transaction-workspace-card transaction-workspace-detail-card">
+                <div class="transaction-workspace-card-header transaction-workspace-detail-header">
+                    <h2>Transaction Detail Grid</h2>
+                    <div class="transaction-workspace-grid-summary-text">
+                        <span>Rows:</span>
+                        <strong id="transactionGridTotalRows">@Model.Grid.TotalRows</strong>
+                        <span>Columns:</span>
+                        <strong id="transactionGridTotalColumns">@Model.Grid.Columns.Count</strong>
+                        <span>Dirty Rows:</span>
+                        <strong id="transactionGridDirtyRowCount">@Model.Grid.DirtyRowCount</strong>
                     </div>
                 </div>
 
@@ -97,7 +217,11 @@
                 </div>
             </section>
 
-            <partial name="_EmployeeSelectionPanel" model="Model" />
+            @if (!Model.IsImportMode)
+            {
+                <div class="transaction-workspace-employee-drawer-backdrop" id="employeeSelectionDrawerBackdrop" hidden></div>
+                <partial name="_EmployeeSelectionPanel" model="Model" />
+            }
         </div>
 
     </form>

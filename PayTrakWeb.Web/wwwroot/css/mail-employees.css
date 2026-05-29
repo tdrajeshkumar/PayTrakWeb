@@ -1,0 +1,119 @@
+.mail-employees-page {
+    display: grid;
+    gap: 1.5rem;
+}
+
+.mail-employees-hero,
+.mail-employees-card,
+.mail-employees-metric {
+    background:
+        radial-gradient(circle at top right, rgba(41, 122, 92, 0.16), transparent 36%),
+        linear-gradient(180deg, #f9fffc 0%, #ebf7f1 100%);
+    border: 1px solid #b9dbc8;
+    border-radius: 18px;
+    box-shadow: 0 18px 40px rgba(24, 79, 57, 0.08);
+}
+
+.mail-employees-hero,
+.mail-employees-card {
+    padding: 1.5rem;
+}
+
+.mail-employees-eyebrow {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: #1a7a57;
+}
+
+.mail-employees-title {
+    margin: 0.35rem 0 0.45rem;
+    color: #1d3128;
+}
+
+.mail-employees-subtitle,
+.mail-employees-card-header p {
+    margin: 0;
+    color: #436757;
+    max-width: 70rem;
+}
+
+.mail-employees-card-header {
+    display: grid;
+    gap: 0.35rem;
+    margin-bottom: 1.1rem;
+}
+
+.mail-employees-card-header h2 {
+    margin: 0;
+    color: #183227;
+}
+
+.mail-employees-metrics {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+}
+
+.mail-employees-metric {
+    padding: 1rem 1.1rem;
+    display: grid;
+    gap: 0.3rem;
+}
+
+.mail-employees-metric span {
+    font-size: 0.76rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #2b8c68;
+}
+
+.mail-employees-metric strong {
+    color: #1b3128;
+}
+
+.mail-employees-filter-grid,
+.mail-employees-message-grid {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+}
+
+.mail-employees-filter-grid label,
+.mail-employees-message-grid label {
+    display: block;
+    margin-bottom: 0.35rem;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: #245b45;
+}
+
+.mail-employees-filter-actions {
+    display: flex;
+    gap: 0.65rem;
+    align-items: end;
+    flex-wrap: wrap;
+}
+
+.mail-employees-message-body {
+    grid-column: 1 / -1;
+}
+
+.mail-employees-recipient-toolbar {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    align-items: center;
+    margin: 1rem 0;
+    flex-wrap: wrap;
+    color: #365a4b;
+}
+
+@media (max-width: 768px) {
+    .mail-employees-hero,
+    .mail-employees-card {
+        padding: 1.15rem;
+    }
+}

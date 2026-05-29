@@ -3,6 +3,7 @@ using PayTrakWeb.Business.Abstractions.Transactions;
 using PayTrakWeb.Business.Dtos.Transactions;
 using PayTrakWeb.Business.Dtos.Transactions.Save;
 using PayTrakWeb.Data.Abstractions;
+using PayTrakWeb.Data.Abstractions.Transactions;
 using PayTrakWeb.Data.Models.Transactions;
 using System.Globalization;
 
@@ -12,13 +13,16 @@ public sealed class TransactionSaveValidator : ITransactionSaveValidator
 {
     private readonly ITransactionModuleResolver _moduleResolver;
     private readonly ITransactionComponentRepository _componentRepository;
+    private readonly ITaxWorkspaceRepository _taxWorkspaceRepository;
 
     public TransactionSaveValidator(
         ITransactionModuleResolver moduleResolver,
-        ITransactionComponentRepository componentRepository)
+        ITransactionComponentRepository componentRepository,
+        ITaxWorkspaceRepository taxWorkspaceRepository)
     {
         _moduleResolver = moduleResolver;
         _componentRepository = componentRepository;
+        _taxWorkspaceRepository = taxWorkspaceRepository;
     }
 
     public async Task<List<TransactionValidationResultDto>> ValidateAsync(
@@ -29,7 +33,6 @@ public sealed class TransactionSaveValidator : ITransactionSaveValidator
         var moduleType = (TransactionModuleType)request.ModuleType;
         var configuration = TransactionServiceGuard.ResolveModule(_moduleResolver, moduleType);
         TransactionServiceGuard.EnsureSupportsGridSave(configuration);
-        TransactionServiceGuard.EnsureVariableTableConfigured(configuration);
         TransactionServiceGuard.EnsureTransactionSaveRequest(request);
 
         var componentMap = await LoadComponentMapAsync(configuration, request.PayGroupId, cancellationToken);
@@ -137,11 +140,15 @@ public sealed class TransactionSaveValidator : ITransactionSaveValidator
         int payGroupId,
         CancellationToken cancellationToken)
     {
-        var components = await _componentRepository.GetComponentsAsync(
-            payGroupId,
-            configuration.ComponentTypeId,
-            configuration.CalculationTypeId,
-            cancellationToken);
+        IReadOnlyList<TransactionComponentRecord> components = configuration.DataSourceKind switch
+        {
+            TransactionDataSourceKind.TaxAdjustmentEntry => await _taxWorkspaceRepository.GetTaxAdjustmentComponentsAsync(cancellationToken).ConfigureAwait(false),
+            _ => await _componentRepository.GetComponentsAsync(
+                payGroupId,
+                configuration.ComponentTypeId,
+                configuration.CalculationTypeId,
+                cancellationToken).ConfigureAwait(false)
+        };
 
         return components.ToDictionary(item => item.ColumnKey, StringComparer.OrdinalIgnoreCase);
     }

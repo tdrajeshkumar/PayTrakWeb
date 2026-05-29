@@ -1,0 +1,235 @@
+@model PayTrakWeb.Web.ViewModels.ConfirmProcess.ConfirmProcessWorkspaceViewModel
+@{
+    Layout = "_Layout";
+    var summary = Model.Validation?.Summary;
+}
+
+<div class="transaction-shell import-shell">
+    <div class="transaction-header-card">
+        <div>
+            <p class="transaction-eyebrow">@Model.Section</p>
+            <h1 class="transaction-title">@Model.Title</h1>
+            <p class="transaction-subtitle">Validate operational readiness, finalize payroll and tax state, and advance the pay group period authority.</p>
+        </div>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(Model.StatusMessage))
+    {
+        <div class="alert alert-success mt-3">@Model.StatusMessage</div>
+    }
+
+    @if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
+    {
+        <div class="alert alert-danger mt-3">@Model.ErrorMessage</div>
+    }
+
+    <section class="transaction-panel mt-4">
+        <header class="transaction-panel-header">
+            <h2>Confirm Readiness</h2>
+            @if (Model.Validation is not null)
+            {
+                <span class="badge @(Model.Validation.CanConfirm ? "bg-success" : "bg-danger")">
+                    @(Model.Validation.CanConfirm ? "Ready to confirm" : "Blocked")
+                </span>
+            }
+        </header>
+        <div class="transaction-panel-body">
+            <form method="get" asp-action="Index" class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label" asp-for="Filter.PayGroupId">Pay Group</label>
+                    <select class="form-select" asp-for="Filter.PayGroupId" name="PayGroupId">
+                        <option value="0">Select pay group</option>
+                        @foreach (var payGroup in Model.PayGroups)
+                        {
+                            <option value="@payGroup.Id">@payGroup.Name</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label" asp-for="Filter.WageMonth">Month</label>
+                    <input class="form-control" asp-for="Filter.WageMonth" name="WageMonth" type="number" min="0" max="12" />
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label" asp-for="Filter.WageYear">Year</label>
+                    <input class="form-control" asp-for="Filter.WageYear" name="WageYear" type="number" min="0" max="2100" />
+                </div>
+                <div class="col-md-4 d-flex align-items-end gap-2">
+                    <button class="btn btn-primary" type="submit">Load Readiness</button>
+                    <a class="btn btn-outline-secondary" asp-action="Index">Clear</a>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    @if (Model.Validation is not null && summary is not null)
+    {
+        <section class="row g-3 mt-1">
+            <div class="col-md-3">
+                <div class="transaction-panel h-100">
+                    <div class="transaction-panel-body">
+                        <div class="small text-muted">Pay Group</div>
+                        <div class="fs-5 fw-semibold">@summary.PayGroupShortName</div>
+                        <div class="small text-muted">@summary.PayGroupName</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="transaction-panel h-100">
+                    <div class="transaction-panel-body">
+                        <div class="small text-muted">Wage Period</div>
+                        <div class="fs-5 fw-semibold">@summary.WageFromDate.ToString("dd-MMM-yyyy")</div>
+                        <div class="small text-muted">to @summary.WageToDate.ToString("dd-MMM-yyyy")</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="transaction-panel h-100">
+                    <div class="transaction-panel-body">
+                        <div class="small text-muted">Temporary Payroll</div>
+                        <div class="fs-5 fw-semibold">@summary.TemporaryPayrollRows</div>
+                        <div class="small @(summary.HasTemporaryPayroll ? "text-success" : "text-danger")">@(summary.HasTemporaryPayroll ? "Available" : "Missing")</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="transaction-panel h-100">
+                    <div class="transaction-panel-body">
+                        <div class="small text-muted">Temporary Tax</div>
+                        <div class="fs-5 fw-semibold">@summary.TemporaryTaxRows</div>
+                        <div class="small @(summary.HasTemporaryTax ? "text-success" : "text-danger")">@(summary.HasTemporaryTax ? "Available" : "Missing")</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="transaction-panel mt-4">
+            <header class="transaction-panel-header">
+                <h2>Operational Signals</h2>
+                <span class="small text-muted">Changed reconciliation rows are warnings for operator review, not automatic approval workflow.</span>
+            </header>
+            <div class="transaction-panel-body">
+                <div class="row g-3">
+                    <div class="col-md-2">
+                        <div class="small text-muted">Active Employees</div>
+                        <div class="fs-5 fw-semibold">@summary.ActiveEmployeeCount</div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="small text-muted">Not Processed</div>
+                        <div class="fs-5 fw-semibold">@summary.NotProcessedEmployeeCount</div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="small text-muted">Gross Variance</div>
+                        <div class="fs-5 fw-semibold">@summary.GrossVarianceCount</div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="small text-muted">Component Variance</div>
+                        <div class="fs-5 fw-semibold">@summary.ComponentVarianceCount</div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="small text-muted">Tax Variance</div>
+                        <div class="fs-5 fw-semibold">@summary.TaxVarianceCount</div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="small text-muted">Final Rows Existing</div>
+                        <div class="fs-5 fw-semibold">P:@summary.ExistingFinalPayrollRows T:@summary.ExistingFinalTaxRows</div>
+                    </div>
+                </div>
+
+                <div class="d-flex flex-wrap gap-2 mt-3">
+                    <a class="btn btn-sm btn-outline-secondary"
+                       asp-controller="ReconciliationWorkspace"
+                       asp-action="Index"
+                       asp-route-workspaceKey="gross-variance"
+                       asp-route-PayGroupId="@Model.Filter.PayGroupId"
+                       asp-route-WageMonth="@Model.Filter.WageMonth"
+                       asp-route-WageYear="@Model.Filter.WageYear"
+                       asp-route-ExcludeZeroVariance="true">Review Gross</a>
+                    <a class="btn btn-sm btn-outline-secondary"
+                       asp-controller="ReconciliationWorkspace"
+                       asp-action="Index"
+                       asp-route-workspaceKey="component-variance"
+                       asp-route-PayGroupId="@Model.Filter.PayGroupId"
+                       asp-route-WageMonth="@Model.Filter.WageMonth"
+                       asp-route-WageYear="@Model.Filter.WageYear"
+                       asp-route-ExcludeZeroVariance="true">Review Components</a>
+                    <a class="btn btn-sm btn-outline-secondary"
+                       asp-controller="ReconciliationWorkspace"
+                       asp-action="Index"
+                       asp-route-workspaceKey="tax-variance"
+                       asp-route-PayGroupId="@Model.Filter.PayGroupId"
+                       asp-route-WageMonth="@Model.Filter.WageMonth"
+                       asp-route-WageYear="@Model.Filter.WageYear"
+                       asp-route-ExcludeZeroVariance="true">Review Tax</a>
+                </div>
+            </div>
+        </section>
+
+        @if (Model.Validation.BlockingIssues.Count > 0 || Model.Validation.Warnings.Count > 0)
+        {
+            <section class="row g-3 mt-1">
+                <div class="col-md-6">
+                    <div class="transaction-panel h-100">
+                        <div class="transaction-panel-body">
+                            <h3 class="h5">Blocking Issues</h3>
+                            @if (Model.Validation.BlockingIssues.Count == 0)
+                            {
+                                <p class="text-muted mb-0">No blocking issues.</p>
+                            }
+                            else
+                            {
+                                <ul class="mb-0">
+                                    @foreach (var issue in Model.Validation.BlockingIssues)
+                                    {
+                                        <li>@issue</li>
+                                    }
+                                </ul>
+                            }
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="transaction-panel h-100">
+                        <div class="transaction-panel-body">
+                            <h3 class="h5">Warnings</h3>
+                            @if (Model.Validation.Warnings.Count == 0)
+                            {
+                                <p class="text-muted mb-0">No warnings.</p>
+                            }
+                            else
+                            {
+                                <ul class="mb-0">
+                                    @foreach (var warning in Model.Validation.Warnings)
+                                    {
+                                        <li>@warning</li>
+                                    }
+                                </ul>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </section>
+        }
+
+        <section class="transaction-panel mt-4">
+            <header class="transaction-panel-header">
+                <h2>Controlled Finalization</h2>
+                <span class="small text-muted">This action finalizes payroll and tax rows, clears temporary state, and advances the pay group period.</span>
+            </header>
+            <div class="transaction-panel-body">
+                <form method="post" asp-action="Confirm">
+                    @Html.AntiForgeryToken()
+                    <input asp-for="Filter.PayGroupId" type="hidden" />
+                    <input asp-for="Filter.WageMonth" type="hidden" />
+                    <input asp-for="Filter.WageYear" type="hidden" />
+                    <button class="btn btn-danger" type="submit" @(Model.Validation.CanConfirm ? null : "disabled")>
+                        Confirm Payroll
+                    </button>
+                    @if (!Model.Validation.CanConfirm)
+                    {
+                        <span class="ms-2 text-muted">Resolve blocking issues before finalization.</span>
+                    }
+                </form>
+            </div>
+        </section>
+    }
+</div>

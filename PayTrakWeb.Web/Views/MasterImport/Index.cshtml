@@ -1,0 +1,55 @@
+@model PayTrakWeb.Web.ViewModels.Imports.MasterImports.MasterImportWorkspaceViewModel
+@{
+    Layout = "_Layout";
+}
+
+<div class="transaction-shell import-shell">
+    <div class="transaction-header-card">
+        <div>
+            <p class="transaction-eyebrow">Import</p>
+            <h1 class="transaction-title">@Model.Title</h1>
+            <p class="transaction-subtitle">Choose the master and workbook, then upload. Session creation and import-dump staging are handled internally before review opens.</p>
+        </div>
+    </div>
+
+    <section class="transaction-panel">
+        <header class="transaction-panel-header">
+            <h2>Master Context</h2>
+        </header>
+        <div class="transaction-panel-body">
+            @Html.AntiForgeryToken()
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label" for="master-import-master">Master</label>
+                    <select id="master-import-master" class="form-select">
+                        <option value="">Select master</option>
+                        @foreach (var item in Model.Masters)
+                        {
+                            <option value="@item.MasterName">@item.DisplayName</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="master-import-file">Choose File</label>
+                    <input id="master-import-file" class="form-control" type="file" accept=".xlsx" />
+                </div>
+                <div class="col-md-4 d-flex align-items-end gap-2">
+                    <button class="btn btn-primary flex-fill" id="btn-master-upload" type="button">Upload</button>
+                    <a class="btn btn-outline-secondary" asp-controller="Home" asp-action="Index">Cancel</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="transaction-panel mt-4">
+        <header class="transaction-panel-header">
+            <h2>Status</h2>
+        </header>
+        <div class="transaction-panel-body">
+            <div id="master-import-status" class="small text-muted">Choose a master and workbook to begin.</div>
+            <div id="master-import-errors" class="mt-3 text-danger small"></div>
+        </div>
+    </section>
+</div>
+
+<script src="~/js/imports/master-import.js" asp-append-version="true"></script>

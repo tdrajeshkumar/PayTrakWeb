@@ -1,0 +1,63 @@
+@model PayTrakWeb.Web.ViewModels.Imports.ImportWorkspaceViewModel
+@{
+    Layout = "_Layout";
+}
+
+<div class="transaction-shell import-shell">
+    <div class="transaction-header-card">
+        <div>
+            <p class="transaction-eyebrow">Import</p>
+            <h1 class="transaction-title">@Model.Title</h1>
+            <p class="transaction-subtitle">Choose the workbook and upload. Session creation, validation, and staging are handled internally before review opens.</p>
+        </div>
+    </div>
+
+    <section class="transaction-panel">
+        <header class="transaction-panel-header">
+            <h2>Import Context</h2>
+        </header>
+        <div class="transaction-panel-body">
+            @Html.AntiForgeryToken()
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label" for="import-paygroup">Pay Group</label>
+                    <select id="import-paygroup" class="form-select">
+                        <option value="">Select pay group</option>
+                        @foreach (var payGroup in Model.PayGroups)
+                        {
+                            <option value="@payGroup.Id">@payGroup.Name</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" for="import-wage-from">Wage Date From</label>
+                    <input id="import-wage-from" class="form-control" type="date" />
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" for="import-wage-to">Wage Date To</label>
+                    <input id="import-wage-to" class="form-control" type="date" />
+                </div>
+                <div class="col-md-8">
+                    <label class="form-label" for="import-file">Choose File</label>
+                    <input id="import-file" class="form-control" type="file" accept=".xlsx,.xls" />
+                </div>
+                <div class="col-md-4 d-flex align-items-end gap-2">
+                    <button class="btn btn-primary flex-fill" id="btn-upload" type="button">Upload</button>
+                    <a class="btn btn-outline-secondary" asp-controller="Home" asp-action="Index">Cancel</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="transaction-panel mt-4">
+        <header class="transaction-panel-header">
+            <h2>Status</h2>
+        </header>
+        <div class="transaction-panel-body">
+            <div id="import-status" class="small text-muted">Choose a pay group, date range, and workbook to begin.</div>
+            <div id="import-errors" class="mt-3 text-danger small"></div>
+        </div>
+    </section>
+</div>
+
+<script src="~/js/imports/fixed-salary-import.js"></script>

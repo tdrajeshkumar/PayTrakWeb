@@ -1,0 +1,414 @@
+.utilities-salary-page {
+    display: grid;
+    gap: 0.55rem;
+}
+
+.utilities-salary-header {
+    padding: 0.1rem 0.1rem 0;
+}
+
+.utilities-salary-eyebrow {
+    display: inline-block;
+    margin-bottom: 0.25rem;
+    color: #6c757d;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.utilities-salary-title {
+    margin: 0;
+    color: #1f2a37;
+    font-size: 1.65rem;
+    font-weight: 700;
+}
+
+.utilities-salary-subtitle {
+    max-width: 68rem;
+    margin: 0.2rem 0 0;
+    color: #51667f;
+    font-size: 0.84rem;
+}
+
+.utilities-salary-card {
+    border: 1px solid #d8e1ea;
+    border-radius: 0.85rem;
+    background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+    box-shadow: 0 10px 24px rgba(15, 23, 42, 0.05);
+    overflow: hidden;
+}
+
+.utilities-salary-form {
+    display: grid;
+    gap: 0.65rem;
+    padding: 0.75rem 0.95rem 0.85rem;
+}
+
+.utilities-salary-top-grid,
+.utilities-salary-filter-grid {
+    display: grid;
+    gap: 0.65rem;
+    align-items: end;
+}
+
+.utilities-salary-top-grid {
+    grid-template-columns: minmax(9rem, 0.95fr) minmax(15rem, 1.45fr) minmax(5.5rem, 0.45fr) minmax(5.5rem, 0.45fr) minmax(8rem, 0.7fr) minmax(8rem, 0.7fr) auto;
+}
+
+.utilities-salary-filter-grid {
+    grid-template-columns: minmax(10rem, 0.95fr) minmax(10rem, 0.95fr) minmax(11rem, 0.9fr);
+}
+
+.utilities-salary-field {
+    display: grid;
+    gap: 0.25rem;
+    min-width: 0;
+}
+
+.utilities-salary-field label,
+.utilities-salary-period-label {
+    color: #344054;
+    font-size: 0.78rem;
+    font-weight: 600;
+}
+
+.utilities-salary-radio-group {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    margin-left: auto;
+}
+
+.utilities-salary-radio-group .form-check {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin: 0;
+}
+
+.utilities-salary-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    align-items: end;
+}
+
+.utilities-salary-actions-top {
+    justify-content: flex-end;
+}
+
+.utilities-salary-actions-top .btn {
+    min-width: 5.5rem;
+}
+
+.utilities-salary-actions-row {
+    justify-content: flex-start;
+}
+
+.utilities-salary-employee-trigger {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.4rem;
+    align-items: center;
+}
+
+.utilities-salary-employee-trigger-buttononly {
+    grid-template-columns: auto;
+}
+
+.utilities-salary-scope-meta {
+    display: flex;
+    min-height: 31px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+    padding: 0 0.15rem;
+    color: #51667f;
+    font-size: 0.8rem;
+}
+
+.utilities-salary-link-button {
+    padding: 0;
+    font-size: 0.8rem;
+    text-decoration: none;
+}
+
+.utilities-salary-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.65rem 0.95rem 0.45rem;
+}
+
+.utilities-salary-card-header h2 {
+    margin: 0;
+    color: #1f2a37;
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+.utilities-salary-table-wrap {
+    max-height: 30rem;
+    overflow: auto;
+    border-top: 1px solid #e5ebf2;
+    background: #ffffff;
+}
+
+.utilities-salary-table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    padding: 0.58rem 0.7rem;
+    background: #f8fafc;
+    border-bottom: 1px solid #d8e1ea;
+    color: #344054;
+    font-size: 0.74rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.utilities-salary-table tbody td {
+    padding: 0.52rem 0.7rem;
+    border-bottom-color: #edf2f7;
+    vertical-align: middle;
+}
+
+.utilities-salary-table tbody tr:nth-child(even) td {
+    background: #fbfdff;
+}
+
+.utilities-salary-table tbody tr.is-selected td {
+    background: #edf4ff;
+}
+
+.utilities-salary-results-card {
+    min-height: 15rem;
+}
+
+.utilities-salary-results-wrap {
+    max-height: 29rem;
+}
+
+.utilities-salary-results-table tbody td {
+    white-space: nowrap;
+}
+
+.utilities-salary-empty-state {
+    padding: 0.85rem 0.95rem 1rem;
+    color: #51667f;
+    font-size: 0.88rem;
+}
+
+.utilities-salary-select-col {
+    width: 7rem;
+    text-align: right;
+}
+
+.utilities-salary-select-button {
+    min-width: 5rem;
+}
+
+.utilities-salary-drawer-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 1080;
+    background: rgba(15, 23, 42, 0.16);
+}
+
+.utilities-salary-drawer {
+    position: fixed;
+    top: 1rem;
+    right: 0;
+    bottom: 1rem;
+    z-index: 1090;
+    width: min(29rem, calc(100vw - 2.5rem));
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    border-radius: 1.1rem 0 0 1.1rem;
+    transform: translateX(calc(100% + 1rem));
+    transition: transform 0.28s ease;
+    overflow: hidden;
+}
+
+.utilities-salary-drawer.is-open {
+    transform: translateX(0);
+}
+
+.utilities-salary-drawer-header {
+    padding: 0.75rem 1rem 0.55rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    border-bottom: 1px solid #e5ebf2;
+}
+
+.utilities-salary-drawer-header h2 {
+    margin: 0;
+    font-size: 0.98rem;
+    font-weight: 700;
+    color: #1f2a37;
+}
+
+.utilities-salary-drawer-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+}
+
+.utilities-salary-drawer-summary-inline {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    color: #66758a;
+    font-size: 0.78rem;
+    font-weight: 600;
+    flex-wrap: wrap;
+}
+
+.utilities-salary-drawer-summary-inline strong {
+    margin-right: 0.45rem;
+    color: #12344d;
+    font-size: 0.88rem;
+    font-weight: 700;
+}
+
+.utilities-salary-drawer-summary-inline strong:last-child {
+    margin-right: 0;
+}
+
+.utilities-salary-drawer-subtitle {
+    margin: 0.15rem 0 0;
+    color: #51667f;
+    font-size: 0.82rem;
+}
+
+.utilities-salary-drawer-body {
+    display: grid;
+    grid-template-rows: auto auto auto minmax(0, 1fr);
+    align-content: start;
+    gap: 0.55rem;
+    padding: 0.75rem 1rem 1rem;
+    min-height: 0;
+    flex: 1;
+}
+
+.utilities-salary-drawer-row {
+    padding: 0;
+}
+
+.utilities-salary-drawer-mode-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 0.65rem;
+}
+
+.utilities-salary-entry-panel-field {
+    min-width: 0;
+}
+
+.utilities-salary-entry-panel-field label {
+    display: inline-block;
+    margin-bottom: 0.25rem;
+    color: #344054;
+    font-size: 0.78rem;
+    font-weight: 600;
+}
+
+.utilities-salary-drawer-radio-group {
+    margin-left: 0;
+    min-height: 29px;
+    padding: 0.1rem 0;
+}
+
+.utilities-salary-drawer-load-toolbar {
+    display: flex;
+    justify-content: flex-end;
+}
+
+.utilities-salary-drawer-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+}
+
+.utilities-salary-drawer-toolbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.35rem;
+    align-items: end;
+    padding: 0.15rem 0 0;
+}
+
+.utilities-salary-drawer-table-wrap {
+    max-height: none;
+    min-height: 0;
+    flex: 1;
+    border: 1px solid #d9e4ee;
+    border-radius: 0.95rem;
+    background: #fff;
+}
+
+.utilities-salary-page .form-control-sm,
+.utilities-salary-page .form-select-sm,
+.utilities-salary-page .btn-sm {
+    min-height: 31px;
+    padding-top: 0.35rem;
+    padding-bottom: 0.35rem;
+}
+
+.utilities-salary-page .btn-sm {
+    padding-left: 0.75rem;
+    padding-right: 0.75rem;
+}
+
+@media (max-width: 1200px) {
+    .utilities-salary-top-grid,
+    .utilities-salary-filter-grid,
+    .utilities-salary-drawer-toolbar {
+        grid-template-columns: 1fr;
+    }
+
+    .utilities-salary-radio-group {
+        margin-left: 0;
+    }
+
+    .utilities-salary-drawer {
+        top: 0.75rem;
+        bottom: 0.75rem;
+        width: min(26rem, calc(100vw - 1.5rem));
+    }
+
+    .utilities-salary-drawer-mode-row {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .utilities-salary-drawer-header {
+        align-items: flex-start;
+    }
+
+    .utilities-salary-drawer-header-actions {
+        width: 100%;
+        justify-content: space-between;
+    }
+}
+
+@media (max-width: 640px) {
+    .utilities-salary-drawer {
+        top: 0;
+        bottom: 0;
+        width: calc(100vw - 0.75rem);
+        border-radius: 1rem 0 0 1rem;
+    }
+
+    .utilities-salary-drawer-actions .btn,
+    .utilities-salary-drawer-load-toolbar .btn {
+        width: 100%;
+    }
+}

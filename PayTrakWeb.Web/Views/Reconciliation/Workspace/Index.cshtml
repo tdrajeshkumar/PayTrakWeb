@@ -1,0 +1,218 @@
+@model PayTrakWeb.Web.ViewModels.Reconciliation.ReconciliationWorkspaceViewModel
+@{
+    Layout = "_Layout";
+}
+
+<div class="transaction-shell import-shell">
+    <div class="transaction-header-card">
+        <div>
+            <p class="transaction-eyebrow">@Model.Section</p>
+            <h1 class="transaction-title">@Model.Title</h1>
+            <p class="transaction-subtitle">Operational payroll reconciliation compares finalized payroll with the current temporary payroll run before confirmation.</p>
+        </div>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
+    {
+        <div class="alert alert-danger mt-3">@Model.ErrorMessage</div>
+    }
+
+    <section class="transaction-panel mt-4">
+        <header class="transaction-panel-header">
+            <h2>Reconciliation Filters</h2>
+        </header>
+        <div class="transaction-panel-body">
+            <form method="get" asp-action="Index" asp-route-workspaceKey="@Model.WorkspaceKey" class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label" asp-for="Filter.PayGroupId">Pay Group</label>
+                    <select class="form-select" asp-for="Filter.PayGroupId" name="PayGroupId">
+                        <option value="0">Select pay group</option>
+                        @foreach (var payGroup in Model.PayGroups)
+                        {
+                            <option value="@payGroup.Id">@payGroup.Name</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label" asp-for="Filter.WageMonth">Month</label>
+                    <input class="form-control" asp-for="Filter.WageMonth" name="WageMonth" type="number" min="1" max="12" />
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label" asp-for="Filter.WageYear">Year</label>
+                    <input class="form-control" asp-for="Filter.WageYear" name="WageYear" type="number" min="2000" max="2100" />
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label" asp-for="Filter.EmployeeCode">Employee</label>
+                    <input class="form-control" asp-for="Filter.EmployeeCode" name="EmployeeCode" placeholder="Optional" />
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label" asp-for="Filter.ComponentCode">Component</label>
+                    <input class="form-control" asp-for="Filter.ComponentCode" name="ComponentCode" placeholder="GROSS_EARN" />
+                </div>
+                <div class="col-md-1">
+                    <label class="form-label" asp-for="Filter.VarianceThreshold">Threshold</label>
+                    <input class="form-control" asp-for="Filter.VarianceThreshold" name="VarianceThreshold" type="number" step="0.01" />
+                </div>
+                @if (Model.Capabilities.SupportsChangedOnlyFilter)
+                {
+                    <div class="col-md-2 d-flex align-items-end">
+                        <div class="form-check mb-2">
+                            <input type="hidden" name="ExcludeZeroVariance" value="false" />
+                            <input class="form-check-input"
+                                   id="ExcludeZeroVariance"
+                                   name="ExcludeZeroVariance"
+                                   type="checkbox"
+                                   value="true"
+                                   @(Model.Filter.ExcludeZeroVariance == true ? "checked" : null) />
+                            <label class="form-check-label" for="ExcludeZeroVariance">Changed only</label>
+                        </div>
+                    </div>
+                }
+                <div class="col-md-2">
+                    <label class="form-label" asp-for="Filter.PageSize">Page Size</label>
+                    <select class="form-select" asp-for="Filter.PageSize" name="PageSize">
+                        <option>25</option>
+                        <option>50</option>
+                        <option>100</option>
+                        <option>250</option>
+                    </select>
+                </div>
+                <div class="col-md-10 d-flex align-items-end gap-2">
+                    <button class="btn btn-primary" type="submit">Load Variance</button>
+                    <a class="btn btn-outline-secondary" asp-action="Index" asp-route-workspaceKey="gross-variance">Gross Variance</a>
+                    <a class="btn btn-outline-secondary" asp-action="Index" asp-route-workspaceKey="component-variance">Component Variance</a>
+                    <a class="btn btn-outline-secondary" asp-action="Index" asp-route-workspaceKey="tax-variance">Tax Variance</a>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <section class="row g-3 mt-1">
+        <div class="col-md-3">
+            <div class="transaction-panel h-100">
+                <div class="transaction-panel-body">
+                    <div class="small text-muted">Raw Employees</div>
+                    <div class="fs-4 fw-semibold">@Model.Diagnostics.RawRows</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="transaction-panel h-100">
+                <div class="transaction-panel-body">
+                    <div class="small text-muted">Normalized Rows</div>
+                    <div class="fs-4 fw-semibold">@Model.Diagnostics.NormalizedRows</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="transaction-panel h-100">
+                <div class="transaction-panel-body">
+                    <div class="small text-muted">Returned Rows</div>
+                    <div class="fs-4 fw-semibold">@Model.Diagnostics.ReturnedRows</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="transaction-panel h-100">
+                <div class="transaction-panel-body">
+                    <div class="small text-muted">Execution</div>
+                    <div class="fs-4 fw-semibold">@Model.Diagnostics.ExecutionMilliseconds ms</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="transaction-panel mt-4">
+        <header class="transaction-panel-header">
+            <h2>Variance Rows</h2>
+            <span class="small text-muted">@Model.TotalRows total rows</span>
+        </header>
+        <div class="transaction-panel-body">
+            @if (Model.Rows.Count == 0)
+            {
+                <p class="text-muted mb-0">No reconciliation variance rows match the current filter.</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle">
+                        <thead>
+                            <tr>
+                                <th>Employee</th>
+                                <th>Component</th>
+                                <th class="text-end">Previous</th>
+                                <th class="text-end">Current</th>
+                                <th class="text-end">Variance</th>
+                                <th class="text-end">Variance %</th>
+                                <th>Reason</th>
+                                <th>Adjustment</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var row in Model.Rows)
+                            {
+                                <tr>
+                                    <td>
+                                        <div class="fw-semibold">@row.EmployeeCode</div>
+                                        <div class="small text-muted">@row.EmployeeName</div>
+                                    </td>
+                                    <td>
+                                        <div class="fw-semibold">@row.ComponentCode</div>
+                                        <div class="small text-muted">@row.ComponentName</div>
+                                    </td>
+                                    <td class="text-end">@row.PreviousAmount.ToString("0.00")</td>
+                                    <td class="text-end">@row.CurrentAmount.ToString("0.00")</td>
+                                    <td class="text-end fw-semibold @(row.VarianceAmount == 0 ? "text-muted" : row.VarianceAmount > 0 ? "text-warning" : "text-success")">@row.VarianceAmount.ToString("0.00")</td>
+                                    <td class="text-end">@row.VariancePercent.ToString("0.00")</td>
+                                    <td>@row.VarianceReason</td>
+                                    <td>
+                                        @if (row.HasAdjustmentImpact)
+                                        {
+                                            <span class="badge bg-warning text-dark">Adjustment impact</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">None</span>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+        @if (Model.TotalPages > 1)
+        {
+            <footer class="transaction-panel-body border-top d-flex justify-content-between align-items-center">
+                <span class="small text-muted">Page @Model.Filter.PageNumber of @Model.TotalPages</span>
+                <div class="d-flex gap-2">
+                    <a class="btn btn-sm btn-outline-secondary @(Model.Filter.PageNumber <= 1 ? "disabled" : string.Empty)"
+                       asp-action="Index"
+                       asp-route-workspaceKey="@Model.WorkspaceKey"
+                       asp-route-PayGroupId="@Model.Filter.PayGroupId"
+                       asp-route-WageMonth="@Model.Filter.WageMonth"
+                       asp-route-WageYear="@Model.Filter.WageYear"
+                       asp-route-EmployeeCode="@Model.Filter.EmployeeCode"
+                       asp-route-ComponentCode="@Model.Filter.ComponentCode"
+                       asp-route-VarianceThreshold="@Model.Filter.VarianceThreshold"
+                       asp-route-ExcludeZeroVariance="@Model.Filter.ExcludeZeroVariance"
+                       asp-route-PageSize="@Model.Filter.PageSize"
+                       asp-route-PageNumber="@(Model.Filter.PageNumber - 1)">Previous</a>
+                    <a class="btn btn-sm btn-outline-secondary @(Model.Filter.PageNumber >= Model.TotalPages ? "disabled" : string.Empty)"
+                       asp-action="Index"
+                       asp-route-workspaceKey="@Model.WorkspaceKey"
+                       asp-route-PayGroupId="@Model.Filter.PayGroupId"
+                       asp-route-WageMonth="@Model.Filter.WageMonth"
+                       asp-route-WageYear="@Model.Filter.WageYear"
+                       asp-route-EmployeeCode="@Model.Filter.EmployeeCode"
+                       asp-route-ComponentCode="@Model.Filter.ComponentCode"
+                       asp-route-VarianceThreshold="@Model.Filter.VarianceThreshold"
+                       asp-route-ExcludeZeroVariance="@Model.Filter.ExcludeZeroVariance"
+                       asp-route-PageSize="@Model.Filter.PageSize"
+                       asp-route-PageNumber="@(Model.Filter.PageNumber + 1)">Next</a>
+                </div>
+            </footer>
+        }
+    </section>
+</div>

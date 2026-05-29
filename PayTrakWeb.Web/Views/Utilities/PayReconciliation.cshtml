@@ -1,0 +1,161 @@
+@model PayTrakWeb.Web.ViewModels.Utilities.PayReconciliationViewModel
+
+@{
+    ViewData["Title"] = Model.Title;
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/pay-reconciliation.css" asp-append-version="true" />
+}
+
+<section class="pay-reconciliation-page">
+    <div class="pay-reconciliation-shell">
+        <header class="pay-reconciliation-header">
+            <div class="pay-reconciliation-eyebrow">@Model.Section</div>
+            <h1 class="pay-reconciliation-title">@Model.Title</h1>
+        </header>
+
+        @if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
+        {
+            <div class="alert alert-danger pay-reconciliation-alert">@Model.ErrorMessage</div>
+        }
+        else if (!string.IsNullOrWhiteSpace(Model.StatusMessage))
+        {
+            <div class="alert alert-info pay-reconciliation-alert">@Model.StatusMessage</div>
+        }
+
+        <section class="pay-reconciliation-workbench">
+            <form method="get" asp-action="PayReconciliation" class="pay-reconciliation-form">
+                <input type="hidden" name="activeState" value="@Model.ActiveState" />
+                <input type="hidden" name="excelPath" value="@Model.ExcelPath" />
+                <input type="hidden" name="exportFileToken" value="@Model.ExportFileToken" />
+
+                <div class="pay-reconciliation-row pay-reconciliation-row-top">
+                    <div class="pay-reconciliation-field pay-reconciliation-field-paygroup">
+                        <label for="payGroupId">Pay Group</label>
+                        <select id="payGroupId" name="payGroupId" class="form-select">
+                            <option value="0">Select pay group</option>
+                            @foreach (var payGroup in Model.PayGroups)
+                            {
+                                <option value="@payGroup.Id" selected="@(payGroup.Id == Model.PayGroupId)">@payGroup.Name</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="pay-reconciliation-field pay-reconciliation-field-description">
+                        <label for="payGroupDescription">Description</label>
+                        <input id="payGroupDescription" type="text" class="form-control" value="@Model.PayGroupDescription" readonly />
+                    </div>
+
+                    <div class="pay-reconciliation-field pay-reconciliation-field-search">
+                        <label class="visually-hidden" for="searchButton">Search</label>
+                        <button id="searchButton" type="submit" name="command" value="search" class="btn btn-primary pay-reconciliation-button">Search</button>
+                    </div>
+                </div>
+
+                <div class="pay-reconciliation-row pay-reconciliation-row-period">
+                    <div class="pay-reconciliation-period-label">Wage Period</div>
+                    <div class="pay-reconciliation-period-chip">@(!string.IsNullOrWhiteSpace(Model.WageDateFrom) ? Model.WageDateFrom : "-")</div>
+                    <div class="pay-reconciliation-period-chip">@(!string.IsNullOrWhiteSpace(Model.WageDateTo) ? Model.WageDateTo : "-")</div>
+                </div>
+
+                <div class="pay-reconciliation-row pay-reconciliation-row-report">
+                    <div class="pay-reconciliation-field pay-reconciliation-field-report">
+                        <label for="reportType">Report Type</label>
+                        <select id="reportType" name="reportType" class="form-select">
+                            @foreach (var option in Model.ReportTypes)
+                            {
+                                <option value="@option.Key" selected="@(option.Key == Model.SelectedReportType)">@option.Label</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+
+                <div class="pay-reconciliation-row pay-reconciliation-row-actions">
+                    <button type="submit" name="command" value="prepare" class="btn btn-primary pay-reconciliation-button">Prepare Variance</button>
+                    <button type="submit" name="command" value="export" class="btn btn-outline-success pay-reconciliation-button">Export To Excel</button>
+                </div>
+
+                <div class="pay-reconciliation-row pay-reconciliation-row-export">
+                    <div class="pay-reconciliation-field pay-reconciliation-field-excel">
+                        <label for="excelPath">Excel Path</label>
+                        <input id="excelPath" type="text" class="form-control" value="@Model.ExcelPath" readonly />
+                    </div>
+                    @if (Model.CanOpenExport)
+                    {
+                        <a asp-action="OpenPayReconciliationExport" asp-route-fileToken="@Model.ExportFileToken" class="btn btn-outline-secondary pay-reconciliation-button">Open</a>
+                    }
+                    else
+                    {
+                        <button type="button" class="btn btn-outline-secondary pay-reconciliation-button" disabled>Open</button>
+                    }
+                    <a asp-controller="UtilitiesOperational" asp-action="Index" class="btn btn-outline-secondary pay-reconciliation-button">Close</a>
+                </div>
+            </form>
+        </section>
+
+        <section class="pay-reconciliation-results">
+            <header class="pay-reconciliation-results-header">
+                <h2>Variance Results</h2>
+                @if (Model.ShowResults)
+                {
+                    <span class="small text-muted">@Model.TotalRows row(s)</span>
+                }
+            </header>
+            @if (!Model.ShowResults)
+            {
+                <div class="pay-reconciliation-results-empty"></div>
+            }
+            else if (Model.Rows.Count == 0)
+            {
+                <div class="pay-reconciliation-results-empty pay-reconciliation-results-message">
+                    No reconciliation rows match the selected report.
+                </div>
+            }
+            else
+            {
+                <div class="pay-reconciliation-results-toolbar">
+                    <div><strong>Rows:</strong> @Model.TotalRows</div>
+                    @if (Model.TotalPages > 1)
+                    {
+                        <div><strong>Page:</strong> @Model.PageNumber of @Model.TotalPages</div>
+                    }
+                </div>
+                <div class="pay-reconciliation-results-grid">
+                    <table class="table table-sm mb-0">
+                        <thead>
+                            <tr>
+                                <th>Emp Code</th>
+                                <th>Employee Name</th>
+                                <th>Component</th>
+                                <th class="text-end">Previous</th>
+                                <th class="text-end">Current</th>
+                                <th class="text-end">Variance</th>
+                                <th class="text-end">Variance %</th>
+                                <th>Reason</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var row in Model.Rows)
+                            {
+                                <tr>
+                                    <td>@row.EmployeeCode</td>
+                                    <td>@row.EmployeeName</td>
+                                    <td>
+                                        <div class="fw-semibold">@row.ComponentCode</div>
+                                        <div class="small text-muted">@row.ComponentName</div>
+                                    </td>
+                                    <td class="text-end">@row.PreviousAmount.ToString("0.00")</td>
+                                    <td class="text-end">@row.CurrentAmount.ToString("0.00")</td>
+                                    <td class="text-end @(row.VarianceAmount == 0 ? "text-muted" : "fw-semibold")">@row.VarianceAmount.ToString("0.00")</td>
+                                    <td class="text-end">@row.VariancePercent.ToString("0.00")</td>
+                                    <td>@row.VarianceReason</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </section>
+    </div>
+</section>

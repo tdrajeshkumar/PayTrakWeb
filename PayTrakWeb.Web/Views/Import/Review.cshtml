@@ -1,0 +1,67 @@
+@model PayTrakWeb.Web.ViewModels.Imports.ImportReviewViewModel
+@{
+    Layout = "_Layout";
+}
+
+<div class="transaction-shell import-shell">
+    <div class="transaction-header-card">
+        <div>
+            <p class="transaction-eyebrow">Import Review</p>
+            <h1 class="transaction-title">@Model.Title</h1>
+            <p class="transaction-subtitle">Session <strong>@Model.Session.SessionId</strong> is currently <strong>@Model.Session.WorkflowState</strong>.</p>
+        </div>
+    </div>
+
+    <section class="transaction-panel">
+        <header class="transaction-panel-header d-flex justify-content-between align-items-center">
+            <h2>Staged Rows</h2>
+            <div class="d-flex gap-2">
+                @Html.AntiForgeryToken()
+                <button class="btn btn-primary" id="btn-commit-import" data-session-id="@Model.Session.SessionId" type="button" @(Model.Session.WorkflowState == PayTrakWeb.Business.Imports.Enums.ImportWorkflowState.ReadyForCommit ? null : "disabled")>Commit Import</button>
+            </div>
+        </header>
+        <div class="transaction-panel-body p-0">
+            <div id="import-review-message" class="p-3 small text-muted border-bottom">
+                Employee rows: @Model.Session.TotalRows | Valid employee rows: @Model.Session.ValidRows | Invalid stage rows: @Model.InvalidStageRows | Duplicate stage rows: @Model.DuplicateStageRows | Visible rows: @Model.Rows.Count
+            </div>
+            <div class="p-3 border-bottom d-flex gap-2 flex-wrap align-items-center">
+                <span class="small text-muted">Filter:</span>
+                <a class="btn btn-sm @(Model.CurrentFilter == "all" ? "btn-primary" : "btn-outline-secondary")" href="/Import/Review/@Model.Session.SessionId?filter=all">All Rows</a>
+                <a class="btn btn-sm @(Model.CurrentFilter == "invalid" ? "btn-primary" : "btn-outline-secondary")" href="/Import/Review/@Model.Session.SessionId?filter=invalid">Invalid Rows</a>
+                <a class="btn btn-sm @(Model.CurrentFilter == "duplicate" ? "btn-primary" : "btn-outline-secondary")" href="/Import/Review/@Model.Session.SessionId?filter=duplicate">Duplicate Rows</a>
+                <span class="small text-muted ms-auto">Workflow state: @Model.Session.WorkflowState</span>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-sm table-striped mb-0">
+                    <thead>
+                        <tr>
+                            <th>Row</th>
+                            <th>Employee Code</th>
+                            <th>Component Code</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                            <th>Duplicate</th>
+                            <th>Message</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    @foreach (var row in Model.Rows)
+                    {
+                        <tr class="@(string.Equals(row.ValidationStatus, "Valid", StringComparison.OrdinalIgnoreCase) ? string.Empty : "table-warning")">
+                            <td>@row.RowNumber</td>
+                            <td>@row.EmployeeCode</td>
+                            <td>@row.ComponentCode</td>
+                            <td>@(row.Amount?.ToString("0.00") ?? string.Empty)</td>
+                            <td>@row.ValidationStatus</td>
+                            <td>@(row.IsDuplicate ? "Yes" : "No")</td>
+                            <td>@row.ValidationMessage</td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+</div>
+
+<script src="~/js/imports/fixed-salary-import.js"></script>

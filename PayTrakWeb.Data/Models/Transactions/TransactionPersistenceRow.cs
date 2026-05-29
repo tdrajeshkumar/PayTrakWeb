@@ -12,7 +12,7 @@ public sealed class TransactionPersistenceRow
 
     public DateTime WageDateTo { get; set; }
 
-    public string? RowVersion { get; set; }
+    public byte[]? RowVersion { get; set; }
 
     public DateTime? LastModifiedOn { get; set; }
 

@@ -1,0 +1,238 @@
+@model PayTrakWeb.Web.ViewModels.Utilities.ViewTaxDataViewModel
+
+@{
+    ViewData["Title"] = Model.Title;
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/utilities-view-salary-data.css" asp-append-version="true" />
+}
+
+<section class="utilities-salary-page" data-last-command="@Model.LastCommand">
+    <div class="utilities-salary-header">
+        <div>
+            <span class="utilities-salary-eyebrow">@Model.Section</span>
+            <h1 class="utilities-salary-title">@Model.Title</h1>
+            <p class="utilities-salary-subtitle">Resolve the tax period once, select one employee, and load tax data inside the shared Utilities host.</p>
+        </div>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
+    {
+        <div class="alert alert-danger mb-0">@Model.ErrorMessage</div>
+    }
+    else if (!string.IsNullOrWhiteSpace(Model.WarningMessage))
+    {
+        <div class="alert alert-warning mb-0">@Model.WarningMessage</div>
+    }
+    else if (!string.IsNullOrWhiteSpace(Model.StatusMessage))
+    {
+        <div class="alert alert-info mb-0">@Model.StatusMessage</div>
+    }
+
+    <section class="utilities-salary-card">
+        <form method="get" asp-action="ViewTaxData" class="utilities-salary-form">
+            <input type="hidden" id="selectedEmployeeCode" name="selectedEmployeeCode" value="@Model.SelectedEmployeeCode" />
+            <div class="utilities-salary-top-grid">
+                <div class="utilities-salary-field">
+                    <label for="payGroupId">Pay Group</label>
+                    <select id="payGroupId" name="payGroupId" class="form-select form-select-sm">
+                        <option value="0">Select pay group</option>
+                        @foreach (var payGroup in Model.PayGroups)
+                        {
+                            <option value="@payGroup.Id" selected="@(payGroup.Id == Model.PayGroupId)">@payGroup.Name</option>
+                        }
+                    </select>
+                </div>
+                <div class="utilities-salary-field">
+                    <label for="payGroupDescription">Description</label>
+                    <input id="payGroupDescription" type="text" class="form-control form-control-sm" value="@Model.PayGroupDescription" readonly />
+                </div>
+                <div class="utilities-salary-field">
+                    <label for="wageMonth">Month</label>
+                    <input id="wageMonth" name="wageMonth" type="number" min="1" max="12" value="@Model.WageMonth" class="form-control form-control-sm" />
+                </div>
+                <div class="utilities-salary-field">
+                    <label for="wageYear">Year</label>
+                    <input id="wageYear" name="wageYear" type="number" min="2000" max="2100" value="@Model.WageYear" class="form-control form-control-sm" />
+                </div>
+                <div class="utilities-salary-field">
+                    <label for="financialYearDisplay">Financial Year</label>
+                    <input id="financialYearDisplay" type="text" class="form-control form-control-sm" value="@($"{Model.FinancialYear}-{Model.FinancialYear + 1}")" readonly />
+                </div>
+                <div class="utilities-salary-field">
+                    <label for="wageDateFromDisplay">Wage Period From</label>
+                    <input id="wageDateFromDisplay" type="text" class="form-control form-control-sm" value="@(!string.IsNullOrWhiteSpace(Model.WageDateFrom) ? Model.WageDateFrom : "-")" readonly />
+                </div>
+                <div class="utilities-salary-actions utilities-salary-actions-top">
+                    <button type="submit" name="command" value="find" class="btn btn-sm btn-primary">Find</button>
+                </div>
+            </div>
+
+            <div class="utilities-salary-filter-grid">
+                <div class="utilities-salary-field">
+                    <label for="wageDateToDisplay">Wage Period To</label>
+                    <input id="wageDateToDisplay" type="text" class="form-control form-control-sm" value="@(!string.IsNullOrWhiteSpace(Model.WageDateTo) ? Model.WageDateTo : "-")" readonly />
+                </div>
+                <div class="utilities-salary-field">
+                    <label>&nbsp;</label>
+                    <div class="form-check pt-1">
+                        <input id="showInactive" name="showInactive" type="checkbox" class="form-check-input" value="true" @(Model.ShowInactive ? "checked" : null) />
+                        <label class="form-check-label" for="showInactive">Show Inactive</label>
+                    </div>
+                </div>
+                <div class="utilities-salary-field utilities-salary-field-employee">
+                    <label>&nbsp;</label>
+                    <div class="utilities-salary-employee-trigger utilities-salary-employee-trigger-buttononly">
+                        <button type="button" class="btn btn-sm btn-outline-primary" id="btnToggleEmployeeDrawer" aria-controls="taxEmployeeDrawer" aria-expanded="false">Select Employee</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="utilities-salary-actions utilities-salary-actions-row">
+                <button type="submit" name="command" value="get-records" class="btn btn-sm btn-outline-primary">Refresh</button>
+                <a asp-action="ViewTaxData" class="btn btn-sm btn-outline-secondary">Clear</a>
+                <a asp-action="Index" class="btn btn-sm btn-outline-dark">Close</a>
+            </div>
+        </form>
+    </section>
+
+    <section class="utilities-salary-card utilities-salary-results-card">
+        <header class="utilities-salary-card-header">
+            <h2>Tax Data Results</h2>
+            @if (Model.SharedGridLoaded && Model.SharedGrid is not null)
+            {
+                <span class="small text-muted">@Model.SharedGrid.Rows.Count row(s) for @Model.SharedGrid.EmployeeCode</span>
+            }
+            else
+            {
+                <span class="small text-muted">Tax declaration and tax component rows will render here.</span>
+            }
+        </header>
+        <div class="utilities-salary-table-wrap utilities-salary-results-wrap">
+            @if (!Model.SharedGridLoaded)
+            {
+                <div class="utilities-salary-empty-state">
+                    Choose the pay-group tax context, load employees, and select one employee to view tax data.
+                </div>
+            }
+            else if (Model.SharedGrid is null || Model.SharedGrid.Rows.Count == 0)
+            {
+                <div class="utilities-salary-empty-state">
+                    No tax data rows were returned for the selected employee and period.
+                </div>
+            }
+            else
+            {
+                <table class="table table-sm align-middle mb-0 utilities-salary-table utilities-salary-results-table">
+                    <thead>
+                        <tr>
+                            <th>Short Name</th>
+                            <th>Description</th>
+                            <th class="text-end">Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var row in Model.SharedGrid.Rows)
+                        {
+                            <tr>
+                                <td>@row.ShortName</td>
+                                <td>@row.Description</td>
+                                <td class="text-end">@row.Amount.ToString("0.##")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </div>
+    </section>
+
+    <div class="utilities-salary-drawer-backdrop" id="taxEmployeeDrawerBackdrop" hidden></div>
+    <aside class="utilities-salary-card utilities-salary-drawer" id="taxEmployeeDrawer" aria-hidden="true">
+        <div class="utilities-salary-drawer-header">
+            <div>
+                <h2 id="taxEmployeeDrawerLabel">Select Employee</h2>
+            </div>
+            <div class="utilities-salary-drawer-header-actions">
+                <div class="utilities-salary-drawer-summary-inline">
+                    <span>Total:</span>
+                    <strong>@Model.Employees.Count</strong>
+                    <span>Selected:</span>
+                    <strong>@(string.IsNullOrWhiteSpace(Model.SelectedEmployeeCode) ? "0" : "1")</strong>
+                </div>
+                <button type="button" class="btn-close" id="btnHideEmployeeDrawer" aria-label="Close"></button>
+            </div>
+        </div>
+        <div class="utilities-salary-drawer-body">
+            <div class="utilities-salary-drawer-row utilities-salary-drawer-mode-row">
+                <div class="utilities-salary-entry-panel-field">
+                    <label>Employee Scope</label>
+                    <div class="utilities-salary-drawer-summary-inline">
+                        @if (Model.ShowInactive)
+                        {
+                            <span>Inactive employees for the selected pay group</span>
+                        }
+                        else
+                        {
+                            <span>Active employees for the selected pay group</span>
+                        }
+                    </div>
+                </div>
+                <div class="utilities-salary-drawer-load-toolbar">
+                    <button type="button" class="btn btn-sm btn-primary" id="btnLoadEmployees">Load Employees</button>
+                </div>
+            </div>
+
+            <div class="utilities-salary-drawer-row utilities-salary-drawer-button-row">
+                <div class="utilities-salary-drawer-actions">
+                    <button type="button" class="btn btn-sm btn-success" id="btnOpenResolvedSurface">Open</button>
+                    <button type="button" class="btn btn-sm btn-outline-warning" id="btnClearSelectedEmployee">Clear</button>
+                    <button type="button" class="btn btn-sm btn-outline-dark" id="btnHideEmployeeDrawerSecondary">Hide</button>
+                </div>
+            </div>
+
+            <div class="utilities-salary-drawer-toolbar">
+                <div class="utilities-salary-field">
+                    <label for="employeeTableSearch">Search Employees</label>
+                    <input id="employeeTableSearch" type="text" class="form-control form-control-sm" placeholder="Type EmpCode or name" />
+                </div>
+            </div>
+            <div class="utilities-salary-table-wrap utilities-salary-drawer-table-wrap">
+                <table class="table table-sm table-hover align-middle mb-0 utilities-salary-table" id="taxEmployeeTable">
+                    <thead>
+                        <tr>
+                            <th>Employee Code</th>
+                            <th>Employee Name</th>
+                            <th class="utilities-salary-select-col">Select</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.Employees.Count == 0)
+                        {
+                            <tr>
+                                <td colspan="3" class="text-muted">Use Load Employees to load employees for the selected pay group.</td>
+                            </tr>
+                        }
+                        else
+                        {
+                            @foreach (var employee in Model.Employees)
+                            {
+                                <tr class="@(employee.EmployeeCode == Model.SelectedEmployeeCode ? "is-selected" : null)" data-employee-code="@employee.EmployeeCode" data-employee-name="@employee.EmployeeName">
+                                    <td>@employee.EmployeeCode</td>
+                                    <td>@employee.EmployeeName</td>
+                                    <td class="utilities-salary-select-col">
+                                        <button type="button" class="btn btn-sm btn-outline-primary utilities-salary-select-button" data-employee-code="@employee.EmployeeCode" data-employee-name="@employee.EmployeeName">Choose</button>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </aside>
+</section>
+
+@section Scripts {
+    <script src="~/js/utilities-view-tax-data.js" asp-append-version="true"></script>
+}

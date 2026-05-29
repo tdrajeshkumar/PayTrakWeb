@@ -2,6 +2,8 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using PayTrakWeb.Business.Abstractions;
 using PayTrakWeb.Business.Dtos;
+using PayTrakWeb.Business.Imports.Abstractions;
+using PayTrakWeb.Business.Imports.Models;
 using PayTrakWeb.Common.Exceptions;
 using PayTrakWeb.Web.ViewModels.Setup;
 using PayTrakWeb.Web.Infrastructure;
@@ -14,15 +16,18 @@ public sealed class SetupController : Controller
 {
     private readonly ISlabService _slabService;
     private readonly ITaxComponentService _taxComponentService;
+    private readonly IImportWorkflowRegistryService _importWorkflowRegistryService;
     private readonly ILogger<SetupController> _logger;
 
     public SetupController(
         ISlabService slabService,
         ITaxComponentService taxComponentService,
+        IImportWorkflowRegistryService importWorkflowRegistryService,
         ILogger<SetupController> logger)
     {
         _slabService = slabService;
         _taxComponentService = taxComponentService;
+        _importWorkflowRegistryService = importWorkflowRegistryService;
         _logger = logger;
     }
 
@@ -401,7 +406,87 @@ public sealed class SetupController : Controller
         }
     }
 
-    public IActionResult MasterScreenMapping() => View("Placeholder", BuildModel("Setup", "Master Screen Mapping"));
+    [HttpGet]
+    public async Task<IActionResult> MasterScreenMapping(CancellationToken cancellationToken)
+    {
+        var workspace = await _importWorkflowRegistryService.GetWorkspaceAsync(cancellationToken).ConfigureAwait(false);
+        return View(BuildMasterScreenMappingViewModel(workspace));
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> AnalyzeMasterScreenMapping(MasterScreenMappingViewModel model, CancellationToken cancellationToken)
+    {
+        try
+        {
+            if (model.WorkbookFile is null || model.WorkbookFile.Length == 0)
+            {
+                var emptyWorkspace = await _importWorkflowRegistryService.GetWorkspaceAsync(cancellationToken).ConfigureAwait(false);
+                var emptyModel = BuildMasterScreenMappingViewModel(emptyWorkspace);
+                emptyModel.ErrorMessage = "Select an Excel workbook to analyze.";
+                return View("MasterScreenMapping", emptyModel);
+            }
+
+            await using var stream = model.WorkbookFile.OpenReadStream();
+            var analyzedUploadWorkspace = await _importWorkflowRegistryService
+                .AnalyzeWorkbookAsync(model.WorkbookFile.FileName, stream, cancellationToken)
+                .ConfigureAwait(false);
+
+            var analyzedUploadViewModel = BuildMasterScreenMappingViewModel(analyzedUploadWorkspace);
+            analyzedUploadViewModel.StatusMessage = $"Detected {analyzedUploadViewModel.Rows.Count} worksheet mappings from workbook '{model.WorkbookFile.FileName}'.";
+            return View("MasterScreenMapping", analyzedUploadViewModel);
+        }
+        catch (AppException ex)
+        {
+            var workspace = await _importWorkflowRegistryService.GetWorkspaceAsync(cancellationToken).ConfigureAwait(false);
+            var viewModel = BuildMasterScreenMappingViewModel(workspace);
+            viewModel.ErrorMessage = ex.Message;
+            return View("MasterScreenMapping", viewModel);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Master screen mapping workbook analysis failed.");
+            var workspace = await _importWorkflowRegistryService.GetWorkspaceAsync(cancellationToken).ConfigureAwait(false);
+            var viewModel = BuildMasterScreenMappingViewModel(workspace);
+            viewModel.ErrorMessage = "Unable to analyze workbook metadata.";
+            return View("MasterScreenMapping", viewModel);
+        }
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> SaveMasterScreenMapping(MasterScreenMappingViewModel model, CancellationToken cancellationToken)
+    {
+        try
+        {
+            await _importWorkflowRegistryService.SaveMappingsAsync(
+                model.Rows.Select(MapDefinition).ToList(),
+                HttpContext.Session.GetString(SessionKeys.Username) ?? "unknown",
+                cancellationToken).ConfigureAwait(false);
+
+            var workspace = await _importWorkflowRegistryService.GetWorkspaceAsync(cancellationToken).ConfigureAwait(false);
+            var viewModel = BuildMasterScreenMappingViewModel(workspace);
+            viewModel.StatusMessage = $"Saved {model.Rows.Count(item => !string.IsNullOrWhiteSpace(item.WorkflowName))} workflow definitions.";
+            return View("MasterScreenMapping", viewModel);
+        }
+        catch (AppException ex)
+        {
+            var workspace = await _importWorkflowRegistryService.GetWorkspaceAsync(cancellationToken).ConfigureAwait(false);
+            var viewModel = BuildMasterScreenMappingViewModel(workspace);
+            viewModel.Rows = model.Rows;
+            viewModel.ErrorMessage = ex.Message;
+            return View("MasterScreenMapping", viewModel);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Master screen mapping save failed.");
+            var workspace = await _importWorkflowRegistryService.GetWorkspaceAsync(cancellationToken).ConfigureAwait(false);
+            var viewModel = BuildMasterScreenMappingViewModel(workspace);
+            viewModel.Rows = model.Rows;
+            viewModel.ErrorMessage = "Unable to save workflow definitions.";
+            return View("MasterScreenMapping", viewModel);
+        }
+    }
 
     private async Task<SlabViewModel> BuildSlabViewModelAsync(SlabViewModel model, CancellationToken cancellationToken)
     {
@@ -456,6 +541,103 @@ public sealed class SetupController : Controller
                 new SelectListItem { Value = "F", Text = "Formula" },
                 new SelectListItem { Value = "S", Text = "Static" }
             ]
+        };
+    }
+
+    private static MasterScreenMappingViewModel BuildMasterScreenMappingViewModel(ImportWorkflowRegistryWorkspace workspace)
+    {
+        var workbookSheetLookup = workspace.Workbook?.Sheets
+            .ToDictionary(item => item.SheetName, StringComparer.OrdinalIgnoreCase)
+            ?? new Dictionary<string, PayTrakWeb.Business.Imports.Models.WorkbookSheetMetadata>(StringComparer.OrdinalIgnoreCase);
+        var savedByWorkflow = workspace.SavedDefinitions
+            .ToDictionary(item => item.WorkflowName, StringComparer.OrdinalIgnoreCase);
+        var targetLookup = workspace.AvailableTargets
+            .ToDictionary(item => item.WorkflowName, StringComparer.OrdinalIgnoreCase);
+
+        return new MasterScreenMappingViewModel
+        {
+            WorkbookPath = workspace.Workbook?.SourcePath ?? workspace.LastWorkbookPath,
+            AvailableTargets = workspace.AvailableTargets
+                .Select(item => new ImportWorkflowTargetOptionViewModel
+                {
+                    WorkflowName = item.WorkflowName,
+                    DisplayName = item.DisplayName,
+                    ValidationProfile = item.ValidationProfile,
+                    CommitStrategy = item.CommitStrategy
+                })
+                .OrderBy(item => item.DisplayName)
+                .ToList(),
+            SavedMappings = workspace.SavedDefinitions
+                .Select(item => new MasterScreenMappingRowViewModel
+                {
+                    Id = item.Id,
+                    SheetName = item.SheetName,
+                    WorkflowName = item.WorkflowName,
+                    IsEnabled = item.IsEnabled,
+                    ValidationProfile = item.ValidationProfile,
+                    CommitStrategy = item.CommitStrategy
+                })
+                .OrderBy(item => item.SheetName)
+                .ToList(),
+            Rows = workspace.ProposedDefinitions
+                .Select(item =>
+                {
+                    workbookSheetLookup.TryGetValue(item.SheetName, out var sheet);
+                    savedByWorkflow.TryGetValue(item.WorkflowName, out var saved);
+                    targetLookup.TryGetValue(item.WorkflowName, out var target);
+                    return new MasterScreenMappingRowViewModel
+                    {
+                        Id = item.Id,
+                        SheetName = item.SheetName,
+                        WorkflowName = item.WorkflowName,
+                        WorkflowDisplayName = target?.DisplayName ?? item.WorkflowName,
+                        IsEnabled = item.IsEnabled,
+                        ValidationProfile = item.ValidationProfile,
+                        CommitStrategy = item.CommitStrategy,
+                        HeaderSummary = sheet is null
+                            ? string.Empty
+                            : string.Join(", ", sheet.Headers.Where(header => !string.IsNullOrWhiteSpace(header)).Take(6)),
+                        SavedSheetName = saved?.SheetName ?? string.Empty,
+                        ModifiedOnUtc = saved?.ModifiedOnUtc ?? item.ModifiedOnUtc
+                    };
+                })
+                .OrderBy(item => item.WorkflowDisplayName)
+                .ToList(),
+            WorkbookSheetNames = workspace.Workbook?.Sheets
+                .Select(item => item.SheetName)
+                .OrderBy(item => item, StringComparer.OrdinalIgnoreCase)
+                .ToList()
+                ?? [],
+            Workbook = workspace.Workbook is null
+                ? null
+                : new WorkbookMetadataViewModel
+                {
+                    FileName = workspace.Workbook.FileName,
+                    SourcePath = workspace.Workbook.SourcePath,
+                    Sheets = workspace.Workbook.Sheets
+                        .Select(item => new WorkbookSheetViewModel
+                        {
+                            SheetName = item.SheetName,
+                            Headers = item.Headers.ToList(),
+                            RowCount = item.RowCount,
+                            PreviewRows = item.PreviewRows
+                                .Select(row => row.ToDictionary(pair => pair.Key, pair => pair.Value))
+                                .ToList()
+                        })
+                        .OrderBy(item => item.SheetName)
+                        .ToList()
+                }
+        };
+    }
+
+    private static ImportWorkflowDefinition MapDefinition(MasterScreenMappingRowViewModel row)
+    {
+        return new ImportWorkflowDefinition
+        {
+            Id = row.Id,
+            SheetName = row.SheetName,
+            WorkflowName = row.WorkflowName,
+            IsEnabled = row.IsEnabled
         };
     }
 }

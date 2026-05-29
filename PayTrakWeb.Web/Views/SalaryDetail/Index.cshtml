@@ -22,6 +22,7 @@
     <form id="salaryDetailForm" novalidate>
         @Html.AntiForgeryToken()
         <input type="hidden" id="salaryMode" value="@((int)Model.Mode)" />
+        <input type="hidden" id="initialPayGroupId" value="@Model.InitialPayGroupId" />
 
         <div class="salary-fixed-summary-layout">
             <section class="salary-fixed-panel salary-fixed-top-panel">

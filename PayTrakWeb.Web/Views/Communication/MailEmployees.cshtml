@@ -1,0 +1,161 @@
+@model PayTrakWeb.Web.ViewModels.Communication.EmployeeCommunicationWorkspaceViewModel
+
+@{
+    ViewData["Title"] = Model.Title;
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/mail-employees.css" asp-append-version="true" />
+}
+
+<section class="mail-employees-page">
+    <div class="mail-employees-hero">
+        <div>
+            <span class="mail-employees-eyebrow">@Model.Section</span>
+            <h1 class="mail-employees-title">@Model.Title</h1>
+            <p class="mail-employees-subtitle">Keep the legacy Utilities -> Mail Employees vocabulary while generating employee-wise document attachments and a distribution manifest through the shared output engine.</p>
+        </div>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(Model.StatusMessage))
+    {
+        <div class="alert alert-info">@Model.StatusMessage</div>
+    }
+
+    <section class="mail-employees-card">
+        <header class="mail-employees-card-header">
+            <h2>Execution Context</h2>
+            <p>The communication workspace resolves an email-oriented operational context before generating attachments.</p>
+        </header>
+        <div class="mail-employees-metrics">
+            <article class="mail-employees-metric">
+                <span>Execution Key</span>
+                <strong>@Model.Execution.ExecutionKey</strong>
+            </article>
+            <article class="mail-employees-metric">
+                <span>Renderer</span>
+                <strong>@Model.Execution.Renderer</strong>
+            </article>
+            <article class="mail-employees-metric">
+                <span>Distribution</span>
+                <strong>@Model.Execution.DistributionStrategy</strong>
+            </article>
+            <article class="mail-employees-metric">
+                <span>Period</span>
+                <strong>@Model.Execution.ResolvedWageDateFrom to @Model.Execution.ResolvedWageDateTo</strong>
+            </article>
+        </div>
+    </section>
+
+    <form method="get" asp-action="Index" class="mail-employees-card">
+        <header class="mail-employees-card-header">
+            <h2>Workspace Filters</h2>
+            <p>Resolve recipients by pay group, payroll period, document type, and message mode before creating a distribution package.</p>
+        </header>
+        <div class="mail-employees-filter-grid">
+            <div>
+                <label for="payGroupId">Pay Group</label>
+                <select id="payGroupId" name="payGroupId" class="form-select form-select-sm">
+                    <option value="0">Select pay group</option>
+                    @foreach (var payGroup in Model.PayGroups)
+                    {
+                        <option value="@payGroup.Id" selected="@(payGroup.Id == Model.PayGroupId)">@payGroup.Name</option>
+                    }
+                </select>
+            </div>
+            <div>
+                <label for="wageMonth">Month</label>
+                <input id="wageMonth" name="wageMonth" type="number" min="1" max="12" value="@Model.WageMonth" class="form-control form-control-sm" />
+            </div>
+            <div>
+                <label for="wageYear">Year</label>
+                <input id="wageYear" name="wageYear" type="number" min="2000" max="2100" value="@Model.WageYear" class="form-control form-control-sm" />
+            </div>
+            <div>
+                <label for="documentType">Document Type</label>
+                <select id="documentType" name="documentType" class="form-select form-select-sm" asp-for="DocumentType" asp-items="Html.GetEnumSelectList<PayTrakWeb.Business.Execution.Communication.Enums.EmployeeCommunicationDocumentType>()"></select>
+            </div>
+            <div>
+                <label for="messageMode">Message Mode</label>
+                <select id="messageMode" name="messageMode" class="form-select form-select-sm" asp-for="MessageMode" asp-items="Html.GetEnumSelectList<PayTrakWeb.Business.Execution.Communication.Enums.EmployeeCommunicationMessageMode>()"></select>
+            </div>
+            <div>
+                <label for="selectionMode">Selection Mode</label>
+                <select id="selectionMode" name="selectionMode" class="form-select form-select-sm">
+                    <option value="Selection" selected="@(Model.SelectionMode == "Selection")">Selection</option>
+                    <option value="All" selected="@(Model.SelectionMode == "All")">All</option>
+                </select>
+            </div>
+            <div class="mail-employees-filter-actions">
+                <button type="submit" class="btn btn-sm btn-primary">Load Recipients</button>
+                <a asp-action="Index" class="btn btn-sm btn-outline-secondary">Clear</a>
+            </div>
+        </div>
+    </form>
+
+    <form method="post" asp-action="Package" class="mail-employees-card">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="payGroupId" value="@Model.PayGroupId" />
+        <input type="hidden" name="wageMonth" value="@Model.WageMonth" />
+        <input type="hidden" name="wageYear" value="@Model.WageYear" />
+        <input type="hidden" name="selectionMode" value="@Model.SelectionMode" />
+        <input type="hidden" name="documentType" value="@Model.DocumentType" />
+        <input type="hidden" name="messageMode" value="@Model.MessageMode" />
+
+        <header class="mail-employees-card-header">
+            <h2>Distribution Package</h2>
+            <p>The package contains per-employee attachments and a manifest that captures recipients, subject, body, and generated files.</p>
+        </header>
+
+        <div class="mail-employees-message-grid">
+            <div>
+                <label for="subject">Subject</label>
+                <input id="subject" name="subject" value="@Model.Subject" class="form-control form-control-sm" />
+            </div>
+            <div class="mail-employees-message-body">
+                <label for="body">Body</label>
+                <textarea id="body" name="body" rows="4" class="form-control form-control-sm">@Model.Body</textarea>
+            </div>
+        </div>
+
+        <div class="mail-employees-recipient-toolbar">
+            <span>@Model.Recipients.Count recipient(s) with valid email addresses loaded.</span>
+            <button type="submit" class="btn btn-sm btn-success" @(Model.Recipients.Count == 0 ? "disabled" : null)>Download Distribution Package</button>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-sm align-middle">
+                <thead>
+                    <tr>
+                        <th>Select</th>
+                        <th>Employee Code</th>
+                        <th>Employee Name</th>
+                        <th>Email</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.Recipients.Count == 0)
+                    {
+                        <tr>
+                            <td colspan="4" class="text-center text-muted">Load a pay group to find employees with valid email addresses.</td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @for (var index = 0; index < Model.Recipients.Count; index++)
+                        {
+                            <tr>
+                                <td>
+                                    <input class="form-check-input" type="checkbox" name="employeeCodes" value="@Model.Recipients[index].EmployeeCode" checked="@Model.Recipients[index].IsSelected" />
+                                </td>
+                                <td>@Model.Recipients[index].EmployeeCode</td>
+                                <td>@Model.Recipients[index].EmployeeName</td>
+                                <td>@Model.Recipients[index].Email</td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </form>
+</section>

@@ -1,0 +1,128 @@
+.copy-component-page {
+    display: grid;
+    gap: 1.5rem;
+}
+
+.copy-component-hero,
+.copy-component-card {
+    background:
+        linear-gradient(135deg, rgba(248, 250, 252, 0.98), rgba(255, 251, 235, 0.92)),
+        radial-gradient(circle at top right, rgba(217, 119, 6, 0.12), transparent 45%);
+    border: 1px solid rgba(191, 219, 254, 0.85);
+    border-radius: 1.5rem;
+    box-shadow: 0 18px 32px rgba(15, 23, 42, 0.08);
+}
+
+.copy-component-hero {
+    padding: 1.75rem 2rem;
+}
+
+.copy-component-eyebrow {
+    display: inline-block;
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: #64748b;
+    margin-bottom: 0.75rem;
+}
+
+.copy-component-title {
+    margin: 0;
+    font-size: clamp(2rem, 3vw, 3rem);
+    color: #1e293b;
+}
+
+.copy-component-subtitle {
+    margin: 0.75rem 0 0;
+    max-width: 62rem;
+    color: #475569;
+    font-size: 1.05rem;
+}
+
+.copy-component-card {
+    padding: 1.5rem 1.75rem;
+}
+
+.copy-component-card-header h2 {
+    margin: 0;
+    font-size: 1.6rem;
+    color: #1f2937;
+}
+
+.copy-component-card-header p {
+    margin: 0.5rem 0 0;
+    color: #64748b;
+}
+
+.copy-component-context-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+    gap: 1rem;
+    margin-top: 1.5rem;
+    align-items: end;
+}
+
+.copy-component-context-grid label,
+.copy-component-list-panel label {
+    display: block;
+    margin-bottom: 0.45rem;
+    font-weight: 600;
+    color: #334155;
+}
+
+.copy-component-context-actions {
+    display: flex;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+}
+
+.copy-component-transfer-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    gap: 1rem;
+    align-items: center;
+    margin-top: 1.5rem;
+}
+
+.copy-component-list-panel select {
+    min-height: 22rem;
+}
+
+.copy-component-transfer-actions {
+    display: grid;
+    gap: 0.75rem;
+}
+
+.copy-component-transfer-actions .btn {
+    min-width: 4rem;
+}
+
+.copy-component-helper {
+    margin: 0.6rem 0 0;
+    color: #64748b;
+    font-size: 0.95rem;
+}
+
+.copy-component-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    margin-top: 1.5rem;
+    flex-wrap: wrap;
+    color: #475569;
+    font-weight: 600;
+}
+
+@media (max-width: 960px) {
+    .copy-component-context-grid,
+    .copy-component-transfer-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .copy-component-transfer-actions {
+        grid-auto-flow: column;
+        justify-content: start;
+    }
+}

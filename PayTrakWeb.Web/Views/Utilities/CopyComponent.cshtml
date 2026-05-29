@@ -1,0 +1,130 @@
+@model PayTrakWeb.Web.ViewModels.Utilities.CopyComponentWorkspaceViewModel
+
+@{
+    ViewData["Title"] = Model.Title;
+    var selectedIds = new HashSet<int>(Model.SelectedComponentIds);
+    var availableComponents = Model.SourceComponents.Where(item => !selectedIds.Contains(item.Id)).ToList();
+    var selectedComponents = Model.SourceComponents.Where(item => selectedIds.Contains(item.Id)).ToList();
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/copy-component.css" asp-append-version="true" />
+}
+
+<section class="copy-component-page">
+    <div class="copy-component-hero">
+        <div>
+            <span class="copy-component-eyebrow">@Model.Section</span>
+            <h1 class="copy-component-title">@Model.Title</h1>
+            <p class="copy-component-subtitle">Copy component assignments from one pay group to another using the same analyst-facing Utilities vocabulary as the legacy application.</p>
+        </div>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(Model.StatusMessage))
+    {
+        <div class="alert alert-success">@Model.StatusMessage</div>
+    }
+
+    @if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
+    {
+        <div class="alert alert-danger">@Model.ErrorMessage</div>
+    }
+
+    <form method="get" asp-action="Index" class="copy-component-card">
+        <header class="copy-component-card-header">
+            <h2>Copy Context</h2>
+            <p>Select the source pay group that owns the component mappings and the target pay group that should receive the chosen subset.</p>
+        </header>
+        <div class="copy-component-context-grid">
+            <div>
+                <label for="sourcePayGroupId">Source Pay Group</label>
+                <select id="sourcePayGroupId" name="sourcePayGroupId" class="form-select">
+                    <option value="0">Select source pay group</option>
+                    @foreach (var payGroup in Model.PayGroups)
+                    {
+                        <option value="@payGroup.Value" selected="@(payGroup.Value == Model.SourcePayGroupId.ToString())">@payGroup.Text</option>
+                    }
+                </select>
+            </div>
+            <div>
+                <label for="targetPayGroupId">Target Pay Group</label>
+                <select id="targetPayGroupId" name="targetPayGroupId" class="form-select">
+                    <option value="0">Select target pay group</option>
+                    @foreach (var payGroup in Model.PayGroups)
+                    {
+                        <option value="@payGroup.Value" selected="@(payGroup.Value == Model.TargetPayGroupId.ToString())">@payGroup.Text</option>
+                    }
+                </select>
+            </div>
+            <div class="copy-component-context-actions">
+                <button type="submit" class="btn btn-primary">Load Components</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Clear</a>
+            </div>
+        </div>
+    </form>
+
+    <form method="post" asp-action="Save" id="copyComponentForm" class="copy-component-card">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="sourcePayGroupId" value="@Model.SourcePayGroupId" />
+        <input type="hidden" name="targetPayGroupId" value="@Model.TargetPayGroupId" />
+
+        <header class="copy-component-card-header">
+            <h2>Component Selection</h2>
+            <p>Choose the component assignments from the source pay group that should replace the current mappings on the target pay group.</p>
+        </header>
+
+        @if (!Model.CanEdit)
+        {
+            <div class="alert alert-info mb-0">Load two different pay groups to begin copying component assignments.</div>
+        }
+        else
+        {
+            @if (Model.TargetOnlyComponents.Count > 0)
+            {
+                <div class="alert alert-warning">
+                    The target pay group currently has @Model.TargetOnlyComponents.Count component assignment(s) that are not present in the source pay group. Saving will remove them.
+                </div>
+            }
+
+            <div class="copy-component-transfer-grid">
+                <div class="copy-component-list-panel">
+                    <label for="availableComponents">Source Components</label>
+                    <select id="availableComponents" class="form-select" size="16" multiple>
+                        @foreach (var component in availableComponents)
+                        {
+                            <option value="@component.Id">@component.DisplayText</option>
+                        }
+                    </select>
+                    <p class="copy-component-helper">Available assignments from the selected source pay group.</p>
+                </div>
+
+                <div class="copy-component-transfer-actions">
+                    <button type="button" class="btn btn-outline-primary" data-copy-transfer="add">&gt;</button>
+                    <button type="button" class="btn btn-outline-primary" data-copy-transfer="add-all">&gt;&gt;</button>
+                    <button type="button" class="btn btn-outline-secondary" data-copy-transfer="remove">&lt;</button>
+                    <button type="button" class="btn btn-outline-secondary" data-copy-transfer="remove-all">&lt;&lt;</button>
+                </div>
+
+                <div class="copy-component-list-panel">
+                    <label for="selectedComponents">Selected For Target</label>
+                    <select id="selectedComponents" name="selectedComponentIds" class="form-select" size="16" multiple>
+                        @foreach (var component in selectedComponents)
+                        {
+                            <option value="@component.Id">@component.DisplayText</option>
+                        }
+                    </select>
+                    <p class="copy-component-helper">These assignments will replace the target pay group mappings when you save.</p>
+                </div>
+            </div>
+
+            <div class="copy-component-toolbar">
+                <span>@selectedComponents.Count selected from @Model.SourceComponents.Count source component(s).</span>
+                <button type="submit" class="btn btn-success">Save Copy</button>
+            </div>
+        }
+    </form>
+</section>
+
+@section Scripts {
+    <script src="~/js/utilities/copy-component.js" asp-append-version="true"></script>
+}

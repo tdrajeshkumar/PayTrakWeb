@@ -24,32 +24,44 @@ public sealed class SalaryDetailController : Controller
     }
 
     [HttpGet("/Masters/SalaryDetail/FixedEarning")]
-    public IActionResult FixedEarning() => Index(SalaryProcessingMode.FixedEarning);
+    public IActionResult FixedEarning(int payGroupId = 0, string? navigationSection = null)
+        => Index(SalaryProcessingMode.FixedEarning, payGroupId, navigationSection);
 
     [HttpGet("/Masters/SalaryDetail/FixedDeduction")]
-    public IActionResult FixedDeduction() => Index(SalaryProcessingMode.FixedDeduction);
+    public IActionResult FixedDeduction(int payGroupId = 0, string? navigationSection = null)
+        => Index(SalaryProcessingMode.FixedDeduction, payGroupId, navigationSection);
 
     [HttpGet("/Masters/SalaryDetail/FixedOther")]
-    public IActionResult FixedOther() => Index(SalaryProcessingMode.FixedOther);
+    public IActionResult FixedOther(int payGroupId = 0, string? navigationSection = null)
+        => Index(SalaryProcessingMode.FixedOther, payGroupId, navigationSection);
 
     [HttpGet]
-    public IActionResult Index(SalaryProcessingMode mode)
+    public IActionResult Index(SalaryProcessingMode mode, int payGroupId = 0, string? navigationSection = null)
     {
+        var resolvedSection = string.Equals(navigationSection, "Utilities", StringComparison.OrdinalIgnoreCase)
+            ? "Utilities"
+            : mode.ToAreaName();
         var model = new SalaryDetailViewModel
         {
             Mode = mode,
             Title = mode.ToDisplayName(),
-            Section = mode.ToAreaName()
+            Section = resolvedSection,
+            InitialPayGroupId = payGroupId,
+            NavigationSection = resolvedSection
         };
 
         ViewData["Title"] = model.Title;
+        if (string.Equals(resolvedSection, "Utilities", StringComparison.OrdinalIgnoreCase))
+        {
+            ViewData["NavigationSection"] = "Utilities";
+        }
         return View("Index", model);
     }
 
     [HttpGet]
-    public async Task<IActionResult> GetLookupMasters(SalaryProcessingMode mode, CancellationToken cancellationToken)
+    public async Task<IActionResult> GetLookupMasters(SalaryProcessingMode mode, int? payGroupId, CancellationToken cancellationToken)
     {
-        return await ExecuteLookupAsync(mode, null, cancellationToken);
+        return await ExecuteLookupAsync(mode, payGroupId, cancellationToken);
     }
 
     [HttpGet]
@@ -187,6 +199,35 @@ public sealed class SalaryDetailController : Controller
         }
     }
 
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> ClearSelection([FromBody] SalaryDetailClearSelectionRequest request, CancellationToken cancellationToken)
+    {
+        try
+        {
+            var result = await _service.ClearSelectedEmployeesAsync(request.PayGroupId, request.Mode, cancellationToken);
+            return Json(result);
+        }
+        catch (AppException ex)
+        {
+            _logger.LogError(ex, "Salary detail clear validation failed for mode {Mode} and pay group {PayGroupId}", request.Mode, request.PayGroupId);
+            return BadRequest(new OperationResultDto
+            {
+                Success = false,
+                Message = ex.Message
+            });
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Salary detail clear failed for mode {Mode} and pay group {PayGroupId}", request.Mode, request.PayGroupId);
+            return StatusCode(500, new OperationResultDto
+            {
+                Success = false,
+                Message = "Unable to clear selected employees."
+            });
+        }
+    }
+
     private async Task<IActionResult> ExecuteLookupAsync(SalaryProcessingMode mode, int? payGroupId, CancellationToken cancellationToken)
     {
         try
@@ -222,4 +263,11 @@ public sealed class SalaryDetailController : Controller
             });
         }
     }
+}
+
+public sealed class SalaryDetailClearSelectionRequest
+{
+    public int PayGroupId { get; set; }
+
+    public SalaryProcessingMode Mode { get; set; }
 }

@@ -1,0 +1,283 @@
+@model PayTrakWeb.Web.ViewModels.SalaryWorkspace.SalaryWorkspaceViewModel
+
+@{
+    ViewData["Title"] = Model.Title;
+    var currentModule = Model.CurrentModule;
+    var hybridContext = Model.HybridContext;
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/salary-workspace.css" asp-append-version="true" />
+}
+
+<section class="salary-workspace-page">
+    <div class="salary-workspace-hero">
+        <div>
+            <span class="salary-workspace-eyebrow">@Model.Section</span>
+            <h1 class="salary-workspace-title">@Model.Title</h1>
+            <p class="salary-workspace-subtitle">One operating shell for fixed salary, variable salary, and adjustments. Manual entry, import capability, review context, and future history all sit behind the same module language.</p>
+        </div>
+    </div>
+
+    <section class="salary-workspace-panel salary-workspace-filters">
+        <div class="salary-workspace-filter-grid">
+            <div class="salary-workspace-field">
+                <label for="salaryWorkspacePayGroup">Pay Group</label>
+                <select id="salaryWorkspacePayGroup" class="form-select form-select-sm">
+                    <option value="">Select pay group</option>
+                    @foreach (var payGroup in Model.PayGroups)
+                    {
+                        <option value="@payGroup.Id" selected="@(payGroup.Id == Model.SelectedPayGroupId)">@payGroup.Name</option>
+                    }
+                </select>
+            </div>
+            <div class="salary-workspace-field">
+                <label for="salaryWorkspaceWageFrom">Wage From</label>
+                <input type="date" id="salaryWorkspaceWageFrom" class="form-control form-control-sm" value="@(Model.WageDateFrom?.ToString("yyyy-MM-dd"))" />
+            </div>
+            <div class="salary-workspace-field">
+                <label for="salaryWorkspaceWageTo">Wage To</label>
+                <input type="date" id="salaryWorkspaceWageTo" class="form-control form-control-sm" value="@(Model.WageDateTo?.ToString("yyyy-MM-dd"))" />
+            </div>
+        </div>
+        <div class="salary-workspace-filter-actions">
+            <button type="button" class="btn btn-sm btn-primary" id="btnApplySalaryWorkspaceContext">Apply Context</button>
+            <span class="salary-workspace-filter-hint">Applying context refreshes the module shell and hybrid import surface for the selected pay group and wage period.</span>
+        </div>
+    </section>
+
+    <div class="salary-workspace-shell">
+        <aside class="salary-workspace-rail">
+            @foreach (var module in Model.Modules)
+            {
+                var isActive = string.Equals(module.Key, Model.SelectedModuleKey, StringComparison.OrdinalIgnoreCase);
+                <a class="salary-workspace-module @(isActive ? "is-active" : null)"
+                   data-module-key="@module.Key"
+                   href="@Url.Action("Index", "SalaryWorkspace", new { moduleKey = module.Key, payGroupId = Model.SelectedPayGroupId, wageDateFrom = Model.WageDateFrom?.ToString("yyyy-MM-dd"), wageDateTo = Model.WageDateTo?.ToString("yyyy-MM-dd") })">
+                    <span class="salary-workspace-module-label">@module.Label</span>
+                    <span class="salary-workspace-module-mode">@module.WorkspaceMode</span>
+                </a>
+            }
+        </aside>
+
+        <div class="salary-workspace-content">
+            <section class="salary-workspace-panel salary-workspace-summary">
+                <div class="salary-workspace-summary-header">
+                    <div>
+                        <h2>@currentModule.Label</h2>
+                        <p>@currentModule.Description</p>
+                    </div>
+                    <span class="salary-workspace-badge">@currentModule.WorkspaceMode</span>
+                </div>
+
+                @if (currentModule.RelatedSurfaces.Count > 0)
+                {
+                    <div class="salary-workspace-surface-links">
+                        @foreach (var surface in currentModule.RelatedSurfaces)
+                        {
+                            <a class="salary-workspace-surface-link" href="@surface.Url">@surface.Label</a>
+                        }
+                    </div>
+                }
+            </section>
+
+            <section class="salary-workspace-panel salary-workspace-tabs">
+                <div class="salary-workspace-tab-grid">
+                    <article class="salary-workspace-card">
+                        <div class="salary-workspace-card-header">
+                            <h3>Manual Entry</h3>
+                            <span>@(currentModule.SupportsManualEntry ? "Ready" : "Unavailable")</span>
+                        </div>
+                        <p>Open the current operational screen for retrieval, selection, inline editing, or ledger review.</p>
+                        @if (currentModule.SupportsManualEntry)
+                        {
+                            <a class="btn btn-sm btn-primary" href="@currentModule.ManualEntryUrl">Open Manual Workspace</a>
+                        }
+                    </article>
+
+                    <article class="salary-workspace-card">
+                        <div class="salary-workspace-card-header">
+                            <h3>Bulk Import</h3>
+                            <span>@(!string.IsNullOrWhiteSpace(currentModule.ImportType) ? "Foundation Ready" : "Unavailable")</span>
+                        </div>
+                        <p>Inspect the hybrid import schema, pay-group component scope, and employee validation context for this module.</p>
+                        <div class="salary-workspace-card-actions">
+                            @if (currentModule.SupportsBulkImport)
+                            {
+                                <a class="btn btn-sm btn-outline-primary" href="@currentModule.BulkImportUrl">Open Import Workflow</a>
+                            }
+                            <button type="button"
+                                    class="btn btn-sm btn-outline-secondary"
+                                    id="btnLoadHybridContext"
+                                    data-module-key="@currentModule.Key"
+                                    data-import-type="@currentModule.ImportType">
+                                Load Import Context
+                            </button>
+                        </div>
+                    </article>
+
+                    <article class="salary-workspace-card">
+                        <div class="salary-workspace-card-header">
+                            <h3>Review</h3>
+                            <span>@(currentModule.SupportsReview ? "Ready" : "Limited")</span>
+                        </div>
+                        <p>Use the existing module workspace to review current records, draft state, or import-driven outcomes.</p>
+                        @if (currentModule.SupportsReview)
+                        {
+                            <a class="btn btn-sm btn-outline-primary" href="@currentModule.ReviewUrl">Open Review Surface</a>
+                        }
+                    </article>
+
+                    <article class="salary-workspace-card">
+                        <div class="salary-workspace-card-header">
+                            <h3>History</h3>
+                            <span>@(currentModule.SupportsHistory ? "Ready" : "Planned")</span>
+                        </div>
+                        <p>Navigate to the best currently-available historical or ledger view for this salary module.</p>
+                        @if (currentModule.SupportsHistory)
+                        {
+                            <a class="btn btn-sm btn-outline-primary" href="@currentModule.HistoryUrl">Open History</a>
+                        }
+                    </article>
+                </div>
+            </section>
+
+            <section class="salary-workspace-panel salary-workspace-foundation">
+                <div class="salary-workspace-foundation-header">
+                    <div>
+                        <h2>Hybrid Import Context</h2>
+                        <p>The Phase 6D foundation resolves schema shape, dynamic component headers, and employee validation scope for the currently selected module and pay group.</p>
+                    </div>
+                    <span class="salary-workspace-foundation-state" id="hybridContextState">Choose pay group and load context</span>
+                </div>
+
+                <div id="hybridContextEmpty" class="salary-workspace-foundation-empty" @if (hybridContext is not null) { <text>hidden</text> }>
+                    Import context has not been loaded yet.
+                </div>
+
+                <div id="hybridContextContent" class="salary-workspace-foundation-content" @if (hybridContext is null) { <text>hidden</text> }>
+                    <div class="salary-workspace-foundation-grid">
+                        <div class="salary-workspace-metric">
+                            <span class="salary-workspace-metric-label">Schema Builder</span>
+                            <strong id="hybridSchemaBuilder">@((hybridContext?.SchemaBuilder) ?? "-")</strong>
+                        </div>
+                        <div class="salary-workspace-metric">
+                            <span class="salary-workspace-metric-label">Source Shape</span>
+                            <strong id="hybridSourceShape">@((hybridContext?.SourceShape) ?? "-")</strong>
+                        </div>
+                        <div class="salary-workspace-metric">
+                            <span class="salary-workspace-metric-label">Employees In Scope</span>
+                            <strong id="hybridEmployeeCount">@((hybridContext?.EmployeeCount) ?? 0)</strong>
+                        </div>
+                        <div class="salary-workspace-metric">
+                            <span class="salary-workspace-metric-label">Dynamic Components</span>
+                            <strong id="hybridComponentCount">@((hybridContext?.ComponentCount) ?? 0)</strong>
+                        </div>
+                        <div class="salary-workspace-metric">
+                            <span class="salary-workspace-metric-label">Execution Key</span>
+                            <strong id="hybridExecutionKey">@((hybridContext?.ExecutionKey) ?? "-")</strong>
+                        </div>
+                        <div class="salary-workspace-metric">
+                            <span class="salary-workspace-metric-label">Change Mode</span>
+                            <strong id="hybridChangeMode">@((hybridContext?.ChangeMode) ?? "-")</strong>
+                        </div>
+                        <div class="salary-workspace-metric">
+                            <span class="salary-workspace-metric-label">Execution Mode</span>
+                            <strong id="hybridExecutionMode">@((hybridContext?.ExecutionMode) ?? "-")</strong>
+                        </div>
+                        <div class="salary-workspace-metric">
+                            <span class="salary-workspace-metric-label">Session Scope</span>
+                            <strong id="hybridSessionScope">@((hybridContext?.SessionScope) ?? "-")</strong>
+                        </div>
+                    </div>
+
+                    <div class="salary-workspace-foundation-columns">
+                        <div>
+                            <h3>Required Headers</h3>
+                            <div id="hybridRequiredHeaders" class="salary-workspace-pill-wrap">
+                                @if (hybridContext is not null)
+                                {
+                                    @foreach (var header in hybridContext.RequiredHeaders)
+                                    {
+                                        <span class="salary-workspace-pill">@header</span>
+                                    }
+                                }
+                            </div>
+                        </div>
+                        <div>
+                            <h3>Components</h3>
+                            <div id="hybridComponents" class="salary-workspace-pill-wrap">
+                                @if (hybridContext is not null)
+                                {
+                                    @foreach (var component in hybridContext.Components)
+                                    {
+                                        <span class="salary-workspace-pill">@component.ComponentCode</span>
+                                    }
+                                }
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="salary-workspace-foundation-columns salary-workspace-foundation-columns-wide">
+                        <div>
+                            <h3>Resolved Period</h3>
+                            <div class="salary-workspace-inline-meta">
+                                <span><strong>From:</strong> <span id="hybridResolvedFrom">@(hybridContext?.ResolvedWageDateFrom?.ToString("yyyy-MM-dd") ?? "-")</span></span>
+                                <span><strong>To:</strong> <span id="hybridResolvedTo">@(hybridContext?.ResolvedWageDateTo?.ToString("yyyy-MM-dd") ?? "-")</span></span>
+                                <span><strong>Supports Edit:</strong> <span id="hybridSupportsEdit">@(hybridContext?.SupportsEditMode == true ? "Yes" : "No")</span></span>
+                                <span><strong>Supports Revision:</strong> <span id="hybridSupportsRevision">@(hybridContext?.SupportsRevisionMode == true ? "Yes" : "No")</span></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="salary-workspace-foundation-table-shell">
+                        <h3>Schema Columns</h3>
+                        <div class="salary-workspace-foundation-table-wrap">
+                            <table class="table table-sm table-hover salary-workspace-foundation-table">
+                                <thead>
+                                    <tr>
+                                        <th>Header</th>
+                                        <th>Column Key</th>
+                                        <th>Component</th>
+                                        <th>Required</th>
+                                        <th>Review Only</th>
+                                        <th>Negative</th>
+                                        <th>Precision</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="hybridSchemaColumnsBody">
+                                    @if (hybridContext is not null && hybridContext.Columns.Count > 0)
+                                    {
+                                        @foreach (var column in hybridContext.Columns)
+                                        {
+                                            <tr>
+                                                <td>@column.HeaderText</td>
+                                                <td>@column.ColumnKey</td>
+                                                <td>@(column.ComponentCode ?? "-")</td>
+                                                <td>@(column.IsRequired ? "Yes" : "No")</td>
+                                                <td>@(column.IsReviewOnly ? "Yes" : "No")</td>
+                                                <td>@(column.AllowNegative ? "Yes" : "No")</td>
+                                                <td>@column.DecimalPrecision</td>
+                                            </tr>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <tr class="salary-workspace-empty-row">
+                                            <td colspan="7">Load import context to inspect the generated hybrid schema.</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script src="~/js/common/paytrak.common.js" asp-append-version="true"></script>
+    <script src="~/js/salary-workspace.js" asp-append-version="true"></script>
+}

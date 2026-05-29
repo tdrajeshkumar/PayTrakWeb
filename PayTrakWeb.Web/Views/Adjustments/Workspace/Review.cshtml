@@ -1,0 +1,93 @@
+@model PayTrakWeb.Web.ViewModels.Adjustments.Workspace.ReviewManualAdjustmentViewModel
+@{
+    Layout = "_Layout";
+}
+
+<div class="transaction-shell import-shell">
+    <div class="transaction-header-card">
+        <div>
+            <p class="transaction-eyebrow">Adjustments</p>
+            <h1 class="transaction-title">@Model.Title</h1>
+            <p class="transaction-subtitle">Review the operational correction outcome before any ledger mutation is attempted.</p>
+        </div>
+    </div>
+
+    @if (Model.Errors.Count > 0)
+    {
+        <div class="alert alert-danger mt-3">
+            @foreach (var error in Model.Errors)
+            {
+                <div>@error</div>
+            }
+        </div>
+    }
+
+    <section class="transaction-panel mt-4">
+        <header class="transaction-panel-header">
+            <h2>Review</h2>
+        </header>
+        <div class="transaction-panel-body">
+            <dl class="row mb-0">
+                <dt class="col-sm-3">Employee</dt>
+                <dd class="col-sm-9">@Model.EmployeeCode @if (!string.IsNullOrWhiteSpace(Model.EmployeeName)) { <span class="text-muted">(@Model.EmployeeName)</span> }</dd>
+
+                <dt class="col-sm-3">Component</dt>
+                <dd class="col-sm-9">@Model.ComponentCode @if (!string.IsNullOrWhiteSpace(Model.ComponentName)) { <span class="text-muted">(@Model.ComponentName)</span> }</dd>
+
+                <dt class="col-sm-3">Amount</dt>
+                <dd class="col-sm-9">@Model.Amount.ToString("0.00")</dd>
+
+                <dt class="col-sm-3">Remarks</dt>
+                <dd class="col-sm-9">@(string.IsNullOrWhiteSpace(Model.Remarks) ? "-" : Model.Remarks)</dd>
+
+                <dt class="col-sm-3">Workflow Status</dt>
+                <dd class="col-sm-9">
+                    @if (Model.IsValid)
+                    {
+                        <span class="text-success">Validated and ready to commit.</span>
+                    }
+                    else
+                    {
+                        <span class="text-danger">Rejected pending correction.</span>
+                    }
+                </dd>
+
+                <dt class="col-sm-3">Conflict</dt>
+                <dd class="col-sm-9">@(string.IsNullOrWhiteSpace(Model.ConflictReason) ? "No committed conflict detected." : Model.ConflictReason)</dd>
+            </dl>
+        </div>
+    </section>
+
+    <div class="d-flex gap-2 mt-4">
+        <form method="post" asp-action="Commit" asp-route-workspaceKey="@Model.WorkspaceKey">
+            @Html.AntiForgeryToken()
+            <input asp-for="WorkspaceKey" type="hidden" />
+            <input asp-for="ImportRouteKey" type="hidden" />
+            <input asp-for="Title" type="hidden" />
+            <input asp-for="Section" type="hidden" />
+            <input asp-for="CompanyId" type="hidden" />
+            <input asp-for="PayGroupId" type="hidden" />
+            <input asp-for="WageMonth" type="hidden" />
+            <input asp-for="WageYear" type="hidden" />
+            <input asp-for="EmployeeCode" type="hidden" />
+            <input asp-for="EmployeeName" type="hidden" />
+            <input asp-for="ComponentCode" type="hidden" />
+            <input asp-for="ComponentName" type="hidden" />
+            <input asp-for="Amount" type="hidden" />
+            <input asp-for="Remarks" type="hidden" />
+            <button class="btn btn-primary" type="submit" disabled="@(!Model.IsValid)">Commit Adjustment</button>
+        </form>
+        <a class="btn btn-outline-secondary"
+           asp-action="Create"
+           asp-route-workspaceKey="@Model.WorkspaceKey"
+           asp-route-payGroupId="@Model.PayGroupId"
+           asp-route-wageMonth="@Model.WageMonth"
+           asp-route-wageYear="@Model.WageYear">Back To Create</a>
+        <a class="btn btn-outline-secondary"
+           asp-action="Index"
+           asp-route-workspaceKey="@Model.WorkspaceKey"
+           asp-route-payGroupId="@Model.PayGroupId"
+           asp-route-wageMonth="@Model.WageMonth"
+           asp-route-wageYear="@Model.WageYear">Back To Workspace</a>
+    </div>
+</div>

@@ -10,5 +10,9 @@ public sealed class TransactionSaveRequestDto
 
     public DateTime WageDateTo { get; set; }
 
+    public Guid? ImportSessionId { get; set; }
+
+    public Guid? ImportWorkbookVersionId { get; set; }
+
     public List<TransactionSaveRowDto> Rows { get; set; } = [];
 }

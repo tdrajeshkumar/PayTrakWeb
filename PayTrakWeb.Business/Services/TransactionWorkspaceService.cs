@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging;
 using PayTrakWeb.Business.Abstractions;
 using PayTrakWeb.Business.Dtos.Transactions;
 using PayTrakWeb.Business.Dtos.Transactions.Grid;
@@ -10,15 +11,18 @@ public sealed class TransactionWorkspaceService : ITransactionWorkspaceService
     private readonly ITransactionModuleResolver _resolver;
     private readonly IEnumerable<ITransactionRetrievalStrategy> _retrievalStrategies;
     private readonly ITransactionGridBuilder _gridBuilder;
+    private readonly ILogger<TransactionWorkspaceService> _logger;
 
     public TransactionWorkspaceService(
         ITransactionModuleResolver resolver,
         IEnumerable<ITransactionRetrievalStrategy> retrievalStrategies,
-        ITransactionGridBuilder gridBuilder)
+        ITransactionGridBuilder gridBuilder,
+        ILogger<TransactionWorkspaceService> logger)
     {
         _resolver = resolver;
         _retrievalStrategies = retrievalStrategies;
         _gridBuilder = gridBuilder;
+        _logger = logger;
     }
 
     public Task<TransactionWorkspaceDto> BuildWorkspaceAsync(
@@ -27,22 +31,23 @@ public sealed class TransactionWorkspaceService : ITransactionWorkspaceService
     {
         cancellationToken.ThrowIfCancellationRequested();
 
-        // TODO Phase 2+: attach dynamic payroll grid metadata and retrieval orchestration here.
-        // TODO Phase 2+: introduce editable cells, validation engine, totals calculation, and import/export hooks.
+        var configuration = _resolver.Resolve(moduleType);
+
         return Task.FromResult(new TransactionWorkspaceDto
         {
-            Configuration = _resolver.Resolve(moduleType),
-            Filter = new TransactionFilterDto
-            {
-                EntryMode = TransactionEntryMode.All
-            },
+            Configuration = configuration,
+            Filter = BuildDefaultFilter(configuration),
             Employees = [],
             TotalRecords = 0,
             SelectedRecords = 0,
             Grid = new TransactionGridResultDto(),
             HasDirtyRows = false,
             DirtyRowCount = 0,
-            GridStateSnapshotJson = "{}"
+            GridStateSnapshotJson = "{}",
+            WorkflowMode = ResolveWorkflowMode(configuration),
+            SupportsInlineEditing = configuration.SupportsInlineEditing,
+            SupportsImportWorkflow = configuration.SupportsImportWorkflow,
+            SupportsDirectPersistence = configuration.SupportsDirectPersistence
         });
     }
 
@@ -56,7 +61,6 @@ public sealed class TransactionWorkspaceService : ITransactionWorkspaceService
 
         var configuration = TransactionServiceGuard.ResolveModule(_resolver, moduleType);
         TransactionServiceGuard.EnsureSupportsGridRetrieval(configuration);
-        TransactionServiceGuard.EnsureVariableTableConfigured(configuration);
         TransactionServiceGuard.EnsurePayGroupSelected(filter.PayGroupId);
         TransactionServiceGuard.EnsureWageDatesPresent(filter);
 
@@ -70,8 +74,49 @@ public sealed class TransactionWorkspaceService : ITransactionWorkspaceService
             ? await strategy.RetrieveSelectionAsync(configuration, filter, normalizedEmployeeCodes, cancellationToken)
             : await strategy.RetrieveAllAsync(configuration, filter, cancellationToken);
 
+        _logger.LogInformation(
+            "Transaction grid retrieval completed ModuleType={ModuleType} DataSourceKind={DataSourceKind} WorkflowMode={WorkflowMode} SupportsInlineEditing={SupportsInlineEditing} SupportsDirectPersistence={SupportsDirectPersistence} SupportsImportWorkflow={SupportsImportWorkflow} EntryMode={EntryMode} PayGroupId={PayGroupId} RetrievedRows={RetrievedRows}",
+            configuration.ModuleType,
+            configuration.DataSourceKind,
+            ResolveWorkflowMode(configuration),
+            configuration.SupportsInlineEditing,
+            configuration.SupportsDirectPersistence,
+            configuration.SupportsImportWorkflow,
+            filter.EntryMode,
+            filter.PayGroupId,
+            retrievalResult.Rows.Count);
+
         // TODO Phase 3+: introduce editable cell state and row dirty tracking on top of the metadata-driven grid.
         // TODO Phase 3+: add keyboard navigation, totals/footer rows, import overlays, and virtual scrolling hooks.
         return _gridBuilder.Build(retrievalResult);
+    }
+
+    private static string ResolveWorkflowMode(TransactionModuleConfigurationDto configuration)
+    {
+        return configuration.SupportsDirectPersistence
+            ? "Transaction Entry"
+            : "Adjustment Review";
+    }
+
+    private static TransactionFilterDto BuildDefaultFilter(TransactionModuleConfigurationDto configuration)
+    {
+        var filter = new TransactionFilterDto
+        {
+            EntryMode = TransactionEntryMode.All
+        };
+
+        if (configuration.DataSourceKind != TransactionDataSourceKind.TaxAdjustmentEntry)
+        {
+            return filter;
+        }
+
+        var today = DateTime.Today;
+        var financialYearStart = today.Month >= 4
+            ? new DateTime(today.Year, 4, 1)
+            : new DateTime(today.Year - 1, 4, 1);
+
+        filter.WageFrom = financialYearStart;
+        filter.WageTo = financialYearStart.AddYears(1).AddDays(-1);
+        return filter;
     }
 }

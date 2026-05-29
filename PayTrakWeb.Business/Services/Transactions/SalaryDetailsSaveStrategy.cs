@@ -1,6 +1,7 @@
 using PayTrakWeb.Business.Abstractions;
 using PayTrakWeb.Business.Abstractions.Transactions;
 using PayTrakWeb.Business.Dtos.Transactions;
+using PayTrakWeb.Business.Dtos.Transactions.Operations;
 using PayTrakWeb.Business.Dtos.Transactions.Save;
 using PayTrakWeb.Data.Abstractions;
 using PayTrakWeb.Data.Models.Transactions;
@@ -31,6 +32,7 @@ public sealed class SalaryDetailsSaveStrategy : ITransactionSaveStrategy
     public async Task<TransactionSaveResultDto> SaveAsync(
         TransactionModuleConfigurationDto configuration,
         TransactionSaveRequestDto request,
+        TransactionSaveOperationContextDto operationContext,
         CancellationToken cancellationToken = default)
     {
         var allowedComponents = await _componentRepository.GetComponentsAsync(
@@ -58,12 +60,19 @@ public sealed class SalaryDetailsSaveStrategy : ITransactionSaveStrategy
         var savedRows = await _saveRepository.SaveVariableTransactionsAsync(
             configuration.VariableTableName!,
             rows,
+            operationContext.OperationId,
             cancellationToken);
 
         return new TransactionSaveResultDto
         {
             Success = true,
             SavedRows = savedRows,
+            RowResults = rows.Select(row => new TransactionSaveRowResultDto
+            {
+                RowId = row.RowId,
+                EmployeeCode = row.EmployeeCode,
+                Success = true
+            }).ToList(),
             Message = $"{savedRows} dirty row(s) saved successfully."
         };
     }
@@ -79,7 +88,7 @@ public sealed class SalaryDetailsSaveStrategy : ITransactionSaveStrategy
             PayGroupId = row.PayGroupId,
             WageDateFrom = row.WageDateFrom,
             WageDateTo = row.WageDateTo,
-            RowVersion = row.RowVersion,
+            RowVersion = DecodeRowVersion(row.RowVersion),
             LastModifiedOn = row.LastModifiedOn,
             Cells = row.Cells
                 .Where(cell => componentMap.ContainsKey(cell.ColumnKey))
@@ -96,6 +105,23 @@ public sealed class SalaryDetailsSaveStrategy : ITransactionSaveStrategy
                 })
                 .ToList()
         };
+    }
+
+    private static byte[]? DecodeRowVersion(string? rowVersion)
+    {
+        if (string.IsNullOrWhiteSpace(rowVersion))
+        {
+            return null;
+        }
+
+        try
+        {
+            return Convert.FromBase64String(rowVersion);
+        }
+        catch (FormatException)
+        {
+            return null;
+        }
     }
 
     private static object? NormalizeValue(object? value, TransactionComponentRecord component)

@@ -1,0 +1,198 @@
+@model (PayTrakWeb.Web.ViewModels.Utilities.TaxSheetPreviewViewModel? Preview, string? ErrorMessage)
+
+@{
+    var preview = Model.Preview;
+    var errorMessage = Model.ErrorMessage;
+
+    // Unique prefix so collapse IDs don't collide when multiple previews are on one page.
+    var uid = Guid.NewGuid().ToString("N")[..8];
+}
+
+@if (!string.IsNullOrWhiteSpace(errorMessage))
+{
+    <div class="alert alert-danger mb-0">@errorMessage</div>
+}
+else if (preview is not null)
+{
+    <section class="tax-sheet-card tax-sheet-preview-card">
+        <div class="tax-sheet-results-header">
+            <h2>Selected Employee Tax Sheet</h2>
+            <span class="small text-muted">@preview.EmployeeCode</span>
+        </div>
+
+        <div class="tax-sheet-preview-summary">
+            <div><strong>Employee:</strong> @preview.EmployeeName</div>
+            <div><strong>Designation:</strong> @preview.Designation</div>
+            <div><strong>PAN:</strong> @preview.PanNumber</div>
+            <div><strong>Financial Year:</strong> @preview.CurrentYearLabel</div>
+        </div>
+
+        @* ?? Gross Salary table ????????????????????????????????????????????? *@
+        @if (preview.GrossSalaryRows.Count > 0)
+        {
+            var monthHeaders = preview.GrossSalaryRows.First().MonthValues.Select(item => item.Month).ToList();
+            <div class="tax-sheet-preview-table-wrap">
+                <table class="table table-sm align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Description</th>
+                            @foreach (var month in monthHeaders)
+                            {
+                                <th class="text-end">@month</th>
+                            }
+                            <th class="text-end">Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var row in preview.GrossSalaryRows)
+                        {
+                            <tr>
+                                <td>@row.Description</td>
+                                @foreach (var mv in row.MonthValues)
+                                {
+                                    <td class="text-end">@(mv.Value?.ToString("0.##") ?? string.Empty)</td>
+                                }
+                                <td class="text-end">@(row.GrossSalary?.ToString("0.##") ?? string.Empty)</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+
+        @* ?? Standard sections (Tax Summary, HRA Exemptions, 80C, Other Deductions) ?? *@
+        @if (preview.Sections.Count > 0)
+        {
+            <div class="tax-sheet-preview-sections">
+                @foreach (var previewSection in preview.Sections)
+                {
+                    <article class="tax-sheet-preview-section">
+                        <h3>@previewSection.Title</h3>
+                        <div class="tax-sheet-preview-fields">
+                            @foreach (var field in previewSection.Fields)
+                            {
+                                <div class="tax-sheet-preview-field">
+                                    <span>@field.Label</span>
+                                    <strong>@(field.Amount?.ToString("0.##") ?? field.TextValue)</strong>
+                                </div>
+                            }
+                        </div>
+                    </article>
+                }
+            </div>
+        }
+
+        @* ?? Computed groups ??????????????????????????????????????????????? *@
+        @if (preview.ComputedGroups.Count > 0)
+        {
+            <div class="tax-sheet-computed-area">
+
+                @* Desktop top row: Income Summary + Annual Tax Computation side-by-side *@
+                @{
+                    var topRowGroups = preview.ComputedGroups
+                        .Where(g => g.Category == PayTrakWeb.Web.ViewModels.Utilities.ComputedValueCategory.IncomeSummary
+                                 || g.Category == PayTrakWeb.Web.ViewModels.Utilities.ComputedValueCategory.AnnualComputation)
+                        .ToList();
+
+                    var bottomGroups = preview.ComputedGroups
+                        .Where(g => g.Category != PayTrakWeb.Web.ViewModels.Utilities.ComputedValueCategory.IncomeSummary
+                                 && g.Category != PayTrakWeb.Web.ViewModels.Utilities.ComputedValueCategory.AnnualComputation)
+                        .ToList();
+                }
+
+                @if (topRowGroups.Count > 0)
+                {
+                    <div class="tax-sheet-computed-top-row">
+                        @foreach (var group in topRowGroups)
+                        {
+                            var collapseId = $"cvGroup_{uid}_{(int)group.Category}";
+                            <div class="tax-sheet-computed-panel">
+                                <button type="button"
+                                        class="tax-sheet-computed-toggle @(group.DefaultExpanded ? "" : "collapsed")"
+                                        data-bs-toggle="collapse"
+                                        data-bs-target="#@collapseId"
+                                        aria-expanded="@(group.DefaultExpanded ? "true" : "false")"
+                                        aria-controls="@collapseId">
+                                    @group.Title
+                                    <span class="tax-sheet-computed-chevron"></span>
+                                </button>
+                                <div id="@collapseId" class="collapse @(group.DefaultExpanded ? "show" : "")">
+                                    <div class="tax-sheet-computed-fields">
+                                        @foreach (var field in group.Fields)
+                                        {
+                                            <div class="tax-sheet-computed-field">
+                                                <span class="tax-sheet-computed-label">@field.Label</span>
+                                                <strong class="tax-sheet-computed-value">@(field.Amount?.ToString("0.##") ?? field.TextValue)</strong>
+                                            </div>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+
+                @foreach (var group in bottomGroups)
+                {
+                    var collapseId = $"cvGroup_{uid}_{(int)group.Category}";
+                    var isUnknown  = group.Category == PayTrakWeb.Web.ViewModels.Utilities.ComputedValueCategory.Unknown;
+                    <div class="tax-sheet-computed-panel tax-sheet-computed-panel-full @(isUnknown ? "tax-sheet-computed-panel--unknown" : null)">
+                        <button type="button"
+                                class="tax-sheet-computed-toggle @(group.DefaultExpanded ? "" : "collapsed") @(isUnknown ? "tax-sheet-computed-toggle--unknown" : null)"
+                                data-bs-toggle="collapse"
+                                data-bs-target="#@collapseId"
+                                aria-expanded="@(group.DefaultExpanded ? "true" : "false")"
+                                aria-controls="@collapseId">
+                            @group.Title
+                            @if (isUnknown)
+                            {
+                                <span class="tax-sheet-computed-unknown-hint">Register these keys in TaxComputedValueRules</span>
+                            }
+                            <span class="tax-sheet-computed-chevron"></span>
+                        </button>
+                        <div id="@collapseId" class="collapse @(group.DefaultExpanded ? "show" : "")">
+                            @if (group.Category == PayTrakWeb.Web.ViewModels.Utilities.ComputedValueCategory.MonthlyBreakdown)
+                            {
+                                @* Monthly breakdown renders as a table, never as key/value rows *@
+                                <div class="tax-sheet-preview-table-wrap tax-sheet-monthly-table-wrap">
+                                    <table class="table table-sm align-middle mb-0">
+                                        <thead>
+                                            <tr>
+                                                <th>Month</th>
+                                                <th class="text-end">Tax Amount</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach (var mr in group.MonthRows)
+                                            {
+                                                <tr>
+                                                    <td>@mr.Month</td>
+                                                    <td class="text-end">@(mr.TaxAmount?.ToString("0.##") ?? "0")</td>
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </table>
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="tax-sheet-computed-fields">
+                                    @foreach (var field in group.Fields)
+                                    {
+                                        <div class="tax-sheet-computed-field">
+                                            <span class="tax-sheet-computed-label">@field.Label</span>
+                                            <strong class="tax-sheet-computed-value">@(field.Amount?.ToString("0.##") ?? field.TextValue)</strong>
+                                        </div>
+                                    }
+                                </div>
+                            }
+                        </div>
+                    </div>
+                }
+
+            </div>
+        }
+
+    </section>
+}
+

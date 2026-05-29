@@ -8,11 +8,11 @@ namespace PayTrakWeb.Web.Controllers;
 public sealed class MenuController : Controller
 {
     public IActionResult File() => View("Placeholder", BuildModel("File", "File"));
-    public IActionResult Import() => View("Placeholder", BuildModel("Import", "Import"));
-    public IActionResult Utilities() => View("Placeholder", BuildModel("Utilities", "Utilities"));
+    public IActionResult Import() => RedirectToAction("Index", "Import");
+    public IActionResult Utilities() => RedirectToAction("Index", "UtilitiesOperational");
     public IActionResult Invoice() => View("Placeholder", BuildModel("Invoice", "Invoice"));
     public IActionResult Statutory() => View("Placeholder", BuildModel("Statutory", "Statutory"));
-    public IActionResult Reports() => View("Placeholder", BuildModel("Reports", "Reports"));
+    public IActionResult Reports() => RedirectToAction("Index", "ReportsDocument");
     public IActionResult Window() => View("Placeholder", BuildModel("Window", "Window"));
 
     private static MenuPageViewModel BuildModel(string section, string pageTitle)

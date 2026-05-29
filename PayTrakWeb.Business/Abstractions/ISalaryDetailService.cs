@@ -15,4 +15,6 @@ public interface ISalaryDetailService
     Task<OperationResultDto> SaveSalaryDetailsAsync(SalaryDetailSaveRequestDto request, CancellationToken cancellationToken = default);
 
     Task<IReadOnlyList<SalaryDetailEmployeeDto>> GetSelectedEmployeesAsync(int payGroupId, SalaryProcessingMode mode, CancellationToken cancellationToken = default);
+
+    Task<OperationResultDto> ClearSelectedEmployeesAsync(int payGroupId, SalaryProcessingMode mode, CancellationToken cancellationToken = default);
 }

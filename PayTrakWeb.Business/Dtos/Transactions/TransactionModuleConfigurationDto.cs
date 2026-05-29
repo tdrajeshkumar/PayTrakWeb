@@ -22,5 +22,27 @@ public sealed class TransactionModuleConfigurationDto
 
     public bool SupportsGridSave { get; init; }
 
+    public bool SupportsInlineEditing { get; init; }
+
+    public bool SupportsImportWorkflow { get; init; }
+
+    public bool SupportsDirectPersistence { get; init; }
+
+    public bool SupportsDraftWorkflow { get; init; }
+
+    public bool SupportsApprovalWorkflow { get; init; }
+
+    public bool SupportsRevisionMode { get; init; }
+
+    public bool SupportsStaging { get; init; }
+
     public string? VariableTableName { get; init; }
+
+    public string PeriodFromLabel { get; init; } = "Wage From";
+
+    public string PeriodToLabel { get; init; } = "Wage To";
+
+    public bool PeriodInputsReadOnly { get; init; } = true;
+
+    public bool PeriodManagedByPayGroup { get; init; } = true;
 }

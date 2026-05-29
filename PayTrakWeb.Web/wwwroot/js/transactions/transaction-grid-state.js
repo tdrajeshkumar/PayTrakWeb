@@ -35,6 +35,13 @@ window.TransactionGridState = (function () {
             const rawValue = (inputElement.dataset.rawValue || inputElement.value || '').toString();
             const originalNormalizedValue = window.TransactionGridValidation.normalizeValue(originalValue, metadata);
             const currentNormalizedValue = window.TransactionGridValidation.normalizeValue(rawValue, metadata);
+            const errorElement = inputElement.closest('.transaction-workspace-grid-cell')
+                ? inputElement.closest('.transaction-workspace-grid-cell').querySelector('.transaction-workspace-grid-error-message')
+                : null;
+            const validationErrors = errorElement && errorElement.textContent
+                ? [errorElement.textContent.trim()].filter(function (value) { return !!value; })
+                : [];
+            const isDirty = normalizeComparableValue(currentNormalizedValue) !== normalizeComparableValue(originalNormalizedValue);
 
             gridState.cells[cellId] = {
                 cellId: cellId,
@@ -45,13 +52,21 @@ window.TransactionGridState = (function () {
                 currentValue: rawValue,
                 currentDisplayValue: inputElement.value || '',
                 currentNormalizedValue: currentNormalizedValue,
-                isDirty: false,
-                validationErrors: [],
+                isDirty: isDirty,
+                validationErrors: validationErrors,
                 metadata: metadata
             };
 
             if (gridState.rows[rowId]) {
                 gridState.rows[rowId].cellIds.push(cellId);
+            }
+
+            if (isDirty) {
+                gridState.dirtyCellIds.add(cellId);
+                if (gridState.rows[rowId]) {
+                    gridState.dirtyRowIds.add(rowId);
+                    gridState.rows[rowId].isDirty = true;
+                }
             }
         });
 
@@ -69,20 +84,19 @@ window.TransactionGridState = (function () {
             return null;
         }
 
-        // TODO Phase 3+: extend this state mutation pipeline for undo support and server-side validation reconciliation.
+        // TODO Phase 4+: extend this state mutation pipeline for undo support and server-side validation reconciliation.
         cell.currentValue = change.rawValue;
         cell.currentDisplayValue = change.displayValue;
         cell.currentNormalizedValue = change.normalizedValue;
         cell.validationErrors = (change.validationErrors || []).slice();
-        cell.isDirty = cell.validationErrors.length === 0
+
+        const isDirty = cell.validationErrors.length === 0
             && normalizeComparableValue(cell.currentNormalizedValue) !== normalizeComparableValue(cell.originalNormalizedValue);
+        updateDirtyCellState(cell, isDirty);
 
         const row = gridState.rows[cell.rowId];
         if (row) {
-            row.isDirty = row.cellIds.some(function (cellId) {
-                const rowCell = gridState.cells[cellId];
-                return !!rowCell && rowCell.isDirty;
-            });
+            refreshRowDirtyState(row);
         }
 
         return {
@@ -103,9 +117,12 @@ window.TransactionGridState = (function () {
     }
 
     function getDirtyChanges() {
-        return Object.values(gridState.cells)
+        return Array.from(gridState.dirtyCellIds)
+            .map(function (cellId) {
+                return gridState.cells[cellId];
+            })
             .filter(function (cell) {
-                return cell.isDirty;
+                return !!cell;
             })
             .map(function (cell) {
                 return {
@@ -119,9 +136,12 @@ window.TransactionGridState = (function () {
     }
 
     function buildSavePayload(context) {
-        const rows = Object.values(gridState.rows)
+        const rows = Array.from(gridState.dirtyRowIds)
+            .map(function (rowId) {
+                return gridState.rows[rowId];
+            })
             .filter(function (row) {
-                return row.isDirty;
+                return !!row;
             })
             .map(function (row) {
                 return {
@@ -154,18 +174,25 @@ window.TransactionGridState = (function () {
             payGroupId: context.payGroupId,
             wageDateFrom: context.wageDateFrom,
             wageDateTo: context.wageDateTo,
+            importSessionId: context.importSessionId,
+            importWorkbookVersionId: context.importWorkbookVersionId,
             rows: rows
         };
     }
 
-    function commitSavedRows(rowIds) {
-        (rowIds || []).forEach(function (rowId) {
+    function commitSuccessfulSave(rowIds) {
+        const targetRowIds = rowIds && rowIds.length
+            ? rowIds.slice()
+            : Array.from(gridState.dirtyRowIds);
+
+        targetRowIds.forEach(function (rowId) {
             const row = gridState.rows[rowId];
             if (!row) {
                 return;
             }
 
             row.isDirty = false;
+            gridState.dirtyRowIds.delete(rowId);
 
             row.cellIds.forEach(function (cellId) {
                 const cell = gridState.cells[cellId];
@@ -177,6 +204,7 @@ window.TransactionGridState = (function () {
                 cell.originalNormalizedValue = cell.currentNormalizedValue;
                 cell.isDirty = false;
                 cell.validationErrors = [];
+                gridState.dirtyCellIds.delete(cellId);
             });
         });
 
@@ -200,20 +228,43 @@ window.TransactionGridState = (function () {
     }
 
     function hasDirtyRows() {
-        return getDirtyRowCount() > 0;
+        return gridState.dirtyRowIds.size > 0;
     }
 
     function getDirtyRowCount() {
-        return Object.values(gridState.rows).filter(function (row) {
-            return row.isDirty;
-        }).length;
+        return gridState.dirtyRowIds.size;
     }
 
     function createEmptyState() {
         return {
             rows: {},
-            cells: {}
+            cells: {},
+            dirtyRowIds: new Set(),
+            dirtyCellIds: new Set()
         };
+    }
+
+    function refreshRowDirtyState(row) {
+        const isDirty = row.cellIds.some(function (cellId) {
+            const rowCell = gridState.cells[cellId];
+            return !!rowCell && rowCell.isDirty;
+        });
+
+        row.isDirty = isDirty;
+        if (isDirty) {
+            gridState.dirtyRowIds.add(row.rowId);
+        } else {
+            gridState.dirtyRowIds.delete(row.rowId);
+        }
+    }
+
+    function updateDirtyCellState(cell, isDirty) {
+        cell.isDirty = isDirty;
+        if (isDirty) {
+            gridState.dirtyCellIds.add(cell.cellId);
+        } else {
+            gridState.dirtyCellIds.delete(cell.cellId);
+        }
     }
 
     function cloneRow(row) {
@@ -269,7 +320,7 @@ window.TransactionGridState = (function () {
         getSnapshot: getSnapshot,
         getDirtyChanges: getDirtyChanges,
         buildSavePayload: buildSavePayload,
-        commitSavedRows: commitSavedRows,
+        commitSuccessfulSave: commitSuccessfulSave,
         applyValidationErrors: applyValidationErrors,
         hasDirtyRows: hasDirtyRows,
         getDirtyRowCount: getDirtyRowCount

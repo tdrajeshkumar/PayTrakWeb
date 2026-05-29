@@ -1,0 +1,339 @@
+@model PayTrakWeb.Web.ViewModels.Setup.MasterScreenMappingViewModel
+@using System.Text.Json
+@{
+    ViewData["Title"] = Model.Title;
+    Layout = "_Layout";
+    var initialSuccessMessage = Model.StatusMessage ?? string.Empty;
+    var initialErrorMessage = Model.ErrorMessage ?? string.Empty;
+    var workbookSheetNamesJson = JsonSerializer.Serialize(Model.WorkbookSheetNames);
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/transaction-workspace.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/import-authority.css" asp-append-version="true" />
+}
+
+<div class="transaction-shell import-shell">
+    <div class="transaction-header-card">
+        <div>
+            <p class="transaction-eyebrow">Import Authority</p>
+            <h1 class="transaction-title">@Model.Title</h1>
+            <p class="transaction-subtitle">Resolve workbook sheets into operational import workflows so validation, staging, and commit behavior stay metadata-driven instead of hardcoded.</p>
+        </div>
+    </div>
+
+    <partial name="_AlertMessages" />
+
+    <section class="transaction-panel">
+        <header class="transaction-panel-header">
+            <h2>Analyze Workbook</h2>
+        </header>
+        <div class="transaction-panel-body">
+            <form asp-action="AnalyzeMasterScreenMapping" asp-controller="Setup" method="post" enctype="multipart/form-data">
+                @Html.AntiForgeryToken()
+                @if (!string.IsNullOrWhiteSpace(Model.WorkbookPath))
+                {
+                    <div class="small text-muted mb-3">Current mapped workbook: <strong>@Model.WorkbookPath</strong></div>
+                }
+                <label class="form-label" for="WorkbookFile">Choose Workbook</label>
+                <div class="row g-3 align-items-center">
+                    <div class="col-md-10">
+                        <input asp-for="WorkbookFile" class="form-control" type="file" accept=".xlsx" />
+                    </div>
+                    <div class="col-md-2">
+                        <button class="btn btn-primary w-100" type="submit">Analyze Workbook</button>
+                    </div>
+                </div>
+                <div class="form-text mt-2">Choose a workbook when you want to analyze a new file. The current mapped workbook path is shown above for version reference.</div>
+            </form>
+        </div>
+    </section>
+
+    @if (Model.Rows.Count > 0)
+    {
+        <section class="transaction-panel mt-4">
+            <header class="transaction-panel-header">
+                <div class="import-section-heading">
+                    <h2>Workflow Mapping</h2>
+                    <button
+                        type="button"
+                        class="import-section-tooltip-trigger"
+                        data-bs-toggle="tooltip"
+                        data-bs-placement="top"
+                        data-bs-title="Workflows are fixed. Choose the matching workbook sheet for each workflow you want to update. If you leave a workflow unchanged, its older saved mapping remains intact."
+                        aria-label="Workflow mapping help">
+                        ?
+                    </button>
+                </div>
+            </header>
+            <div class="transaction-panel-body">
+                @if (!string.IsNullOrWhiteSpace(Model.WorkbookPath))
+                {
+                    <div class="small text-muted mb-3">Workbook: <strong>@Model.WorkbookPath</strong></div>
+                }
+                else
+                {
+                    <div class="small text-muted mb-3">Workbook path is not yet available. Existing saved mappings are shown below.</div>
+                }
+
+                <form asp-action="SaveMasterScreenMapping" asp-controller="Setup" method="post">
+                    @Html.AntiForgeryToken()
+                    <div class="table-responsive import-authority-table-wrap">
+                        <table class="table align-middle import-authority-table import-authority-edit-table">
+                            <thead>
+                            <tr>
+                                <th>Workflow</th>
+                                <th>Sheet</th>
+                                <th>Active Mapping</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            @for (var index = 0; index < Model.Rows.Count; index++)
+                            {
+                                var row = Model.Rows[index];
+                                <tr>
+                                    <td>
+                                        <input asp-for="Rows[index].Id" type="hidden" />
+                                        <input asp-for="Rows[index].WorkflowName" type="hidden" />
+                                        <input asp-for="Rows[index].HeaderSummary" type="hidden" />
+                                        <input asp-for="Rows[index].ValidationProfile" type="hidden" />
+                                        <input asp-for="Rows[index].CommitStrategy" type="hidden" />
+                                        <input asp-for="Rows[index].SchemaVersion" type="hidden" />
+                                        <input asp-for="Rows[index].ModifiedOnUtc" type="hidden" />
+                                        <input asp-for="Rows[index].SavedSheetName" type="hidden" />
+                                        <div class="fw-semibold">@row.WorkflowDisplayName</div>
+                                    </td>
+                                    <td>
+                                        <div class="sheet-combobox" data-sheet-combobox>
+                                            <input asp-for="Rows[index].SheetName" type="hidden" class="sheet-combobox-hidden" />
+                                            <div class="input-group">
+                                                <input
+                                                    type="text"
+                                                    class="form-control sheet-combobox-input"
+                                                    value="@row.SheetName"
+                                                    placeholder="Type or select a sheet"
+                                                    autocomplete="off"
+                                                    data-sheet-input />
+                                                <button
+                                                    class="btn btn-outline-secondary sheet-combobox-toggle"
+                                                    type="button"
+                                                    aria-label="Show sheet list"
+                                                    data-sheet-toggle>
+                                                    <span aria-hidden="true">&#9662;</span>
+                                                </button>
+                                            </div>
+                                            <div class="sheet-combobox-menu d-none" data-sheet-menu></div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="form-check">
+                                            <input
+                                                class="form-check-input"
+                                                type="checkbox"
+                                                id="Rows_@(index)__IsEnabled"
+                                                name="Rows[@index].IsEnabled"
+                                                value="true"
+                                                @(row.IsEnabled ? "checked=\"checked\"" : null) />
+                                            <input type="hidden" name="Rows[@index].IsEnabled" value="false" />
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="d-flex justify-content-end mt-3">
+                        <button class="btn btn-primary" type="submit">Save Workflow Mappings</button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <section class="transaction-panel mt-4">
+            <header class="transaction-panel-header">
+                <h2>Registry Details</h2>
+                <span class="small text-muted">Admin and developer reference</span>
+            </header>
+            <div class="transaction-panel-body">
+                <details>
+                    <summary class="fw-semibold">View saved workflow registry</summary>
+                    <div class="small text-muted mt-2 mb-3">
+                        This is the currently saved sheet-to-workflow registry. Validation and commit values are internal processing metadata, not operator actions.
+                    </div>
+                    @if (Model.SavedMappings.Count == 0)
+                    {
+                        <div class="text-muted">No workflow definitions have been saved yet.</div>
+                    }
+                    else
+                    {
+                        <div class="table-responsive import-authority-table-wrap">
+                            <table class="table align-middle import-authority-table">
+                                <thead>
+                                <tr>
+                                    <th>Sheet</th>
+                                    <th>Workflow</th>
+                                    <th>Validation</th>
+                                    <th>Commit Strategy</th>
+                                    <th>Active</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                @foreach (var row in Model.SavedMappings.OrderBy(item => item.SheetName))
+                                {
+                                    <tr>
+                                        <td>@row.SheetName</td>
+                                        <td>@row.WorkflowName</td>
+                                        <td><code>@row.ValidationProfile</code></td>
+                                        <td><code>@row.CommitStrategy</code></td>
+                                        <td>@(row.IsEnabled ? "Yes" : "No")</td>
+                                    </tr>
+                                }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                </details>
+            </div>
+        </section>
+    }
+</div>
+
+<script>
+    window.importAuthorityConfig = {
+        initialSuccessMessage: @Html.Raw(JsonSerializer.Serialize(initialSuccessMessage)),
+        initialErrorMessage: @Html.Raw(JsonSerializer.Serialize(initialErrorMessage)),
+        workbookSheetNames: @Html.Raw(workbookSheetNamesJson)
+    };
+</script>
+
+@section Scripts {
+    <script src="~/js/common/paytrak.common.js" asp-append-version="true"></script>
+    <script>
+        (function () {
+            const config = window.importAuthorityConfig || {};
+            const sheetNames = Array.isArray(config.workbookSheetNames) ? config.workbookSheetNames : [];
+            document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(function (element) {
+                new bootstrap.Tooltip(element);
+            });
+
+            function closeAllComboboxes(except) {
+                document.querySelectorAll('[data-sheet-combobox]').forEach(function (box) {
+                    if (box !== except) {
+                        const menu = box.querySelector('[data-sheet-menu]');
+                        if (menu) {
+                            menu.classList.add('d-none');
+                        }
+                    }
+                });
+            }
+
+            function renderSheetOptions(box, filterText) {
+                const menu = box.querySelector('[data-sheet-menu]');
+                const hidden = box.querySelector('.sheet-combobox-hidden');
+                const normalized = (filterText || '').trim().toLowerCase();
+                const filtered = sheetNames.filter(function (name) {
+                    return !normalized || name.toLowerCase().includes(normalized);
+                });
+
+                menu.innerHTML = '';
+
+                const keepButton = document.createElement('button');
+                keepButton.type = 'button';
+                keepButton.className = 'sheet-combobox-option';
+                keepButton.textContent = 'Keep existing mapping';
+                keepButton.addEventListener('mousedown', function (event) {
+                    event.preventDefault();
+                    hidden.value = '';
+                    box.querySelector('[data-sheet-input]').value = '';
+                    menu.classList.add('d-none');
+                });
+                menu.appendChild(keepButton);
+
+                filtered.forEach(function (name) {
+                    const option = document.createElement('button');
+                    option.type = 'button';
+                    option.className = 'sheet-combobox-option';
+                    option.textContent = name;
+                    option.addEventListener('mousedown', function (event) {
+                        event.preventDefault();
+                        hidden.value = name;
+                        box.querySelector('[data-sheet-input]').value = name;
+                        menu.classList.add('d-none');
+                    });
+                    menu.appendChild(option);
+                });
+
+                if (filtered.length === 0) {
+                    const empty = document.createElement('div');
+                    empty.className = 'sheet-combobox-empty';
+                    empty.textContent = 'No matching sheets';
+                    menu.appendChild(empty);
+                }
+
+                menu.classList.remove('d-none');
+            }
+
+            document.querySelectorAll('[data-sheet-combobox]').forEach(function (box) {
+                const input = box.querySelector('[data-sheet-input]');
+                const hidden = box.querySelector('.sheet-combobox-hidden');
+                const toggle = box.querySelector('[data-sheet-toggle]');
+                const menu = box.querySelector('[data-sheet-menu]');
+
+                input.addEventListener('focus', function () {
+                    closeAllComboboxes(box);
+                    renderSheetOptions(box, input.value);
+                });
+
+                input.addEventListener('input', function () {
+                    hidden.value = input.value.trim();
+                    closeAllComboboxes(box);
+                    renderSheetOptions(box, input.value);
+                });
+
+                input.addEventListener('keydown', function (event) {
+                    if (event.key === 'Escape') {
+                        menu.classList.add('d-none');
+                    }
+                });
+
+                input.addEventListener('blur', function () {
+                    hidden.value = input.value.trim();
+                    window.setTimeout(function () {
+                        menu.classList.add('d-none');
+                    }, 150);
+                });
+
+                toggle.addEventListener('click', function () {
+                    if (!menu.classList.contains('d-none')) {
+                        menu.classList.add('d-none');
+                        return;
+                    }
+
+                    closeAllComboboxes(box);
+                    input.focus();
+                    renderSheetOptions(box, input.value);
+                });
+            });
+
+            document.addEventListener('click', function (event) {
+                if (!event.target.closest('[data-sheet-combobox]')) {
+                    closeAllComboboxes(null);
+                }
+            });
+
+            if (!window.PayTrakCommon) {
+                return;
+            }
+
+            if (config.initialErrorMessage) {
+                window.PayTrakCommon.showMessage(config.initialErrorMessage, false);
+                return;
+            }
+
+            if (config.initialSuccessMessage) {
+                window.PayTrakCommon.showMessage(config.initialSuccessMessage, true);
+            }
+        })();
+    </script>
+}

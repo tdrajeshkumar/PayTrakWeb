@@ -5,7 +5,11 @@ using PayTrakWeb.Business.Abstractions.Transactions;
 using PayTrakWeb.Business.Dtos;
 using PayTrakWeb.Business.Dtos.Transactions;
 using PayTrakWeb.Business.Dtos.Transactions.Grid;
+using PayTrakWeb.Business.Dtos.Transactions.Operations;
 using PayTrakWeb.Business.Dtos.Transactions.Save;
+using PayTrakWeb.Business.Execution.Operational.Abstractions;
+using PayTrakWeb.Business.Execution.Operational.Enums;
+using PayTrakWeb.Business.Execution.Operational.Models;
 using PayTrakWeb.Common.Exceptions;
 using PayTrakWeb.Web.Infrastructure;
 using PayTrakWeb.Web.ViewModels.Transactions;
@@ -20,7 +24,10 @@ public sealed class TransactionWorkspaceController : Controller
     private readonly ITransactionEmployeeService _employeeService;
     private readonly ITransactionSelectionService _selectionService;
     private readonly ITransactionSaveService _saveService;
+    private readonly ITransactionImportGridService _importGridService;
+    private readonly ITaxAdjustmentImportSessionService _taxAdjustmentImportSessionService;
     private readonly IPayGroupService _payGroupService;
+    private readonly IOperationalContextService _operationalContextService;
     private readonly ILogger<TransactionWorkspaceController> _logger;
 
     public TransactionWorkspaceController(
@@ -28,36 +35,71 @@ public sealed class TransactionWorkspaceController : Controller
         ITransactionEmployeeService employeeService,
         ITransactionSelectionService selectionService,
         ITransactionSaveService saveService,
+        ITransactionImportGridService importGridService,
+        ITaxAdjustmentImportSessionService taxAdjustmentImportSessionService,
         IPayGroupService payGroupService,
+        IOperationalContextService operationalContextService,
         ILogger<TransactionWorkspaceController> logger)
     {
         _workspaceService = workspaceService;
         _employeeService = employeeService;
         _selectionService = selectionService;
         _saveService = saveService;
+        _importGridService = importGridService;
+        _taxAdjustmentImportSessionService = taxAdjustmentImportSessionService;
         _payGroupService = payGroupService;
+        _operationalContextService = operationalContextService;
         _logger = logger;
     }
 
     [HttpGet]
-    public async Task<IActionResult> Index(TransactionModuleType moduleType, CancellationToken cancellationToken)
+    public async Task<IActionResult> Index(
+        TransactionModuleType moduleType,
+        bool importMode = false,
+        int payGroupId = 0,
+        DateTime? wageFrom = null,
+        DateTime? wageTo = null,
+        string? navigationSection = null,
+        CancellationToken cancellationToken = default)
     {
         var workspace = await _workspaceService.BuildWorkspaceAsync(moduleType, cancellationToken);
         var payGroups = await _payGroupService.GetAllAsync();
+        var filter = MapFilter(workspace.Filter);
+        if (payGroupId > 0)
+        {
+            filter.PayGroupId = payGroupId;
+        }
+
+        if (wageFrom.HasValue)
+        {
+            filter.WageFrom = wageFrom;
+        }
+
+        if (wageTo.HasValue)
+        {
+            filter.WageTo = wageTo;
+        }
+
+        var resolvedSection = ResolveNavigationSection(importMode, navigationSection);
 
         var model = new TransactionWorkspaceViewModel
         {
             Title = workspace.Configuration.Title,
-            Section = "Transactions",
+            Section = resolvedSection,
+            IsImportMode = importMode,
             Configuration = MapConfiguration(workspace.Configuration),
-            Filter = MapFilter(workspace.Filter),
+            Filter = filter,
             Employees = workspace.Employees.Select(MapEmployee).ToList(),
             TotalRecords = workspace.TotalRecords,
             SelectedRecords = workspace.SelectedRecords,
             HasDirtyRows = workspace.HasDirtyRows,
             DirtyRowCount = workspace.DirtyRowCount,
             GridStateSnapshotJson = workspace.GridStateSnapshotJson,
-            Grid = MapGrid(workspace.Grid),
+            WorkflowMode = workspace.WorkflowMode,
+            SupportsInlineEditing = workspace.SupportsInlineEditing,
+            SupportsImportWorkflow = workspace.SupportsImportWorkflow,
+            SupportsDirectPersistence = workspace.SupportsDirectPersistence,
+            Grid = MapGrid(workspace.Grid, workspace.SupportsInlineEditing),
             PayGroups = payGroups
                 .Select(item => new TransactionPayGroupOptionViewModel
                 {
@@ -68,8 +110,114 @@ public sealed class TransactionWorkspaceController : Controller
                 .ToList()
         };
 
+        ViewData["NavigationSection"] = resolvedSection;
         ViewData["Title"] = model.Title;
         return View(model);
+    }
+
+    [HttpGet]
+    public IActionResult Import(TransactionModuleType moduleType)
+    {
+        return moduleType switch
+        {
+            TransactionModuleType.VariableEarning => RedirectToAction(
+                "Index",
+                "TransactionWorkspace",
+                new { moduleType = (int)moduleType, importMode = true, area = string.Empty }),
+            TransactionModuleType.VariableDeduction => RedirectToAction(
+                "Index",
+                "TransactionWorkspace",
+                new { moduleType = (int)moduleType, importMode = true, area = string.Empty }),
+            TransactionModuleType.VariableOthers => RedirectToAction(
+                "Index",
+                "TransactionWorkspace",
+                new { moduleType = (int)moduleType, importMode = true, area = string.Empty }),
+            TransactionModuleType.TaxAdjustmentEntry => RedirectToAction(
+                "Index",
+                "TransactionWorkspace",
+                new { moduleType = (int)moduleType, importMode = true, area = string.Empty }),
+            TransactionModuleType.AdjustmentEarning => RedirectToAction(
+                "Index",
+                "AdjustmentImport",
+                new { importType = "AdjustmentEarning", area = string.Empty }),
+            TransactionModuleType.AdjustmentDeduction => RedirectToAction(
+                "Index",
+                "AdjustmentImport",
+                new { importType = "AdjustmentDeduction", area = string.Empty }),
+            TransactionModuleType.AdjustmentOthers => RedirectToAction(
+                "Index",
+                "AdjustmentImport",
+                new { importType = "AdjustmentOthers", area = string.Empty }),
+            _ => StatusCode(StatusCodes.Status501NotImplemented, new OperationResultDto
+            {
+                Success = false,
+                Message = "Import workflow is not implemented yet for this module."
+            })
+        };
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> ImportWorkbook(
+        TransactionModuleType moduleType,
+        int payGroupId,
+        DateTime wageFrom,
+        DateTime wageTo,
+        Guid? importSessionId,
+        IFormFile file,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            if (moduleType == TransactionModuleType.TaxAdjustmentEntry)
+            {
+                var uploadResult = await _taxAdjustmentImportSessionService.StoreWorkbookAsync(
+                    importSessionId,
+                    payGroupId,
+                    wageFrom,
+                    wageTo,
+                    file,
+                    HttpContext.Session.GetString(SessionKeys.Username) ?? "unknown",
+                    cancellationToken).ConfigureAwait(false);
+
+                Response.Headers["X-PayTrak-Import-SessionId"] = uploadResult.SessionId.ToString();
+                Response.Headers["X-PayTrak-Import-WorkbookVersionId"] = uploadResult.WorkbookVersionId.ToString();
+                Response.Headers["X-PayTrak-Import-WorkbookVersionNumber"] = uploadResult.VersionNumber.ToString(CultureInfo.InvariantCulture);
+                Response.Headers["X-PayTrak-Import-WorkbookFileName"] = uploadResult.OriginalFileName;
+            }
+
+            var result = await _importGridService.BuildPreviewAsync(new TransactionImportPreviewRequestDto
+            {
+                ModuleType = moduleType,
+                PayGroupId = payGroupId,
+                WageDateFrom = wageFrom,
+                WageDateTo = wageTo
+            }, file, cancellationToken).ConfigureAwait(false);
+
+            if (result.Messages.Count > 0)
+            {
+                Response.Headers["X-PayTrak-Import-Message"] = string.Join(" ", result.Messages);
+            }
+
+            return PartialView("Partials/_TransactionGrid", MapGrid(result.Grid, supportsInlineEditing: true));
+        }
+        catch (AppException ex)
+        {
+            return BadRequest(new OperationResultDto
+            {
+                Success = false,
+                Message = ex.Message
+            });
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Transaction import workbook failed for module {ModuleType} and pay group {PayGroupId}", moduleType, payGroupId);
+            return StatusCode(500, new OperationResultDto
+            {
+                Success = false,
+                Message = "Unable to prepare the import preview."
+            });
+        }
     }
 
     [HttpGet]
@@ -77,8 +225,14 @@ public sealed class TransactionWorkspaceController : Controller
     {
         try
         {
-            var payGroup = await _payGroupService.GetByIdAsync(payGroupId);
-            if (payGroup is null)
+            var result = await _operationalContextService.ResolveAsync(new OperationalContextRequest
+            {
+                WorkspaceName = "TransactionWorkspace",
+                PayGroupId = payGroupId,
+                ExecutionMode = OperationalExecutionMode.View
+            });
+
+            if (result.PayGroup is null)
             {
                 return NotFound(new OperationResultDto<TransactionPayGroupDetailViewModel>
                 {
@@ -91,14 +245,7 @@ public sealed class TransactionWorkspaceController : Controller
             {
                 Success = true,
                 Message = "Pay group details loaded successfully.",
-                Data = new TransactionPayGroupDetailViewModel
-                {
-                    Id = payGroup.Id,
-                    Name = payGroup.Name,
-                    ShortName = payGroup.ShortName,
-                    WageDateFrom = payGroup.WageDateFrom,
-                    WageDateTo = payGroup.WageDateTo
-                }
+                Data = MapPayGroupDetail(result)
             });
         }
         catch (Exception ex)
@@ -273,6 +420,15 @@ public sealed class TransactionWorkspaceController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Retrieve([FromBody] TransactionGridRequestViewModel request, CancellationToken cancellationToken)
     {
+        if (request is null)
+        {
+            return BadRequest(new OperationResultDto
+            {
+                Success = false,
+                Message = "Retrieve request is required."
+            });
+        }
+
         try
         {
             var grid = await _workspaceService.LoadGridAsync(
@@ -281,7 +437,8 @@ public sealed class TransactionWorkspaceController : Controller
                 request.EmployeeCodes,
                 cancellationToken);
 
-            return PartialView("Partials/_TransactionGrid", MapGrid(grid));
+            var configuration = await _workspaceService.BuildWorkspaceAsync((TransactionModuleType)request.ModuleType, cancellationToken);
+            return PartialView("Partials/_TransactionGrid", MapGrid(grid, configuration.SupportsInlineEditing));
         }
         catch (AppException ex)
         {
@@ -318,8 +475,37 @@ public sealed class TransactionWorkspaceController : Controller
 
         try
         {
-            var result = await _saveService.SaveAsync(request, cancellationToken);
+            var operationContext = new TransactionSaveOperationContextDto
+            {
+                UserName = HttpContext.Session.GetString(SessionKeys.Username) ?? "unknown",
+                ModuleType = request.ModuleType,
+                PayGroupId = request.PayGroupId,
+                RequestedRowCount = request.Rows.Count
+            };
+
+            var result = await _saveService.SaveAsync(request, operationContext, cancellationToken);
+
+            if (result.Success
+                && request.ModuleType == (int)TransactionModuleType.TaxAdjustmentEntry
+                && request.ImportSessionId.HasValue
+                && request.ImportWorkbookVersionId.HasValue)
+            {
+                await _taxAdjustmentImportSessionService.MarkCommittedAsync(
+                    request.ImportSessionId.Value,
+                    request.ImportWorkbookVersionId.Value,
+                    cancellationToken).ConfigureAwait(false);
+            }
+
             return Json(result);
+        }
+        catch (DataAccessException ex)
+        {
+            _logger.LogError(ex, "Transaction save data access failed for module {ModuleType} and pay group {PayGroupId}", request.ModuleType, request.PayGroupId);
+            return StatusCode(500, new TransactionSaveResultDto
+            {
+                Success = false,
+                Message = "Unable to save transaction details."
+            });
         }
         catch (AppException ex)
         {
@@ -355,7 +541,18 @@ public sealed class TransactionWorkspaceController : Controller
             SupportsLoadSelection = dto.SupportsLoadSelection,
             SupportsGridRetrieval = dto.SupportsGridRetrieval,
             SupportsGridSave = dto.SupportsGridSave,
-            VariableTableName = dto.VariableTableName
+            SupportsInlineEditing = dto.SupportsInlineEditing,
+            SupportsImportWorkflow = dto.SupportsImportWorkflow,
+            SupportsDirectPersistence = dto.SupportsDirectPersistence,
+            SupportsDraftWorkflow = dto.SupportsDraftWorkflow,
+            SupportsApprovalWorkflow = dto.SupportsApprovalWorkflow,
+            SupportsRevisionMode = dto.SupportsRevisionMode,
+            SupportsStaging = dto.SupportsStaging,
+            VariableTableName = dto.VariableTableName,
+            PeriodFromLabel = dto.PeriodFromLabel,
+            PeriodToLabel = dto.PeriodToLabel,
+            PeriodInputsReadOnly = dto.PeriodInputsReadOnly,
+            PeriodManagedByPayGroup = dto.PeriodManagedByPayGroup
         };
     }
 
@@ -412,7 +609,7 @@ public sealed class TransactionWorkspaceController : Controller
         };
     }
 
-    private static TransactionGridViewModel MapGrid(TransactionGridResultDto dto)
+    private static TransactionGridViewModel MapGrid(TransactionGridResultDto dto, bool supportsInlineEditing)
     {
         return new TransactionGridViewModel
         {
@@ -459,7 +656,8 @@ public sealed class TransactionWorkspaceController : Controller
             }).ToList(),
             TotalRows = dto.TotalRows,
             HasDirtyRows = dto.HasDirtyRows,
-            DirtyRowCount = dto.DirtyRowCount
+            DirtyRowCount = dto.DirtyRowCount,
+            SupportsInlineEditing = supportsInlineEditing
         };
     }
 
@@ -471,5 +669,88 @@ public sealed class TransactionWorkspaceController : Controller
             DateTime dateTimeValue => dateTimeValue.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
             _ => Convert.ToString(value, CultureInfo.InvariantCulture) ?? string.Empty
         };
+    }
+
+    private static string ResolveNavigationSection(bool importMode, string? navigationSection)
+    {
+        if (string.Equals(navigationSection, "Utilities", StringComparison.OrdinalIgnoreCase))
+        {
+            return "Utilities";
+        }
+
+        return importMode ? "Import" : "Transactions";
+    }
+
+    private static TransactionPayGroupDetailViewModel MapPayGroupDetail(OperationalContextResolutionResult result)
+    {
+        return new TransactionPayGroupDetailViewModel
+        {
+            Id = result.PayGroup?.Id ?? 0,
+            Name = result.PayGroup?.Name ?? string.Empty,
+            ShortName = result.PayGroup?.ShortName ?? string.Empty,
+            WageDateFrom = ResolvePayGroupDate(result.Context.WagePeriod.FromDate, result.PayGroup?.WageDateFrom),
+            WageDateTo = ResolvePayGroupDate(result.Context.WagePeriod.ToDate, result.PayGroup?.WageDateTo)
+        };
+    }
+
+    private static string ResolvePayGroupDate(DateTime? resolvedDate, string? rawDate)
+    {
+        if (resolvedDate.HasValue)
+        {
+            return resolvedDate.Value.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+        }
+
+        if (string.IsNullOrWhiteSpace(rawDate))
+        {
+            return string.Empty;
+        }
+
+        var trimmedValue = rawDate.Trim();
+        var supportedFormats = new[]
+        {
+            "dd-MM-yyyy",
+            "d-M-yyyy",
+            "dd/MM/yyyy",
+            "d/M/yyyy",
+            "yyyy-MM-dd",
+            "yyyy/MM/dd",
+            "dd-MMM-yyyy",
+            "d-MMM-yyyy",
+            "dd-MM-yyyy HH:mm:ss",
+            "d-M-yyyy HH:mm:ss",
+            "dd/MM/yyyy HH:mm:ss",
+            "d/M/yyyy HH:mm:ss",
+            "M/d/yyyy h:mm:ss tt",
+            "MM/dd/yyyy h:mm:ss tt",
+            "dd-MM-yyyy h:mm:ss tt",
+            "dd/MM/yyyy h:mm:ss tt"
+        };
+
+        if (DateTime.TryParseExact(
+            trimmedValue,
+            supportedFormats,
+            CultureInfo.InvariantCulture,
+            DateTimeStyles.None,
+            out var parsedExact))
+        {
+            return parsedExact.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+        }
+
+        if (DateTime.TryParse(trimmedValue, CultureInfo.InvariantCulture, DateTimeStyles.None, out var parsedInvariant))
+        {
+            return parsedInvariant.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+        }
+
+        if (DateTime.TryParse(trimmedValue, CultureInfo.GetCultureInfo("en-GB"), DateTimeStyles.None, out var parsedEnGb))
+        {
+            return parsedEnGb.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+        }
+
+        if (DateTime.TryParse(trimmedValue, CultureInfo.CurrentCulture, DateTimeStyles.None, out var parsedCurrentCulture))
+        {
+            return parsedCurrentCulture.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+        }
+
+        return string.Empty;
     }
 }

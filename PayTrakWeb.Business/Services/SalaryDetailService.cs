@@ -223,6 +223,36 @@ public sealed class SalaryDetailService : ISalaryDetailService
         }
     }
 
+    public async Task<OperationResultDto> ClearSelectedEmployeesAsync(int payGroupId, SalaryProcessingMode mode, CancellationToken cancellationToken = default)
+    {
+        var configuration = ResolveMode(mode);
+
+        if (payGroupId <= 0)
+        {
+            throw new AppException("Pay group is required.");
+        }
+
+        if (!configuration.PersistSelectionSeparately)
+        {
+            throw new AppException("Selection persistence is not enabled for this payroll mode.");
+        }
+
+        try
+        {
+            await _repository.SaveEmployeesToProcessAsync(payGroupId, Array.Empty<string>(), cancellationToken);
+            return new OperationResultDto
+            {
+                Success = true,
+                Message = "Saved employee selections cleared successfully."
+            };
+        }
+        catch (Exception ex) when (ex is not AppException)
+        {
+            _logger.LogError(ex, "Salary detail clear failed for mode {Mode} and pay group {PayGroupId}", mode, payGroupId);
+            throw;
+        }
+    }
+
     private void ValidateRequest(SalaryDetailRequestDto request, PayrollModeConfiguration configuration)
     {
         if (request.PayGroupId <= 0)

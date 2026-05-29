@@ -1,6 +1,71 @@
+.transaction-shell {
+    display: grid;
+    gap: 0.65rem;
+}
+
+.transaction-header-card {
+    padding: 0.25rem 0.15rem 0.1rem;
+}
+
+.transaction-eyebrow {
+    display: inline-block;
+    margin-bottom: 0.25rem;
+    color: #6c757d;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.transaction-title {
+    margin: 0;
+    color: #1f2a37;
+    font-size: 1.9rem;
+    font-weight: 700;
+}
+
+.transaction-subtitle {
+    max-width: 62rem;
+    margin: 0.35rem 0 0;
+    color: #51667f;
+    font-size: 0.9rem;
+}
+
+.transaction-panel {
+    border: 1px solid #d8e1ea;
+    border-radius: 1rem;
+    background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+    box-shadow: 0 18px 40px rgba(15, 23, 42, 0.05);
+    overflow: hidden;
+}
+
+.transaction-panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.8rem 1.25rem 0.55rem;
+}
+
+.transaction-panel-header h2 {
+    margin: 0;
+    color: #1f2a37;
+    font-size: 1.1rem;
+    font-weight: 700;
+}
+
+.transaction-panel-body {
+    padding: 0.75rem 1.25rem 1rem;
+}
+
 .transaction-workspace-page {
     display: grid;
-    gap: 1.25rem;
+    gap: 0.65rem;
+}
+
+#transactionWorkspaceForm {
+    display: grid;
+    gap: 0.35rem;
 }
 
 .transaction-workspace-header {
@@ -27,12 +92,6 @@
     font-weight: 700;
 }
 
-.transaction-workspace-subtitle {
-    margin: 0.45rem 0 0;
-    max-width: 62rem;
-    color: #52606d;
-}
-
 .transaction-workspace-card {
     background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
     border: 1px solid #d8e1ea;
@@ -48,6 +107,11 @@
     padding: 1.15rem 1.25rem 0;
 }
 
+.transaction-workspace-card-header-compact {
+    align-items: center;
+    padding-bottom: 1.15rem;
+}
+
 .transaction-workspace-card-header h2 {
     margin: 0;
     color: #1f2a37;
@@ -55,41 +119,138 @@
     font-weight: 700;
 }
 
-.transaction-workspace-card-header p {
-    margin: 0.35rem 0 0;
-    color: #66758a;
-    font-size: 0.9rem;
+.transaction-workspace-detail-header {
+    align-items: center;
+    padding: 0.8rem 1.25rem 0.55rem;
 }
 
 .transaction-workspace-filter-card {
-    padding-bottom: 1.2rem;
+    padding-bottom: 0.75rem;
+}
+
+.transaction-workspace-filter-card .transaction-workspace-card-header {
+    padding-top: 0.8rem;
+}
+
+.transaction-workspace-import-fields {
+    display: grid;
+    grid-template-columns: minmax(10rem, 1.05fr) minmax(16rem, 1.7fr) minmax(9rem, 0.9fr) minmax(9rem, 0.9fr);
+    gap: 0.85rem;
+    padding: 0.8rem 1.25rem 0.45rem;
+}
+
+.transaction-workspace-import-field {
+    min-width: 0;
+}
+
+.transaction-workspace-import-field .transaction-workspace-filter-label {
+    display: inline-block;
+    margin-bottom: 0.4rem;
+}
+
+.transaction-workspace-import-upload-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 0.85rem;
+    padding: 0.15rem 1.25rem 0;
+}
+
+.transaction-workspace-import-upload-field {
+    flex: 1 1 24rem;
+    min-width: 0;
+}
+
+.transaction-workspace-import-toolbar {
+    padding: 0 !important;
+    align-items: end;
+}
+
+.transaction-workspace-mode-card {
+    padding: 1rem 1.25rem;
+    border-color: #d7e5f5;
+    background: linear-gradient(135deg, #f8fbff 0%, #eff6ff 100%);
+}
+
+.transaction-workspace-mode-banner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+}
+
+.transaction-workspace-mode-banner h2 {
+    margin: 0;
+    color: #13315c;
+    font-size: 1.05rem;
+}
+
+.transaction-workspace-mode-banner p {
+    margin: 0.35rem 0 0;
+    color: #51667f;
 }
 
 .transaction-workspace-filter-grid {
     display: grid;
     grid-template-columns: repeat(12, minmax(0, 1fr));
     gap: 1rem;
-    padding: 1.25rem;
+    padding: 0.8rem 1.25rem 0.45rem;
 }
 
-.transaction-workspace-field {
-    grid-column: span 3;
+.transaction-workspace-filter-grid-stacked {
+    grid-template-columns: minmax(8.5rem, 1.05fr) minmax(12rem, 1.7fr) minmax(7rem, 0.9fr) minmax(7rem, 0.9fr) minmax(8.5rem, 0.95fr);
+    row-gap: 0.45rem;
+    column-gap: 0.85rem;
+    align-items: end;
 }
 
-.transaction-workspace-field-wide {
-    grid-column: span 4;
+.declaration-filter-grid {
+    grid-template-columns: minmax(8.5rem, 0.9fr) minmax(8rem, 0.7fr) minmax(14rem, 1.25fr) minmax(7rem, 0.65fr) minmax(17rem, 1.35fr);
+}
+
+.declaration-filter-grid-lic {
+    grid-template-columns: minmax(8.5rem, 0.9fr) minmax(8rem, 0.7fr) minmax(16rem, 1.5fr) minmax(17rem, 1.35fr);
+}
+
+.declaration-filter-actions {
+    display: flex;
+    align-items: end;
+    gap: 0.55rem;
+    min-width: 0;
+}
+
+.declaration-filter-actions .btn {
+    white-space: nowrap;
+}
+
+.declaration-select-employee-button {
+    min-width: 10.75rem;
+}
+
+.transaction-workspace-filter-label {
+    color: #344054;
+    font-size: 0.82rem;
+    font-weight: 600;
+}
+
+.transaction-workspace-filter-control,
+.transaction-workspace-filter-control-description,
+.transaction-workspace-filter-control-date {
+    min-width: 0;
+}
+
+.transaction-workspace-filter-control-action {
+    display: flex;
+    align-items: stretch;
+}
+
+.transaction-workspace-select-employees-button {
+    width: 100%;
+    white-space: nowrap;
 }
 
 .transaction-workspace-entry-field {
     grid-column: span 2;
-}
-
-.transaction-workspace-field label {
-    display: inline-block;
-    margin-bottom: 0.4rem;
-    color: #344054;
-    font-size: 0.82rem;
-    font-weight: 600;
 }
 
 .transaction-workspace-radio-group {
@@ -104,6 +265,11 @@
     display: grid;
     grid-template-columns: minmax(0, 1.25fr) minmax(24rem, 0.95fr);
     gap: 1.25rem;
+    align-items: start;
+}
+
+.transaction-workspace-content-shell {
+    position: relative;
 }
 
 .transaction-workspace-detail-card,
@@ -120,7 +286,130 @@
 .transaction-workspace-grid-shell {
     display: grid;
     gap: 0.9rem;
-    padding: 1.25rem;
+    padding: 0.25rem 1.25rem 1.25rem;
+}
+
+.declaration-grid-shell {
+    display: block;
+    max-height: 60vh;
+    overflow: auto;
+    padding-top: 0;
+    border: 1px solid #d9e4ee;
+    border-radius: 0.95rem;
+    background: #fff;
+    scrollbar-color: #8b949e #eef3f8;
+    scrollbar-width: thin;
+}
+
+.declaration-grid-shell::-webkit-scrollbar,
+.transaction-workspace-employee-grid::-webkit-scrollbar {
+    width: 0.75rem;
+    height: 0.75rem;
+}
+
+.declaration-grid-shell::-webkit-scrollbar-track,
+.transaction-workspace-employee-grid::-webkit-scrollbar-track {
+    background: #eef3f8;
+    border-radius: 999px;
+}
+
+.declaration-grid-shell::-webkit-scrollbar-thumb,
+.transaction-workspace-employee-grid::-webkit-scrollbar-thumb {
+    border: 0.18rem solid #eef3f8;
+    border-radius: 999px;
+    background: #8b949e;
+}
+
+.declaration-grid {
+    width: max-content;
+    min-width: 74rem;
+    margin: 0;
+    border-collapse: separate;
+    border-spacing: 0;
+    table-layout: fixed;
+    font-size: 0.82rem;
+}
+
+.declaration-rent-grid {
+    width: 100%;
+    min-width: 76rem;
+}
+
+.declaration-grid th,
+.declaration-grid td {
+    border-right: 1px solid #dbe4ec;
+    border-bottom: 1px solid #dbe4ec;
+    padding: 0.32rem 0.45rem;
+    vertical-align: middle;
+    white-space: nowrap;
+}
+
+.declaration-grid thead th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: #eff5fa;
+    color: #183b56;
+    font-weight: 700;
+}
+
+.declaration-grid tbody th {
+    color: #1f2a37;
+    font-weight: 700;
+    background: #fbfdff;
+}
+
+.declaration-grid td:last-child,
+.declaration-grid th:last-child {
+    border-right: 0;
+}
+
+.declaration-grid input.form-control-sm {
+    min-height: 1.8rem;
+    padding: 0.16rem 0.35rem;
+    font-size: 0.78rem;
+}
+
+.declaration-grid .form-check-input {
+    width: 0.85rem;
+    height: 0.85rem;
+    margin-top: 0;
+}
+
+.declaration-col-policy {
+    width: 10rem;
+}
+
+.declaration-col-date {
+    width: 8.75rem;
+}
+
+.declaration-col-money {
+    width: 8.25rem;
+}
+
+.declaration-col-check {
+    width: 5.5rem;
+}
+
+.declaration-col-check-wide {
+    width: 6.75rem;
+}
+
+.declaration-col-status {
+    width: 6rem;
+}
+
+.declaration-workspace .transaction-workspace-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+    align-items: center;
+    padding: 0.75rem 1.25rem 1rem !important;
+}
+
+.declaration-workspace .alert {
+    margin-bottom: 0;
 }
 
 .transaction-workspace-grid-summary {
@@ -129,31 +418,30 @@
     justify-content: flex-end;
 }
 
-.transaction-workspace-grid-chip {
-    min-width: 7rem;
-    padding: 0.75rem 0.9rem;
-    border: 1px solid #d9e4ee;
-    border-radius: 0.85rem;
-    background: #fff;
-}
-
-.transaction-workspace-grid-chip span {
-    display: block;
+.transaction-workspace-grid-summary-text {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
     color: #66758a;
-    font-size: 0.76rem;
+    font-size: 0.84rem;
     font-weight: 600;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    line-height: 1.1;
 }
 
-.transaction-workspace-grid-chip strong {
-    display: block;
-    margin-top: 0.25rem;
+.transaction-workspace-grid-summary-text strong {
+    margin-right: 0.45rem;
     color: #12344d;
-    font-size: 1rem;
+    font-size: 0.92rem;
+    font-weight: 700;
 }
 
-.transaction-workspace-grid-chip-dirty strong {
+.transaction-workspace-grid-summary-text strong:last-child {
+    margin-right: 0;
+}
+
+.transaction-workspace-grid-summary-text #transactionGridDirtyRowCount {
     color: #9a6700;
 }
 
@@ -166,8 +454,14 @@
 }
 
 .transaction-workspace-grid-table {
+    width: auto;
+    min-width: 0;
+    max-width: none;
     min-width: max-content;
-    font-size: 0.84rem;
+    font-size: 0.8rem;
+    table-layout: fixed;
+    border-collapse: separate;
+    border-spacing: 0;
 }
 
 .transaction-workspace-grid-table thead th {
@@ -181,14 +475,29 @@
 
 .transaction-workspace-grid-table td,
 .transaction-workspace-grid-table th {
-    padding: 0.45rem 0.55rem;
+    padding: 0.28rem 0.45rem;
     vertical-align: middle;
     white-space: nowrap;
+}
+
+.transaction-workspace-grid-table tbody td {
+    height: 2.7rem;
 }
 
 .transaction-workspace-grid-value {
     display: inline-block;
     min-width: 2rem;
+}
+
+.transaction-workspace-grid-display {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.transaction-workspace-grid-display-name {
+    text-align: left;
 }
 
 .transaction-workspace-grid-row {
@@ -208,22 +517,80 @@
 
 .transaction-workspace-grid-code {
     left: 0;
+    width: var(--employee-code-width);
+    min-width: var(--employee-code-width);
+    max-width: var(--employee-code-width);
+    z-index: 5;
+}
+
+.transaction-workspace-grid-table td.transaction-workspace-grid-code,
+.transaction-workspace-grid-table th.transaction-workspace-grid-code {
+    padding-left: 0.4rem;
+    padding-right: 0.35rem;
+    overflow: hidden;
 }
 
 .transaction-workspace-grid-name {
-    left: 160px;
+    left: var(--employee-code-width);
+    text-align: left;
+    width: var(--employee-name-width);
+    min-width: var(--employee-name-width);
+    max-width: var(--employee-name-width);
+    z-index: 4;
+}
+
+.transaction-workspace-grid-table thead .transaction-workspace-grid-code {
+    z-index: 7;
+}
+
+.transaction-workspace-grid-table thead .transaction-workspace-grid-name {
+    z-index: 6;
+}
+
+.transaction-workspace-grid-table td.transaction-workspace-grid-name,
+.transaction-workspace-grid-table th.transaction-workspace-grid-name {
+    padding-left: 0.55rem;
+    padding-right: 0.55rem;
+    overflow: hidden;
+    text-align: left;
 }
 
 .transaction-workspace-grid-cell {
     position: relative;
 }
 
+.transaction-workspace-grid-cell.transaction-workspace-grid-frozen {
+    position: sticky;
+}
+
+.transaction-workspace-grid-name .transaction-workspace-grid-value {
+    display: block;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-align: left;
+    width: 100%;
+    max-width: 100%;
+    white-space: nowrap;
+}
+
+.transaction-workspace-grid-value-name {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    overflow: hidden;
+    text-align: left;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
 .transaction-grid-input {
     min-width: 5.8rem;
-    padding: 0.22rem 0.4rem;
+    min-height: 1.9rem;
+    padding: 0.16rem 0.38rem;
     border-color: #d0dae5;
-    font-size: 0.82rem;
-    line-height: 1.25;
+    font-size: 0.78rem;
+    line-height: 1.15;
     text-align: right;
 }
 
@@ -233,11 +600,15 @@
 }
 
 .transaction-workspace-grid-error-message {
-    min-height: 0.85rem;
-    margin-top: 0.15rem;
+    min-height: 0;
+    margin-top: 0.05rem;
     color: #b42318;
-    font-size: 0.68rem;
-    line-height: 1.2;
+    font-size: 0.64rem;
+    line-height: 1;
+}
+
+.transaction-workspace-grid-error-message:empty {
+    display: none;
 }
 
 .dirty-cell {
@@ -250,6 +621,35 @@
 
 .dirty-row td:first-child {
     box-shadow: inset 4px 0 0 #f59e0b;
+}
+
+.changed-row td {
+    background-color: #fffdf1;
+}
+
+.changed-row td.transaction-workspace-grid-frozen {
+    background-color: #fffdf1;
+}
+
+.changed-cell {
+    background-color: #fff8df !important;
+    box-shadow: inset 0 0 0 2px rgba(217, 119, 6, 0.55);
+}
+
+.changed-cell::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 0;
+    height: 0;
+    border-top: 0.55rem solid #d97706;
+    border-left: 0.55rem solid transparent;
+    pointer-events: none;
+}
+
+.changed-cell .transaction-grid-input {
+    border-color: #d97706;
 }
 
 .input-validation-error {
@@ -329,18 +729,58 @@
 .transaction-workspace-metrics {
     display: flex;
     gap: 0.75rem;
+    flex-wrap: wrap;
 }
 
-.transaction-workspace-employee-tools {
+.transaction-workspace-employee-header {
+    align-items: center;
+    padding: 1rem 1.25rem 0.65rem;
+}
+
+.transaction-workspace-employee-summary-inline {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    color: #66758a;
+    font-size: 0.84rem;
+    font-weight: 600;
+    flex-wrap: wrap;
+}
+
+.transaction-workspace-employee-summary-inline strong {
+    margin-right: 0.7rem;
+    color: #12344d;
+    font-size: 0.94rem;
+    font-weight: 700;
+}
+
+.transaction-workspace-employee-summary-inline strong:last-child {
+    margin-right: 0;
+}
+
+.transaction-workspace-employee-row {
+    padding: 0 1.25rem 0.75rem;
+}
+
+.transaction-workspace-employee-mode-row {
     display: flex;
     justify-content: space-between;
-    gap: 1rem;
     align-items: end;
-    padding: 1.1rem 1.25rem 0.95rem;
+    gap: 0.85rem;
+}
+
+.transaction-workspace-employee-button-row {
+    padding-top: 0.1rem;
+}
+
+.transaction-workspace-employee-search-row {
+    padding-top: 0.1rem;
+    padding-bottom: 0.9rem;
 }
 
 .transaction-workspace-search {
     flex: 1;
+    min-width: 0;
 }
 
 .transaction-workspace-search label {
@@ -358,34 +798,97 @@
     gap: 0.65rem;
 }
 
-.transaction-workspace-toolbar-bottom {
-    padding: 1.2rem 1.25rem 0;
+.transaction-workspace-employee-actions-full .btn {
+    flex: 1 1 calc(20% - 0.65rem);
+    min-width: 4.5rem;
+}
+
+.transaction-workspace-employee-load-toolbar {
     justify-content: flex-end;
+}
+
+.transaction-workspace-toolbar-bottom {
+    padding: 0.35rem 1.25rem 0;
+    justify-content: flex-start;
+}
+
+.transaction-workspace-entry-panel-field {
+    min-width: 11rem;
+}
+
+.transaction-workspace-employee-drawer-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 1080;
+    background: rgba(15, 23, 42, 0.16);
+}
+
+.transaction-workspace-employee-drawer {
+    position: fixed;
+    top: 1rem;
+    right: 0;
+    bottom: 1rem;
+    z-index: 1090;
+    width: min(29rem, calc(100vw - 2.5rem));
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    border-radius: 1.1rem 0 0 1.1rem;
+    transform: translateX(calc(100% + 1rem));
+    transition: transform 0.28s ease;
+    overflow: hidden;
+}
+
+.transaction-workspace-employee-drawer.is-open {
+    transform: translateX(0);
 }
 
 .transaction-workspace-employee-grid {
     min-width: 0;
 }
 
-.transaction-workspace-employee-layout {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 5.25rem;
-    gap: 0.9rem;
-    padding: 0 1.25rem 1.25rem;
-}
-
-.transaction-workspace-side-toolbar {
+.transaction-workspace-employee-grid-shell {
     display: flex;
     flex-direction: column;
-    gap: 0.55rem;
-}
-
-.transaction-workspace-side-toolbar .btn {
-    width: 100%;
+    padding: 0 1.25rem 1.25rem;
+    min-height: 0;
+    flex: 1;
 }
 
 .transaction-workspace-employee-grid table {
+    font-size: 0.8rem;
     margin-bottom: 0;
+}
+
+.transaction-workspace-employee-grid {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    border: 1px solid #d9e4ee;
+    border-radius: 0.95rem;
+    background: #fff;
+}
+
+.transaction-workspace-employee-grid th,
+.transaction-workspace-employee-grid td {
+    padding: 0.28rem 0.45rem;
+    vertical-align: middle;
+}
+
+.transaction-workspace-employee-grid tbody td {
+    height: 2.3rem;
+}
+
+.transaction-workspace-employee-grid .form-check-input {
+    width: 0.9rem;
+    height: 0.9rem;
+    margin-top: 0;
+}
+
+.transaction-workspace-employee-grid thead th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
 }
 
 .transaction-workspace-check-col {
@@ -410,6 +913,14 @@
 }
 
 @media (max-width: 900px) {
+    .transaction-workspace-filter-grid-stacked {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .transaction-workspace-import-fields {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
     .transaction-workspace-field,
     .transaction-workspace-field-wide,
     .transaction-workspace-entry-field {
@@ -417,7 +928,7 @@
     }
 
     .transaction-workspace-card-header,
-    .transaction-workspace-employee-tools {
+    .transaction-workspace-employee-mode-row {
         flex-direction: column;
         align-items: stretch;
     }
@@ -426,27 +937,37 @@
         grid-template-columns: 1fr;
     }
 
-    .transaction-workspace-metrics {
+    .transaction-workspace-grid-summary-text {
         width: 100%;
+        justify-content: flex-start;
     }
 
-    .transaction-workspace-employee-layout {
-        grid-template-columns: 1fr;
+    .transaction-workspace-detail-header {
+        align-items: flex-start;
     }
 
-    .transaction-workspace-side-toolbar {
-        flex-direction: row;
-        flex-wrap: wrap;
+    .transaction-workspace-employee-actions-full .btn {
+        flex: 1 1 calc(33.333% - 0.65rem);
     }
 
-    .transaction-workspace-side-toolbar .btn {
-        width: auto;
-        flex: 1 1 calc(50% - 0.55rem);
+    .transaction-workspace-employee-load-toolbar {
+        justify-content: flex-start;
+    }
+
+    .transaction-workspace-employee-drawer {
+        top: 0.75rem;
+        bottom: 0.75rem;
+        width: min(26rem, calc(100vw - 1.5rem));
     }
 }
 
 @media (max-width: 640px) {
-    .transaction-workspace-filter-grid {
+    .transaction-workspace-filter-grid,
+    .transaction-workspace-filter-grid-stacked {
+        grid-template-columns: 1fr;
+    }
+
+    .transaction-workspace-import-fields {
         grid-template-columns: 1fr;
     }
 
@@ -458,11 +979,15 @@
 
     .transaction-workspace-employee-actions .btn,
     .transaction-workspace-toolbar .btn,
-    .transaction-workspace-side-toolbar .btn {
+    .transaction-workspace-employee-actions-full .btn {
         width: 100%;
+        flex: 1 1 100%;
     }
 
-    .transaction-workspace-side-toolbar {
-        flex-direction: column;
+    .transaction-workspace-employee-drawer {
+        top: 0;
+        bottom: 0;
+        width: calc(100vw - 0.75rem);
+        border-radius: 1rem 0 0 1rem;
     }
 }

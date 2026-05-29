@@ -1,0 +1,46 @@
+<aside class="transaction-workspace-card transaction-workspace-employee-card transaction-workspace-employee-drawer"
+       id="declarationEmployeeDrawer"
+       aria-hidden="true">
+    <div class="transaction-workspace-card-header transaction-workspace-employee-header">
+        <h2>Employee Selection</h2>
+        <div class="transaction-workspace-employee-summary-inline">
+            <span>Total:</span>
+            <strong id="declarationEmployeeTotalCount">0</strong>
+        </div>
+    </div>
+
+    <div class="transaction-workspace-employee-row transaction-workspace-employee-mode-row">
+        <div class="transaction-workspace-search w-100">
+            <label for="declarationEmployeeSearch">Search</label>
+            <input type="text"
+                   id="declarationEmployeeSearch"
+                   class="form-control form-control-sm"
+                   autocomplete="off"
+                   placeholder="Type employee code or name. Esc to reset"
+                   disabled />
+        </div>
+    </div>
+
+    <div class="transaction-workspace-employee-grid-shell">
+        <div class="transaction-workspace-employee-grid">
+            <table class="table table-sm table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>Employee Code</th>
+                        <th>Employee Name</th>
+                        <th class="text-end">Action</th>
+                    </tr>
+                </thead>
+                <tbody id="declarationEmployeeTableBody">
+                    <tr class="transaction-workspace-empty-row">
+                        <td colspan="3">Use Select Employee to load employees.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="transaction-workspace-employee-row transaction-workspace-employee-button-row">
+        <button type="button" class="btn btn-sm btn-outline-dark w-100" id="btnHideDeclarationEmployeeDrawer">Hide</button>
+    </div>
+</aside>

@@ -1,0 +1,79 @@
+@model PayTrakWeb.Web.ViewModels.EmployeeFinancialTrack.EmployeeFinancialTrackViewModel
+
+@{
+    ViewData["Title"] = Model.Title;
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/employee-financial-track.css" asp-append-version="true" />
+}
+
+<section class="employee-financial-track-page">
+    <div class="employee-financial-track-hero">
+        <div>
+            <span class="employee-financial-track-eyebrow">@Model.Section</span>
+            <h1 class="employee-financial-track-title">@Model.Title</h1>
+            <p class="employee-financial-track-subtitle">A shared implementation track for LIC and payroll-impacting loss-of-pay workflows. The live web surfaces stay separate for now, while deferred lifecycle operations remain visible so we do not collapse them into the wrong shape too early.</p>
+        </div>
+    </div>
+
+    <section class="employee-financial-track-intro">
+        <div class="employee-financial-track-intro-copy">
+            <h2>Why This Track Exists</h2>
+            <p>Legacy groups these workflows close together operationally, but their runtime behaviors are not identical. LIC behaves like a declaration workspace, while LOP delete and repay carry payroll-lifecycle semantics that still need deeper implementation support.</p>
+        </div>
+        <div class="employee-financial-track-intro-metrics">
+            <div class="employee-financial-track-metric">
+                <span>Live Workspaces</span>
+                <strong>2</strong>
+            </div>
+            <div class="employee-financial-track-metric">
+                <span>Deferred Lifecycle Surfaces</span>
+                <strong>2</strong>
+            </div>
+        </div>
+    </section>
+
+    <div class="employee-financial-track-grid">
+        @foreach (var card in Model.Cards)
+        {
+            <article class="employee-financial-track-card">
+                <div class="employee-financial-track-card-header">
+                    <div>
+                        <h2>@card.Label</h2>
+                        <p>@card.Summary</p>
+                    </div>
+                    <span class="employee-financial-track-state">@card.CurrentState</span>
+                </div>
+
+                <dl class="employee-financial-track-facts">
+                    <div>
+                        <dt>Import Track</dt>
+                        <dd>@card.ImportState</dd>
+                    </div>
+                    <div>
+                        <dt>Lifecycle</dt>
+                        <dd>@card.LifecycleState</dd>
+                    </div>
+                </dl>
+
+                <div class="employee-financial-track-actions">
+                    @if (!string.IsNullOrWhiteSpace(card.PrimaryActionUrl))
+                    {
+                        <a class="btn btn-sm btn-primary" href="@card.PrimaryActionUrl">@card.PrimaryActionLabel</a>
+                    }
+                </div>
+
+                @if (card.RelatedLinks.Count > 0)
+                {
+                    <div class="employee-financial-track-links">
+                        @foreach (var link in card.RelatedLinks)
+                        {
+                            <a class="employee-financial-track-link" href="@link.Url">@link.Label</a>
+                        }
+                    </div>
+                }
+            </article>
+        }
+    </div>
+</section>

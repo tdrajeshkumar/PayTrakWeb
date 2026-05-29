@@ -1,0 +1,110 @@
+@model PayTrakWeb.Web.ViewModels.Utilities.TaxSheetHeaderSettingWorkspaceViewModel
+
+@{
+    ViewData["Title"] = Model.Title;
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/tax-sheet-header-setting.css" asp-append-version="true" />
+}
+
+<section class="tax-header-page">
+    <div class="tax-header-hero">
+        <div>
+            <span class="tax-header-eyebrow">@Model.Section</span>
+            <h1 class="tax-header-title">@Model.Title</h1>
+            <p class="tax-header-subtitle">
+                Manage the global tax reporting schema order and inclusion flags used by tax sheets, tax registers, and related exports.
+            </p>
+        </div>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(Model.StatusMessage))
+    {
+        <div class="alert alert-success">@Model.StatusMessage</div>
+    }
+
+    @if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
+    {
+        <div class="alert alert-danger">@Model.ErrorMessage</div>
+    }
+
+    <form method="post" asp-action="Save" id="taxSheetHeaderForm" class="tax-header-card">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="workspaceVersion" value="@Model.WorkspaceVersion" />
+
+        <header class="tax-header-card-header">
+            <div>
+                <h2>Global Tax Header Rows</h2>
+                <p>Row order defines persisted active sequence. Inactive rows are saved with sequence `0`.</p>
+            </div>
+            <button type="submit" class="btn btn-sm btn-success">Save Header Setting</button>
+        </header>
+
+        <div class="tax-header-table-wrap">
+            <table class="table tax-header-table">
+                <thead>
+                    <tr>
+                        <th>Order</th>
+                        <th>Tax Column</th>
+                        <th>Component</th>
+                        <th>Tax Sheet</th>
+                        <th>One Time Tax</th>
+                        <th>Arrear</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="taxHeaderRows">
+                    @for (var index = 0; index < Model.Rows.Count; index++)
+                    {
+                        <tr data-tax-header-row>
+                            <td class="tax-header-order-cell">
+                                <input type="hidden" name="rows[@index].TaxColumnName" value="@Model.Rows[index].TaxColumnName" data-row-name="tax-column" />
+                                <input type="hidden" name="rows[@index].ComponentType" value="@Model.Rows[index].ComponentType" data-row-name="component-type" />
+                                <input type="hidden" name="rows[@index].SequenceOrder" value="@Model.Rows[index].SequenceOrder" data-row-name="sequence-order" />
+                                <span class="tax-header-order-badge" data-tax-header-order>@(index + 1)</span>
+                            </td>
+                            <td>
+                                <div class="tax-header-primary">@Model.Rows[index].TaxColumnName</div>
+                            </td>
+                            <td>
+                                <span class="tax-header-tag">@Model.Rows[index].ComponentTypeLabel</span>
+                            </td>
+                            <td>
+                                <label class="tax-header-check">
+                                    <input type="checkbox" name="rows[@index].TaxSheet" value="true" @(Model.Rows[index].TaxSheet ? "checked" : null) data-row-check="tax-sheet" />
+                                    <input type="hidden" name="rows[@index].TaxSheet" value="false" />
+                                    Include
+                                </label>
+                            </td>
+                            <td>
+                                <label class="tax-header-check">
+                                    <input type="checkbox" name="rows[@index].OneTimeTax" value="true" @(Model.Rows[index].OneTimeTax ? "checked" : null) data-row-check="one-time-tax" />
+                                    <input type="hidden" name="rows[@index].OneTimeTax" value="false" />
+                                    Include
+                                </label>
+                            </td>
+                            <td>
+                                <label class="tax-header-check">
+                                    <input type="checkbox" name="rows[@index].Arrear" value="true" @(Model.Rows[index].Arrear ? "checked" : null) data-row-check="arrear" />
+                                    <input type="hidden" name="rows[@index].Arrear" value="false" />
+                                    Include
+                                </label>
+                            </td>
+                            <td>
+                                <div class="tax-header-actions">
+                                    <button type="button" class="btn btn-sm btn-outline-secondary" data-row-move="up">Up</button>
+                                    <button type="button" class="btn btn-sm btn-outline-secondary" data-row-move="down">Down</button>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </form>
+</section>
+
+@section Scripts {
+    <script src="~/js/utilities/tax-sheet-header-setting.js" asp-append-version="true"></script>
+}

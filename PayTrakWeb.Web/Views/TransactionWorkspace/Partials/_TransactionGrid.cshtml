@@ -25,27 +25,30 @@
 }
 else
 {
+    const int employeeCodeWidth = 96;
+    const int employeeNameWidth = 240;
+
     <div class="transaction-workspace-grid-shell"
          data-total-rows="@Model.TotalRows"
+         data-total-columns="@Model.Columns.Count"
          data-dirty-row-count="@Model.DirtyRowCount"
          data-has-dirty-rows="@Model.HasDirtyRows.ToString().ToLowerInvariant()">
-        <div class="transaction-workspace-grid-summary">
-            <div class="transaction-workspace-grid-chip">
-                <span>Rows</span>
-                <strong>@Model.TotalRows</strong>
-            </div>
-            <div class="transaction-workspace-grid-chip">
-                <span>Columns</span>
-                <strong>@Model.Columns.Count</strong>
-            </div>
-            <div class="transaction-workspace-grid-chip transaction-workspace-grid-chip-dirty">
-                <span>Dirty Rows</span>
-                <strong id="transactionGridDirtyRowCount">@Model.DirtyRowCount</strong>
-            </div>
-        </div>
-
         <div class="transaction-workspace-grid-scroll">
-            <table class="table table-sm table-bordered transaction-workspace-grid-table mb-0">
+            <table class="table-sm table-bordered transaction-workspace-grid-table mb-0"
+                   style="--employee-code-width:@(employeeCodeWidth)px; --employee-name-width:@(employeeNameWidth)px;">
+                <colgroup>
+                    @foreach (var column in Model.Columns.OrderBy(item => item.DisplayOrder))
+                    {
+                        var columnWidth = column.ColumnKey switch
+                        {
+                            "EmployeeCode" => employeeCodeWidth,
+                            "EmployeeName" => employeeNameWidth,
+                            _ => column.Width
+                        };
+
+                        <col style="width:@(columnWidth)px; min-width:@(columnWidth)px;" />
+                    }
+                </colgroup>
                 <thead>
                     <tr>
                         @foreach (var column in Model.Columns.OrderBy(item => item.DisplayOrder))
@@ -56,6 +59,12 @@ else
                                 "EmployeeName" => "transaction-workspace-grid-frozen transaction-workspace-grid-name",
                                 _ => string.Empty
                             };
+                            var columnWidth = column.ColumnKey switch
+                            {
+                                "EmployeeCode" => employeeCodeWidth,
+                                "EmployeeName" => employeeNameWidth,
+                                _ => column.Width
+                            };
 
                             <th class="@headerClass"
                                 data-column-key="@column.ColumnKey"
@@ -64,7 +73,7 @@ else
                                 data-is-required="@column.IsRequired.ToString().ToLowerInvariant()"
                                 data-min-value="@column.MinValue"
                                 data-max-value="@column.MaxValue"
-                                style="width:@(column.Width)px; min-width:@(column.Width)px;">
+                                style="width:@(columnWidth)px; min-width:@(columnWidth)px;">
                                 @column.HeaderText
                             </th>
                         }
@@ -95,12 +104,23 @@ else
                                         "EmployeeName" => "transaction-workspace-grid-frozen transaction-workspace-grid-name",
                                         _ => string.Empty
                                     };
+                                    var columnWidth = column.ColumnKey switch
+                                    {
+                                        "EmployeeCode" => employeeCodeWidth,
+                                        "EmployeeName" => employeeNameWidth,
+                                        _ => column.Width
+                                    };
 
                                     <td class="transaction-workspace-grid-cell @cellClass @(cell?.IsDirty == true ? "dirty-cell" : string.Empty)"
                                         data-row-id="@row.RowId"
                                         data-cell-id="@cell?.CellId"
-                                        data-column-key="@column.ColumnKey">
-                                        @if (column.IsEditable && cell is not null)
+                                        data-column-key="@column.ColumnKey"
+                                        style="width:@(columnWidth)px; min-width:@(columnWidth)px; max-width:@(columnWidth)px;">
+                                        @{
+                                            var allowEdit = Model.SupportsInlineEditing && column.IsEditable;
+                                        }
+
+                                        @if (allowEdit && cell is not null)
                                         {
                                             var inputType = column.EditorType == "date" ? "date" : "text";
                                             var inputMode = column.EditorType == "number" ? "decimal" : "text";
@@ -124,13 +144,18 @@ else
                                         }
                                         else
                                         {
-                                            <span class="transaction-workspace-grid-value">@cell?.DisplayValue</span>
+                                            var displayContainerClass = column.ColumnKey == "EmployeeName"
+                                                ? "transaction-workspace-grid-display transaction-workspace-grid-display-name"
+                                                : "transaction-workspace-grid-display";
+                                            var valueClass = column.ColumnKey == "EmployeeName"
+                                                ? "transaction-workspace-grid-value transaction-workspace-grid-value-name"
+                                                : "transaction-workspace-grid-value";
+                                            <div class="@displayContainerClass">
+                                                <span class="@valueClass">@cell?.DisplayValue</span>
+                                            </div>
                                         }
 
-                                        <div class="transaction-workspace-grid-error-message"
-                                             data-validation-for="@cell?.CellId">
-                                            @(cell?.ValidationErrors.FirstOrDefault() ?? string.Empty)
-                                        </div>
+                                        <div class="transaction-workspace-grid-error-message" data-validation-for="@cell?.CellId">@(cell?.ValidationErrors.FirstOrDefault() ?? string.Empty)</div>
                                     </td>
                                 }
                             </tr>

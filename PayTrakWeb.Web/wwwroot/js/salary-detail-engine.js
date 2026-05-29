@@ -1,6 +1,7 @@
 window.PayTrakSalaryDetailEngine = (function ($) {
     const state = {
         mode: 0,
+        initialPayGroupId: 0,
         modeConfig: {
             allowSelection: true,
             isSelectionMandatory: true,
@@ -27,6 +28,7 @@ window.PayTrakSalaryDetailEngine = (function ($) {
 
     $(document).ready(function () {
         state.mode = parseInt($('#salaryMode').val() || '0', 10);
+        state.initialPayGroupId = parseInt($('#initialPayGroupId').val() || '0', 10);
         bindEvents();
         initializeView();
         loadLookupMasters();
@@ -79,10 +81,14 @@ window.PayTrakSalaryDetailEngine = (function ($) {
                 bindPayGroupOptions();
 
                 if (state.payGroups.length > 0) {
-                    const initialPayGroupId = state.payGroups[0].id || 0;
+                    const hasRequestedInitial = state.initialPayGroupId > 0
+                        && state.payGroups.some(function (item) { return item.id === state.initialPayGroupId; });
+                    const initialPayGroupId = hasRequestedInitial
+                        ? state.initialPayGroupId
+                        : (state.payGroups[0].id || 0);
                     $('#payGroupId').val(initialPayGroupId.toString());
                     state.payGroupId = initialPayGroupId;
-                    searchPayGroup(false);
+                    loadPayGroupContext(false);
                     return;
                 }
 
@@ -110,7 +116,7 @@ window.PayTrakSalaryDetailEngine = (function ($) {
         state.payGroupId = payGroupId;
 
         if (state.payGroupId > 0) {
-            searchPayGroup(true);
+            loadPayGroupContext(true);
         }
     }
 
@@ -160,6 +166,39 @@ window.PayTrakSalaryDetailEngine = (function ($) {
 
                 applyModeConfiguration(response.data && response.data.configuration ? response.data.configuration : {});
                 applySearchState(response.data || {});
+                renderEmployeeTable();
+                renderSalaryTable();
+                updateCounts();
+                updateStatusText();
+                updateActionState();
+                if (showSuccessMessage !== false) {
+                    PayTrakCommon.showMessage(response.message || 'Pay group details loaded successfully.', true);
+                }
+            })
+            .fail(function (xhr) {
+                PayTrakCommon.showMessage(readErrorMessage(xhr, 'Unable to load pay group details.'), false);
+            });
+    }
+
+    function loadPayGroupContext(showSuccessMessage) {
+        if (!state.payGroupId) {
+            PayTrakCommon.showMessage('Please select a pay group first.', false);
+            return;
+        }
+
+        $.get('/SalaryDetail/GetLookupMasters', { mode: state.mode, payGroupId: state.payGroupId })
+            .done(function (response) {
+                if (!response.success) {
+                    PayTrakCommon.showMessage(response.message || 'Unable to load pay group details.', false);
+                    return;
+                }
+
+                const payload = response.data || {};
+                applyModeConfiguration(payload.configuration || {});
+                applyLookupState(payload);
+                state.componentDefinitions = Array.isArray(payload.componentDefinitions) ? payload.componentDefinitions : [];
+                state.employees = [];
+                state.salaryDetails = [];
                 renderEmployeeTable();
                 renderSalaryTable();
                 updateCounts();

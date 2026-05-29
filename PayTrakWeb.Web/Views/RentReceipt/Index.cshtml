@@ -1,0 +1,131 @@
+@model PayTrakWeb.Web.ViewModels.Declarations.RentReceiptWorkspaceViewModel
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = Model.Title;
+    var months = new[] { "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC", "JAN", "FEB", "MAR" };
+    var declaredTotal = months.Sum(month => Model.Declared.TryGetValue(month, out var value) ? value : 0);
+    var proofTotal = months.Sum(month => Model.Proof.TryGetValue(month, out var value) ? value : 0);
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/transaction-workspace.css" asp-append-version="true" />
+}
+
+<div class="transaction-shell import-shell declaration-workspace"
+     data-employee-url="@Url.Action("Employees", "RentReceipt")">
+    <div class="transaction-header-card">
+        <div>
+            <p class="transaction-eyebrow">@Model.Section</p>
+            <h1 class="transaction-title">@Model.Title</h1>
+        </div>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(Model.StatusMessage))
+    {
+        <div class="alert alert-success mt-3">@Model.StatusMessage</div>
+    }
+    @if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
+    {
+        <div class="alert alert-danger mt-3">@Model.ErrorMessage</div>
+    }
+
+    <section class="transaction-workspace-card transaction-workspace-filter-card mt-3">
+        <header class="transaction-workspace-card-header">
+            <h2>Workspace Filters</h2>
+        </header>
+        <div class="transaction-workspace-filter-grid transaction-workspace-filter-grid-stacked declaration-filter-grid">
+            <div>
+                <label class="transaction-workspace-filter-label" for="declarationPayGroupId">Pay Group</label>
+                <select class="form-select form-select-sm transaction-workspace-filter-control" id="declarationPayGroupId" name="payGroupId" form="rentLoadForm">
+                    <option value="0">Select pay group</option>
+                    @foreach (var payGroup in Model.PayGroups)
+                    {
+                        <option value="@payGroup.Id" selected="@(payGroup.Id == Model.PayGroupId)">@payGroup.Name</option>
+                    }
+                </select>
+            </div>
+            <div>
+                <label class="transaction-workspace-filter-label" for="declarationEmployeeCode">Employee Code</label>
+                <input class="form-control form-control-sm transaction-workspace-filter-control" id="declarationEmployeeCode" name="employeeCode" value="@Model.EmployeeCode" form="rentLoadForm" />
+            </div>
+            <div>
+                <label class="transaction-workspace-filter-label" for="declarationEmployeeName">Employee Name</label>
+                <input class="form-control form-control-sm transaction-workspace-filter-control" id="declarationEmployeeName" value="@Model.EmployeeName" readonly />
+            </div>
+            <div>
+                <label class="transaction-workspace-filter-label" for="financialYear">FY Year</label>
+                <select class="form-select form-select-sm transaction-workspace-filter-control" id="financialYear" name="financialYear" form="rentLoadForm">
+                    @foreach (var year in Model.FinancialYears)
+                    {
+                        <option value="@year" selected="@(year == Model.FinancialYear)">@year-@(year + 1)</option>
+                    }
+                </select>
+            </div>
+            <div class="declaration-filter-actions">
+                <form id="rentLoadForm" method="get" asp-action="Index"></form>
+                <button class="btn btn-outline-primary declaration-select-employee-button" type="button" id="btnOpenDeclarationEmployeeDrawer">Select Employees</button>
+                <button class="btn btn-success" type="submit" form="rentLoadForm">Load</button>
+                <a class="btn btn-outline-secondary" asp-action="Index">Clear</a>
+            </div>
+        </div>
+    </section>
+
+    <form method="post" asp-action="Save">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="PayGroupId" value="@Model.PayGroupId" />
+        <input type="hidden" name="EmployeeCode" value="@Model.EmployeeCode" />
+        <input type="hidden" name="FinancialYear" value="@Model.FinancialYear" />
+
+        <section class="transaction-workspace-card mt-3">
+            <header class="transaction-workspace-card-header transaction-workspace-detail-header">
+                <h2>Rent Declaration / Proof Grid</h2>
+                <div class="transaction-workspace-grid-summary-inline">
+                    <span>Declared:</span> <strong id="declaredTotal">@declaredTotal.ToString("0.##")</strong>
+                    <span>Proof:</span> <strong id="proofTotal">@proofTotal.ToString("0.##")</strong>
+                </div>
+            </header>
+            <div class="transaction-workspace-grid-shell declaration-grid-shell">
+                <table class="transaction-workspace-grid declaration-grid declaration-rent-grid" id="rentReceiptTable">
+                    <thead>
+                        <tr>
+                            <th>Type</th>
+                            @foreach (var month in months)
+                            {
+                                <th class="text-end">@month</th>
+                            }
+                            <th class="text-end">Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr data-total-target="declaredTotal">
+                            <th>Declared</th>
+                            @foreach (var month in months)
+                            {
+                                <td><input class="form-control form-control-sm text-end declaration-amount-input" type="number" step="0.001" min="0" name="Declared[@month]" value="@(Model.Declared.TryGetValue(month, out var value) ? value : 0)" /></td>
+                            }
+                            <td class="text-end fw-semibold row-total">@declaredTotal.ToString("0.##")</td>
+                        </tr>
+                        <tr data-total-target="proofTotal">
+                            <th>Proof</th>
+                            @foreach (var month in months)
+                            {
+                                <td><input class="form-control form-control-sm text-end declaration-amount-input" type="number" step="0.001" min="0" name="Proof[@month]" value="@(Model.Proof.TryGetValue(month, out var value) ? value : 0)" /></td>
+                            }
+                            <td class="text-end fw-semibold row-total">@proofTotal.ToString("0.##")</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="transaction-workspace-toolbar p-3 pt-2">
+                <button class="btn btn-success" type="submit" @(Model.PayGroupId > 0 && !string.IsNullOrWhiteSpace(Model.EmployeeCode) ? null : "disabled")>Save Rent Receipt</button>
+            </div>
+        </section>
+    </form>
+
+    <div class="transaction-workspace-employee-drawer-backdrop" id="declarationEmployeeDrawerBackdrop" hidden></div>
+    @await Html.PartialAsync("_DeclarationEmployeeDrawer")
+</div>
+
+@section Scripts {
+    <script src="~/js/declaration-workspace.js" asp-append-version="true"></script>
+}

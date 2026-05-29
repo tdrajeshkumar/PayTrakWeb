@@ -11,6 +11,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PayTrakWeb.Common", "PayTra
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PayTrakWeb.Data", "PayTrakWeb.Data\PayTrakWeb.Data.csproj", "{9139A281-A64A-5B31-8281-FE8C2B103122}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PayTrakWeb.ParityTests", "PayTrakWeb.ParityTests\PayTrakWeb.ParityTests.csproj", "{AA8461C7-DBA1-42FA-A82E-384C6EC053CE}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -69,6 +71,18 @@ Global
 		{9139A281-A64A-5B31-8281-FE8C2B103122}.Release|x64.Build.0 = Release|Any CPU
 		{9139A281-A64A-5B31-8281-FE8C2B103122}.Release|x86.ActiveCfg = Release|Any CPU
 		{9139A281-A64A-5B31-8281-FE8C2B103122}.Release|x86.Build.0 = Release|Any CPU
+		{AA8461C7-DBA1-42FA-A82E-384C6EC053CE}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{AA8461C7-DBA1-42FA-A82E-384C6EC053CE}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{AA8461C7-DBA1-42FA-A82E-384C6EC053CE}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{AA8461C7-DBA1-42FA-A82E-384C6EC053CE}.Debug|x64.Build.0 = Debug|Any CPU
+		{AA8461C7-DBA1-42FA-A82E-384C6EC053CE}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{AA8461C7-DBA1-42FA-A82E-384C6EC053CE}.Debug|x86.Build.0 = Debug|Any CPU
+		{AA8461C7-DBA1-42FA-A82E-384C6EC053CE}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{AA8461C7-DBA1-42FA-A82E-384C6EC053CE}.Release|Any CPU.Build.0 = Release|Any CPU
+		{AA8461C7-DBA1-42FA-A82E-384C6EC053CE}.Release|x64.ActiveCfg = Release|Any CPU
+		{AA8461C7-DBA1-42FA-A82E-384C6EC053CE}.Release|x64.Build.0 = Release|Any CPU
+		{AA8461C7-DBA1-42FA-A82E-384C6EC053CE}.Release|x86.ActiveCfg = Release|Any CPU
+		{AA8461C7-DBA1-42FA-A82E-384C6EC053CE}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

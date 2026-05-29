@@ -6,6 +6,8 @@ public sealed class TransactionSaveResultDto
 
     public int SavedRows { get; set; }
 
+    public List<TransactionSaveRowResultDto> RowResults { get; set; } = [];
+
     public List<TransactionValidationResultDto> ValidationErrors { get; set; } = [];
 
     public string Message { get; set; } = string.Empty;

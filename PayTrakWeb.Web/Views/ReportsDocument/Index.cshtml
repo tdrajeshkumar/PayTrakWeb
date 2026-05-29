@@ -1,0 +1,118 @@
+@model PayTrakWeb.Web.ViewModels.Reports.ReportsDocumentWorkspaceViewModel
+
+@{
+    ViewData["Title"] = Model.Title;
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/reports-document.css" asp-append-version="true" />
+}
+
+<section class="reports-document-page">
+    <div class="reports-document-hero">
+        <div>
+            <span class="reports-document-eyebrow">@Model.Section</span>
+            <h1 class="reports-document-title">@Model.Title</h1>
+            <p class="reports-document-subtitle">@Model.Description</p>
+        </div>
+    </div>
+
+    <section class="reports-document-card">
+        <header class="reports-document-card-header">
+            <h2>Operational Context</h2>
+            <p>These report and document workspaces preserve the legacy menu language while routing preview, download, and packaging through the shared output engine.</p>
+        </header>
+        <form method="get" asp-action="@ViewContext.RouteData.Values["action"]" class="reports-document-filter-grid">
+            <input type="hidden" name="navigationSection" value="@Model.NavigationSection" />
+            <div>
+                <label for="payGroupId">Pay Group</label>
+                <select id="payGroupId" name="payGroupId" class="form-select form-select-sm">
+                    <option value="0">Select pay group</option>
+                    @foreach (var payGroup in Model.PayGroups)
+                    {
+                        <option value="@payGroup.Id" selected="@(payGroup.Id == Model.PayGroupId)">@payGroup.Name</option>
+                    }
+                </select>
+            </div>
+            <div>
+                <label for="wageMonth">Month</label>
+                <input id="wageMonth" name="wageMonth" type="number" min="1" max="12" value="@Model.WageMonth" class="form-control form-control-sm" />
+            </div>
+            <div>
+                <label for="wageYear">Year</label>
+                <input id="wageYear" name="wageYear" type="number" min="2000" max="2100" value="@Model.WageYear" class="form-control form-control-sm" />
+            </div>
+            <div>
+                <label for="selectionMode">Selection Mode</label>
+                <select id="selectionMode" name="selectionMode" class="form-select form-select-sm">
+                    <option value="All" selected="@(Model.SelectionMode == "All")">All</option>
+                    <option value="Selection" selected="@(Model.SelectionMode == "Selection")">Selection</option>
+                </select>
+            </div>
+            <div class="reports-document-filter-actions">
+                <button type="submit" class="btn btn-sm btn-primary">Apply Context</button>
+                <a asp-action="@ViewContext.RouteData.Values["action"]" asp-route-navigationSection="@Model.NavigationSection" class="btn btn-sm btn-outline-secondary">Clear</a>
+            </div>
+        </form>
+    </section>
+
+    <section class="reports-document-metrics">
+        <article class="reports-document-metric">
+            <span class="reports-document-metric-label">Execution Key</span>
+            <strong>@Model.Context.ExecutionKey</strong>
+        </article>
+        <article class="reports-document-metric">
+            <span class="reports-document-metric-label">Renderer</span>
+            <strong>@Model.Context.Renderer</strong>
+        </article>
+        <article class="reports-document-metric">
+            <span class="reports-document-metric-label">Distribution</span>
+            <strong>@Model.Context.DistributionStrategy</strong>
+        </article>
+        <article class="reports-document-metric">
+            <span class="reports-document-metric-label">Export</span>
+            <strong>@Model.Context.ExportStrategy</strong>
+        </article>
+        <article class="reports-document-metric">
+            <span class="reports-document-metric-label">Period</span>
+            <strong>@Model.Context.ResolvedWageDateFrom to @Model.Context.ResolvedWageDateTo</strong>
+        </article>
+        <article class="reports-document-metric">
+            <span class="reports-document-metric-label">Selection</span>
+            <strong>@Model.Context.SelectionMode</strong>
+        </article>
+    </section>
+
+    <section class="reports-document-card">
+        <header class="reports-document-card-header">
+            <h2>Output Actions</h2>
+            <p>Every action below executes through `DocumentExecutionService`, whether the analyst is previewing, downloading, or packaging output.</p>
+        </header>
+        <div class="reports-document-actions">
+            @foreach (var action in Model.Actions)
+            {
+                <a class="reports-document-action btn btn-@action.Tone" href="@action.Href" target="_blank" rel="noopener">
+                    <span>@action.Label</span>
+                    <small>@action.Description</small>
+                </a>
+            }
+        </div>
+    </section>
+
+    <section class="reports-document-card">
+        <header class="reports-document-card-header">
+            <h2>Related Report Workspaces</h2>
+            <p>Stay within the familiar Reports vocabulary while moving across different document and export surfaces.</p>
+        </header>
+        <div class="reports-document-links">
+            @foreach (var link in Model.WorkspaceLinks)
+            {
+                <a class="reports-document-link-card" href="@link.Href">
+                    <span class="reports-document-link-badge">@link.Badge</span>
+                    <h3>@link.Title</h3>
+                    <p>@link.Description</p>
+                </a>
+            }
+        </div>
+    </section>
+</section>

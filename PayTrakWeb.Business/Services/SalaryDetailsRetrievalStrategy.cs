@@ -83,7 +83,7 @@ public sealed class SalaryDetailsRetrievalStrategy : ITransactionRetrievalStrate
         var components = await _componentRepository.GetComponentsAsync(
             filter.PayGroupId,
             configuration.ComponentTypeId,
-            configuration.CalculationTypeId,
+            configuration.CalculationTypeId > 0 ? configuration.CalculationTypeId : null,
             cancellationToken);
 
         return components.Select(record => new TransactionComponentDto

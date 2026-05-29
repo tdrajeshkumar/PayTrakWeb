@@ -46,12 +46,26 @@ public sealed class EmployeeService : IEmployeeService
         }
     }
 
-    public async Task<EmployeeLookupDto> GetEmployeeMasterLookupsAsync(CancellationToken cancellationToken = default)
+    public async Task<EmployeeDto?> GetByEmployeeCodeAsync(string employeeCode, CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            var employee = await _employeeRepository.GetByEmployeeCodeAsync(employeeCode, cancellationToken);
+            return employee is null ? null : MapDto(employee);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Employee get-by-code failed for {EmployeeCode}", employeeCode);
+            throw;
+        }
+    }
+
+    public async Task<EmployeeMasterLookupsDto> GetEmployeeMasterLookupsAsync(CancellationToken cancellationToken = default)
     {
         try
         {
             var lookups = await _employeeRepository.GetEmployeeMasterLookupsAsync(cancellationToken);
-            return new EmployeeLookupDto
+            return new EmployeeMasterLookupsDto
             {
                 ActiveStatuses = MapLookup(lookups.ActiveStatuses),
                 Titles = MapLookup(lookups.Titles),

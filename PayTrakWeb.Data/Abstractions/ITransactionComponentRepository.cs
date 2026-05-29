@@ -7,6 +7,6 @@ public interface ITransactionComponentRepository
     Task<List<TransactionComponentRecord>> GetComponentsAsync(
         int payGroupId,
         int componentTypeId,
-        int calculationTypeId,
+        int? calculationTypeId,
         CancellationToken cancellationToken = default);
 }

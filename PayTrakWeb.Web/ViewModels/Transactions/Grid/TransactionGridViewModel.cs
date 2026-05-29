@@ -11,4 +11,6 @@ public sealed class TransactionGridViewModel
     public bool HasDirtyRows { get; set; }
 
     public int DirtyRowCount { get; set; }
+
+    public bool SupportsInlineEditing { get; set; }
 }

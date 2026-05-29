@@ -1,0 +1,80 @@
+@model PayTrakWeb.Web.ViewModels.Imports.DynamicImportReviewPageViewModel
+@{
+    Layout = "_Layout";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/transaction-workspace.css" asp-append-version="true" />
+}
+
+<div class="transaction-shell import-shell">
+    <div class="transaction-header-card">
+        <div>
+            <p class="transaction-eyebrow">Import Review</p>
+            <h1 class="transaction-title">@Model.Title</h1>
+            <p class="transaction-subtitle">Review validation issues before committing the imported rows.</p>
+        </div>
+    </div>
+
+    <section class="transaction-panel">
+        <header class="transaction-panel-header">
+            <h2>Summary</h2>
+        </header>
+        <div class="transaction-panel-body d-flex gap-4 flex-wrap">
+            <div><strong>Total Rows:</strong> @Model.TotalRows</div>
+            <div><strong>Invalid Rows:</strong> @Model.InvalidRows</div>
+        </div>
+    </section>
+
+    <section class="transaction-panel mt-4">
+        <header class="transaction-panel-header">
+            <h2>Rows</h2>
+        </header>
+        <div class="transaction-panel-body">
+            @Html.AntiForgeryToken()
+            <input type="hidden" id="dynamic-review-session-id" value="@Model.SessionId" />
+            <input type="hidden" id="dynamic-review-commit-url" value="@Model.CommitUrl" />
+            <div class="table-responsive">
+                <table class="table table-sm table-bordered align-middle">
+                    <thead>
+                        <tr>
+                            <th>Row</th>
+                            <th>Employee</th>
+                            <th>Status</th>
+                            <th>Message</th>
+                            @foreach (var field in Model.FieldColumns)
+                            {
+                                <th>@field</th>
+                            }
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var row in Model.Rows)
+                        {
+                            <tr>
+                                <td>@row.RowNumber</td>
+                                <td>@row.EmployeeCode</td>
+                                <td>@row.ValidationStatus</td>
+                                <td>@row.ValidationMessage</td>
+                                @foreach (var field in Model.FieldColumns)
+                                {
+                                    <td>@(row.Fields.TryGetValue(field, out var value) ? value : string.Empty)</td>
+                                }
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="d-flex gap-2 mt-3">
+                <button class="btn btn-primary" id="btn-dynamic-review-commit" type="button" @(Model.InvalidRows > 0 ? "disabled" : null)>Commit Import</button>
+                <a class="btn btn-outline-secondary" href="@Url.Action("Index", "PairedImport", new { importType = Model.ImportType })">Back</a>
+            </div>
+            <div id="dynamic-review-message" class="small mt-3"></div>
+        </div>
+    </section>
+</div>
+
+@section Scripts {
+    <script src="~/js/imports/dynamic-import-review.js" asp-append-version="true"></script>
+}

@@ -1,39 +1,60 @@
 @model PayTrakWeb.Web.ViewModels.Transactions.TransactionWorkspaceViewModel
 
-<section class="transaction-workspace-card transaction-workspace-employee-card">
-    <div class="transaction-workspace-card-header">
-        <div>
-            <h2>Employee Selection</h2>
-            <p>Load employees into the reusable workspace, then save or restore selection state.</p>
-        </div>
-        <div class="transaction-workspace-metrics">
-            <div>
-                <span>Total</span>
-                <strong id="employeeTotalCount">@Model.TotalRecords</strong>
-            </div>
-            <div>
-                <span>Selected</span>
-                <strong id="employeeSelectedCount">@Model.SelectedRecords</strong>
-            </div>
+<aside class="transaction-workspace-card transaction-workspace-employee-card transaction-workspace-employee-drawer"
+       id="employeeSelectionDrawer"
+       aria-hidden="true">
+    <div class="transaction-workspace-card-header transaction-workspace-employee-header">
+        <h2>Employee Selection</h2>
+        <div class="transaction-workspace-employee-summary-inline">
+            <span>Total:</span>
+            <strong id="employeeTotalCount">@Model.TotalRecords</strong>
+            <span>Select:</span>
+            <strong id="employeeSelectedCount">@Model.SelectedRecords</strong>
         </div>
     </div>
 
-    <div class="transaction-workspace-employee-tools">
+    <div class="transaction-workspace-employee-row transaction-workspace-employee-mode-row">
+        <div class="transaction-workspace-entry-field transaction-workspace-entry-panel-field">
+            <label>Entry Mode</label>
+            <div class="transaction-workspace-radio-group">
+                <label class="form-check">
+                    <input class="form-check-input" type="radio" name="entryMode" value="1" checked />
+                    <span class="form-check-label">All</span>
+                </label>
+                <label class="form-check">
+                    <input class="form-check-input" type="radio" name="entryMode" value="2" />
+                    <span class="form-check-label">Selection</span>
+                </label>
+            </div>
+        </div>
+        <div class="transaction-workspace-toolbar transaction-workspace-employee-load-toolbar">
+            <button type="button" class="btn btn-sm btn-primary" id="btnLoadEmployeesSecondary">Load Employees</button>
+        </div>
+    </div>
+
+    <div class="transaction-workspace-employee-row transaction-workspace-employee-button-row">
+        <div class="transaction-workspace-employee-actions transaction-workspace-employee-actions-full">
+            <button type="button" class="btn btn-sm btn-outline-secondary" id="btnSelectAll">Select All</button>
+            <button type="button" class="btn btn-sm btn-success" id="btnSaveSelection">Save</button>
+            <button type="button" class="btn btn-sm btn-outline-primary" id="btnLoadSelection">Load</button>
+            <button type="button" class="btn btn-sm btn-outline-warning" id="btnClearSelection">Clear</button>
+            <button type="button" class="btn btn-sm btn-outline-dark" id="btnHideEmployeeDrawer">Hide</button>
+        </div>
+    </div>
+
+    <div class="transaction-workspace-employee-row transaction-workspace-employee-search-row">
         <div class="transaction-workspace-search">
             <label for="employeeSearch">Search</label>
             <input type="text"
                    id="employeeSearch"
                    class="form-control form-control-sm"
                    autocomplete="off"
-                   placeholder="Search by employee code or exact name from the current stored procedure behavior" />
-        </div>
-        <div class="transaction-workspace-employee-actions">
-            <button type="button" class="btn btn-sm btn-primary" id="btnEmployeeSearch">Search</button>
-            <button type="button" class="btn btn-sm btn-outline-secondary" id="btnSelectAll">Select All</button>
+                   placeholder="Type employee code or name. Esc to reset"
+                   disabled />
         </div>
     </div>
 
-    <div class="transaction-workspace-employee-layout">
+    <div class="transaction-workspace-employee-grid-shell">
         <div class="transaction-workspace-employee-grid">
             <table class="table table-sm table-hover mb-0" id="employeeSelectionTable">
                 <thead>
@@ -45,16 +66,10 @@
                 </thead>
                 <tbody id="employeeSelectionTableBody">
                     <tr class="transaction-workspace-empty-row">
-                        <td colspan="3">Use Search to load employees for the selected pay group.</td>
+                        <td colspan="3">Use Load Employees to load employees for the selected pay group.</td>
                     </tr>
                 </tbody>
             </table>
         </div>
-        <div class="transaction-workspace-side-toolbar">
-            <button type="button" class="btn btn-sm btn-success" id="btnSaveSelection">Save</button>
-            <button type="button" class="btn btn-sm btn-outline-primary" id="btnLoadSelection">Load</button>
-            <button type="button" class="btn btn-sm btn-outline-warning" id="btnClearSelection">Clear</button>
-            <button type="button" class="btn btn-sm btn-outline-dark" id="btnCloseWorkspace">Close</button>
-        </div>
     </div>
-</section>
+</aside>

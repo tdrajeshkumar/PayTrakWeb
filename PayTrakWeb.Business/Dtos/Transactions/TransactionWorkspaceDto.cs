@@ -21,4 +21,12 @@ public sealed class TransactionWorkspaceDto
     public int DirtyRowCount { get; set; }
 
     public string GridStateSnapshotJson { get; set; } = "{}";
+
+    public string WorkflowMode { get; set; } = string.Empty;
+
+    public bool SupportsInlineEditing { get; set; }
+
+    public bool SupportsImportWorkflow { get; set; }
+
+    public bool SupportsDirectPersistence { get; set; }
 }

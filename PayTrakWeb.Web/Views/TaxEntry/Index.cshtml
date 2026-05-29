@@ -1,0 +1,158 @@
+@model PayTrakWeb.Web.ViewModels.Tax.TaxEntryWorkspaceViewModel
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = Model.Title;
+    var rows = Model.Components.Count == 0
+        ? Array.Empty<PayTrakWeb.Web.ViewModels.Tax.TaxEntryComponentValueViewModel>()
+        : Model.Components.OrderBy(component => component.DisplayOrder).ToArray();
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/transaction-workspace.css" asp-append-version="true" />
+}
+
+<div class="transaction-shell import-shell declaration-workspace"
+     data-employee-url="@Url.Action("Employees", "TaxEntry")">
+    <div class="transaction-header-card">
+        <div>
+            <p class="transaction-eyebrow">@Model.Section</p>
+            <h1 class="transaction-title">@Model.Title</h1>
+        </div>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(Model.StatusMessage))
+    {
+        <div class="alert alert-success mt-3">@Model.StatusMessage</div>
+    }
+    @if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
+    {
+        <div class="alert alert-danger mt-3">@Model.ErrorMessage</div>
+    }
+
+    <section class="transaction-workspace-card transaction-workspace-filter-card mt-3">
+        <header class="transaction-workspace-card-header">
+            <h2>Workspace Filters</h2>
+        </header>
+        <div class="transaction-workspace-filter-grid transaction-workspace-filter-grid-stacked declaration-filter-grid">
+            <div>
+                <label class="transaction-workspace-filter-label" for="declarationPayGroupId">Pay Group</label>
+                <select class="form-select form-select-sm transaction-workspace-filter-control" id="declarationPayGroupId" name="payGroupId" form="taxEntryLoadForm">
+                    <option value="0">Select pay group</option>
+                    @foreach (var payGroup in Model.PayGroups)
+                    {
+                        <option value="@payGroup.Id" selected="@(payGroup.Id == Model.PayGroupId)">@payGroup.Name</option>
+                    }
+                </select>
+            </div>
+            <div>
+                <label class="transaction-workspace-filter-label" for="declarationEmployeeCode">Employee Code</label>
+                <input class="form-control form-control-sm transaction-workspace-filter-control" id="declarationEmployeeCode" name="employeeCode" value="@Model.EmployeeCode" form="taxEntryLoadForm" />
+            </div>
+            <div>
+                <label class="transaction-workspace-filter-label" for="declarationEmployeeName">Employee Name</label>
+                <input class="form-control form-control-sm transaction-workspace-filter-control" id="declarationEmployeeName" value="@Model.EmployeeName" readonly />
+            </div>
+            <div>
+                <label class="transaction-workspace-filter-label" for="taxFinancialYear">FY Year</label>
+                <select class="form-select form-select-sm transaction-workspace-filter-control" id="taxFinancialYear" name="financialYear" form="taxEntryLoadForm">
+                    @foreach (var year in Model.FinancialYears)
+                    {
+                        <option value="@year" selected="@(year == Model.FinancialYear)">@year-@(year + 1)</option>
+                    }
+                </select>
+            </div>
+            <div class="declaration-filter-actions">
+                <form id="taxEntryLoadForm" method="get" asp-action="Index"></form>
+                <button class="btn btn-outline-primary declaration-select-employee-button" type="button" id="btnOpenDeclarationEmployeeDrawer">Select Employees</button>
+                <button class="btn btn-success" type="submit" form="taxEntryLoadForm">Get Data</button>
+                <a class="btn btn-outline-secondary" asp-action="Index">Clear</a>
+            </div>
+        </div>
+    </section>
+
+    <form method="post" asp-action="Save">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="PayGroupId" value="@Model.PayGroupId" />
+        <input type="hidden" name="EmployeeCode" value="@Model.EmployeeCode" />
+        <input type="hidden" name="FinancialYear" value="@Model.FinancialYear" />
+
+        <section class="transaction-workspace-card mt-3">
+            <header class="transaction-workspace-card-header transaction-workspace-detail-header">
+                <h2>Tax Declaration / Proof Grid</h2>
+                <div class="transaction-workspace-grid-summary-inline">
+                    <label class="transaction-workspace-filter-label mb-0" for="taxTdsLocation">TDS Location</label>
+                    <select class="form-select form-select-sm transaction-workspace-filter-control" id="taxTdsLocation" name="TdsLocation">
+                        <option value="">Select TDS location</option>
+                        @foreach (var location in Model.TdsLocations)
+                        {
+                            <option value="@location.Name" selected="@(string.Equals(location.Name, Model.TdsLocation, StringComparison.OrdinalIgnoreCase))">@location.Name</option>
+                        }
+                    </select>
+                </div>
+            </header>
+            <div class="transaction-workspace-grid-shell declaration-grid-shell">
+                <table class="transaction-workspace-grid declaration-grid declaration-rent-grid" id="taxEntryTable">
+                    <thead>
+                        <tr>
+                            <th>Component</th>
+                            <th class="text-end">Declared</th>
+                            <th class="text-end">Proof</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (rows.Length == 0)
+                        {
+                            <tr>
+                                <td colspan="3" class="text-center text-muted">Load an employee to view tax components.</td>
+                            </tr>
+                        }
+                        else
+                        {
+                            for (var index = 0; index < rows.Length; index++)
+                            {
+                                <tr>
+                                    <th>
+                                        @rows[index].ComponentName
+                                        <input type="hidden" name="Components[@index].ColumnKey" value="@rows[index].ColumnKey" />
+                                        <input type="hidden" name="Components[@index].ComponentName" value="@rows[index].ComponentName" />
+                                        <input type="hidden" name="Components[@index].DisplayOrder" value="@rows[index].DisplayOrder" />
+                                    </th>
+                                    <td>
+                                        <input class="form-control form-control-sm text-end declaration-amount-input"
+                                               type="number"
+                                               step="0.01"
+                                               min="0"
+                                               name="Components[@index].DeclaredAmount"
+                                               value="@rows[index].DeclaredAmount.ToString("0.##")" />
+                                    </td>
+                                    <td>
+                                        <input class="form-control form-control-sm text-end declaration-amount-input"
+                                               type="number"
+                                               step="0.01"
+                                               min="0"
+                                               name="Components[@index].ProofAmount"
+                                               value="@rows[index].ProofAmount.ToString("0.##")" />
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+            <div class="transaction-workspace-toolbar p-3 pt-2">
+                <button class="btn btn-success"
+                        type="submit"
+                        @(Model.PayGroupId > 0 && !string.IsNullOrWhiteSpace(Model.EmployeeCode) ? null : "disabled")>
+                    Save Tax Entry
+                </button>
+            </div>
+        </section>
+    </form>
+
+    <div class="transaction-workspace-employee-drawer-backdrop" id="declarationEmployeeDrawerBackdrop" hidden></div>
+    @await Html.PartialAsync("_DeclarationEmployeeDrawer")
+</div>
+
+@section Scripts {
+    <script src="~/js/declaration-workspace.js" asp-append-version="true"></script>
+}

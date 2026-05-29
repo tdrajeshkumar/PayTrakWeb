@@ -1,0 +1,216 @@
+@using PayTrakWeb.Business.Adjustments.Models
+@model PayTrakWeb.Web.ViewModels.Adjustments.Workspace.AdjustmentWorkspaceViewModel
+@{
+    Layout = "_Layout";
+}
+
+<div class="transaction-shell import-shell">
+    <div class="transaction-header-card">
+        <div>
+            <p class="transaction-eyebrow">Adjustments</p>
+            <h1 class="transaction-title">@Model.Title</h1>
+            <p class="transaction-subtitle">Review committed adjustments as an operational correction ledger, then branch into controlled manual or import-driven workflows when a new correction is needed.</p>
+        </div>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(Model.StatusMessage))
+    {
+        <div class="alert alert-success mt-3">@Model.StatusMessage</div>
+    }
+
+    @if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
+    {
+        <div class="alert alert-danger mt-3">@Model.ErrorMessage</div>
+    }
+
+    <section class="transaction-panel mt-4">
+        <header class="transaction-panel-header">
+            <h2>Ledger Filters</h2>
+        </header>
+        <div class="transaction-panel-body">
+            <form method="get" asp-action="Index" asp-route-workspaceKey="@Model.WorkspaceKey" class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label" asp-for="Filter.PayGroupId">Pay Group</label>
+                    <select class="form-select" asp-for="Filter.PayGroupId">
+                        <option value="0">Select pay group</option>
+                        @foreach (var payGroup in Model.PayGroups)
+                        {
+                            <option value="@payGroup.Id">@payGroup.Name</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label" asp-for="Filter.WageMonth">Month</label>
+                    <input class="form-control" asp-for="Filter.WageMonth" type="number" min="1" max="12" />
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label" asp-for="Filter.WageYear">Year</label>
+                    <input class="form-control" asp-for="Filter.WageYear" type="number" min="2000" max="2100" />
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label" asp-for="Filter.EmployeeCode">Employee</label>
+                    <input class="form-control" asp-for="Filter.EmployeeCode" />
+                </div>
+                <div class="col-md-1">
+                    <label class="form-label" asp-for="Filter.ComponentCode">Component</label>
+                    <input class="form-control" asp-for="Filter.ComponentCode" />
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label" asp-for="Filter.SourceType">Source</label>
+                    <select class="form-select" asp-for="Filter.SourceType">
+                        <option value="">All</option>
+                        <option value="@AdjustmentSourceType.Manual">Manual</option>
+                        <option value="@AdjustmentSourceType.Import">Import</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label" asp-for="Filter.PageSize">Page Size</label>
+                    <select class="form-select" asp-for="Filter.PageSize">
+                        <option>25</option>
+                        <option selected="@(Model.Filter.PageSize == 50)">50</option>
+                        <option>100</option>
+                    </select>
+                </div>
+                <div class="col-md-10 d-flex align-items-end gap-2">
+                    <button class="btn btn-primary" type="submit">Load Ledger</button>
+                    <a class="btn btn-outline-secondary" asp-action="Create" asp-route-workspaceKey="@Model.WorkspaceKey" asp-route-payGroupId="@Model.Filter.PayGroupId" asp-route-wageMonth="@Model.Filter.WageMonth" asp-route-wageYear="@Model.Filter.WageYear">Create Manual Adjustment</a>
+                    <a class="btn btn-outline-secondary" href="/Imports/AdjustmentImport/@Model.ImportRouteKey">Open Import Workflow</a>
+                    @if (Model.Filter.PayGroupId > 0 && !string.IsNullOrWhiteSpace(Model.Filter.EmployeeCode))
+                    {
+                        <a class="btn btn-outline-secondary"
+                           asp-action="History"
+                           asp-route-workspaceKey="@Model.WorkspaceKey"
+                           asp-route-payGroupId="@Model.Filter.PayGroupId"
+                           asp-route-employeeCode="@Model.Filter.EmployeeCode">Employee History</a>
+                    }
+                </div>
+            </form>
+        </div>
+    </section>
+
+    @if (Model.Filter.PayGroupId > 0)
+    {
+        <section class="row g-3 mt-1">
+            <div class="col-md-4">
+                <div class="transaction-panel h-100">
+                    <div class="transaction-panel-body">
+                        <div class="small text-muted">Total Ledger Rows</div>
+                        <div class="fs-3 fw-semibold">@Model.Summary.TotalRows</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="transaction-panel h-100">
+                    <div class="transaction-panel-body">
+                        <div class="small text-muted">Manual Provenance</div>
+                        <div class="fs-3 fw-semibold">@Model.Summary.ManualRows</div>
+                        <div class="small text-muted">Amount @Model.Summary.ManualAmountTotal.ToString("0.00")</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="transaction-panel h-100">
+                    <div class="transaction-panel-body">
+                        <div class="small text-muted">Import Provenance</div>
+                        <div class="fs-3 fw-semibold">@Model.Summary.ImportRows</div>
+                        <div class="small text-muted">Amount @Model.Summary.ImportAmountTotal.ToString("0.00")</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    }
+
+    <section class="transaction-panel mt-4">
+        <header class="transaction-panel-header">
+            <h2>Operational Ledger</h2>
+            <span class="small text-muted">@Model.TotalRows total rows</span>
+        </header>
+        <div class="transaction-panel-body">
+            @if (Model.Rows.Count == 0)
+            {
+                <p class="text-muted mb-0">No committed adjustments match the current filter.</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle">
+                        <thead>
+                            <tr>
+                                <th>Employee</th>
+                                <th>Component</th>
+                                <th class="text-end">Amount</th>
+                                <th>Source</th>
+                                <th>Created By</th>
+                                <th>Created On</th>
+                                <th>Remarks</th>
+                                <th>History</th>
+                                <th>Conflict</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var row in Model.Rows)
+                            {
+                                <tr>
+                                    <td>
+                                        <div class="fw-semibold">@row.EmployeeCode</div>
+                                        <div class="small text-muted">@row.EmployeeName</div>
+                                    </td>
+                                    <td>
+                                        <div class="fw-semibold">@row.ComponentCode</div>
+                                        <div class="small text-muted">@row.ComponentName</div>
+                                    </td>
+                                    <td class="text-end">@row.Amount.ToString("0.00")</td>
+                                    <td>@row.SourceType</td>
+                                    <td>@row.CreatedBy</td>
+                                    <td>@row.CreatedOn.ToLocalTime().ToString("dd MMM yyyy HH:mm")</td>
+                                    <td>@(string.IsNullOrWhiteSpace(row.Remarks) ? "-" : row.Remarks)</td>
+                                    <td>
+                                        <a class="btn btn-link btn-sm p-0"
+                                           asp-action="History"
+                                           asp-route-workspaceKey="@Model.WorkspaceKey"
+                                           asp-route-payGroupId="@Model.Filter.PayGroupId"
+                                           asp-route-employeeCode="@row.EmployeeCode">View</a>
+                                    </td>
+                                    <td>
+                                        @if (row.HasConflict)
+                                        {
+                                            <span class="text-danger">@row.ConflictReason</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-success">Clear</span>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+                @if (Model.TotalPages > 1)
+                {
+                    <nav class="mt-3" aria-label="Ledger pagination">
+                        <ul class="pagination pagination-sm mb-0">
+                            @for (var pageIndex = 1; pageIndex <= Model.TotalPages; pageIndex++)
+                            {
+                                <li class="page-item @(pageIndex == Model.Filter.PageNumber ? "active" : string.Empty)">
+                                    <a class="page-link"
+                                       asp-action="Index"
+                                       asp-route-workspaceKey="@Model.WorkspaceKey"
+                                       asp-route-PayGroupId="@Model.Filter.PayGroupId"
+                                       asp-route-WageMonth="@Model.Filter.WageMonth"
+                                       asp-route-WageYear="@Model.Filter.WageYear"
+                                       asp-route-EmployeeCode="@Model.Filter.EmployeeCode"
+                                       asp-route-ComponentCode="@Model.Filter.ComponentCode"
+                                       asp-route-SourceType="@Model.Filter.SourceType"
+                                       asp-route-PageNumber="@pageIndex"
+                                       asp-route-PageSize="@Model.Filter.PageSize">@pageIndex</a>
+                                </li>
+                            }
+                        </ul>
+                    </nav>
+                }
+            }
+        </div>
+    </section>
+</div>

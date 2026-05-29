@@ -15,6 +15,7 @@
         var hideNavigation = (ViewData["HideNavigation"] as bool?) == true;
         var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? string.Empty;
         var currentAction = ViewContext.RouteData.Values["action"]?.ToString() ?? string.Empty;
+        var navigationSection = ViewData["NavigationSection"]?.ToString() ?? string.Empty;
 
         bool IsCurrent(string controller, string action)
             => string.Equals(currentController, controller, StringComparison.OrdinalIgnoreCase)
@@ -23,15 +24,51 @@
         bool IsCurrentController(string controller)
             => string.Equals(currentController, controller, StringComparison.OrdinalIgnoreCase);
 
+        bool IsNavigationSection(string section)
+            => string.Equals(navigationSection, section, StringComparison.OrdinalIgnoreCase);
+
+        bool QueryEquals(string key, string expectedValue)
+            => string.Equals(Context.Request.Query[key].ToString(), expectedValue, StringComparison.OrdinalIgnoreCase);
+
+        var suppressMasterSelection = IsNavigationSection("Utilities");
+        var suppressTransactionSelection = IsNavigationSection("Import") || IsNavigationSection("Utilities");
+
         var isSetupOpen =
             IsCurrentController("Setup")
             || IsCurrentController("Slab")
             || IsCurrentController("PayGroup")
             || IsCurrentController("ComponentMaster");
 
-        var isMastersOpen = IsCurrentController("Masters") || IsCurrentController("Employees") || IsCurrentController("SalaryDetail");
-        var isTransactionsOpen = IsCurrentController("Transactions") || IsCurrentController("TransactionWorkspace");
-        var isProcessingOpen = IsCurrentController("Processing");
+        var isMastersOpen = (IsCurrentController("Masters") || IsCurrentController("Employees") || IsCurrentController("SalaryDetail"))
+            && !IsNavigationSection("Utilities");
+        var isTransactionsOpen = IsNavigationSection("Transactions")
+            || (IsCurrentController("Transactions")
+                || IsCurrentController("TransactionWorkspace")
+                || IsCurrentController("SalaryWorkspace")
+                || IsCurrentController("EmployeeFinancialTrack")
+                || IsCurrentController("TaxEntry")
+                || IsCurrentController("LeaveEntry")
+                || IsCurrentController("LicDetails")
+                || IsCurrentController("RentReceipt"))
+               && !IsNavigationSection("Import");
+        var isProcessingOpen = IsCurrentController("Processing") || IsCurrentController("ConfirmProcess") || IsCurrentController("RevokeProcess");
+        var isImportOpen = IsNavigationSection("Import")
+            || IsCurrent("Menu", "Import")
+            || IsCurrentController("Import")
+            || IsCurrentController("MasterImport")
+            || IsCurrentController("AdjustmentImport")
+            || IsCurrentController("PairedImport")
+            || IsCurrentController("EmployeeImport");
+        var isUtilitiesOpen = IsNavigationSection("Utilities")
+            || IsCurrent("Menu", "Utilities")
+            || IsCurrentController("UtilitiesOperational")
+            || IsCurrentController("UtilitiesCopyComponent")
+            || IsCurrentController("UtilitiesPaySheetHeader")
+            || IsCurrentController("UtilitiesMailEmployees");
+        var isReportsOpen = IsNavigationSection("Reports")
+            || (IsCurrent("Menu", "Reports") || IsCurrentController("ReportsDocument"))
+               && !IsNavigationSection("Import")
+               && !IsNavigationSection("Utilities");
     }
 
     @if (!hideNavigation)
@@ -60,36 +97,75 @@
                         <li class="sidebar-item sidebar-group @(isMastersOpen ? "is-open is-active" : string.Empty)">
                             <button type="button" class="sidebar-link">Masters</button>
                             <ul class="sidebar-submenu">
-                                <li class="@((IsCurrent("Masters", "SalaryDetails") || IsCurrent("SalaryDetail", "FixedEarning")) ? "is-active" : string.Empty)"><a asp-controller="SalaryDetail" asp-action="FixedEarning" class="@((IsCurrent("Masters", "SalaryDetails") || IsCurrent("SalaryDetail", "FixedEarning")) ? "is-active" : string.Empty)">Salary Details - Fixed Earnings</a></li>
-                                <li class="@(IsCurrent("SalaryDetail", "FixedDeduction") ? "is-active" : string.Empty)"><a asp-controller="SalaryDetail" asp-action="FixedDeduction" class="@(IsCurrent("SalaryDetail", "FixedDeduction") ? "is-active" : string.Empty)">Salary Details - Fixed Deductions</a></li>
-                                <li class="@(IsCurrent("SalaryDetail", "FixedOther") ? "is-active" : string.Empty)"><a asp-controller="SalaryDetail" asp-action="FixedOther" class="@(IsCurrent("SalaryDetail", "FixedOther") ? "is-active" : string.Empty)">Salary Details - Fixed Others</a></li>
+                                <li class="@(!suppressMasterSelection && (IsCurrent("Masters", "SalaryDetails") || IsCurrent("SalaryDetail", "FixedEarning")) ? "is-active" : string.Empty)"><a asp-controller="SalaryDetail" asp-action="FixedEarning" class="@(!suppressMasterSelection && (IsCurrent("Masters", "SalaryDetails") || IsCurrent("SalaryDetail", "FixedEarning")) ? "is-active" : string.Empty)">Salary Details - Fixed Earnings</a></li>
+                                <li class="@(!suppressMasterSelection && IsCurrent("SalaryDetail", "FixedDeduction") ? "is-active" : string.Empty)"><a asp-controller="SalaryDetail" asp-action="FixedDeduction" class="@(!suppressMasterSelection && IsCurrent("SalaryDetail", "FixedDeduction") ? "is-active" : string.Empty)">Salary Details - Fixed Deductions</a></li>
+                                <li class="@(!suppressMasterSelection && IsCurrent("SalaryDetail", "FixedOther") ? "is-active" : string.Empty)"><a asp-controller="SalaryDetail" asp-action="FixedOther" class="@(!suppressMasterSelection && IsCurrent("SalaryDetail", "FixedOther") ? "is-active" : string.Empty)">Salary Details - Fixed Others</a></li>
                                 <li class="@(IsCurrent("Employees", "Index") ? "is-active" : string.Empty)"><a asp-controller="Employees" asp-action="Index" class="@(IsCurrent("Employees", "Index") ? "is-active" : string.Empty)">Employee Details</a></li>
                             </ul>
                         </li>
                         <li class="sidebar-item sidebar-group @(isTransactionsOpen ? "is-open is-active" : string.Empty)">
                             <button type="button" class="sidebar-link">Transactions</button>
                             <ul class="sidebar-submenu">
-                                <li class="@((IsCurrentController("TransactionWorkspace") && Context.Request.Query["moduleType"] == "1") ? "is-active" : string.Empty)"><a asp-controller="TransactionWorkspace" asp-action="Index" asp-route-moduleType="1" class="@((IsCurrentController("TransactionWorkspace") && Context.Request.Query["moduleType"] == "1") ? "is-active" : string.Empty)">Salary Details - Variable Earnings</a></li>
-                                <li class="@((IsCurrentController("TransactionWorkspace") && Context.Request.Query["moduleType"] == "2") ? "is-active" : string.Empty)"><a asp-controller="TransactionWorkspace" asp-action="Index" asp-route-moduleType="2" class="@((IsCurrentController("TransactionWorkspace") && Context.Request.Query["moduleType"] == "2") ? "is-active" : string.Empty)">Salary Details - Variable Deductions</a></li>
-                                <li class="@((IsCurrentController("TransactionWorkspace") && Context.Request.Query["moduleType"] == "3") ? "is-active" : string.Empty)"><a asp-controller="TransactionWorkspace" asp-action="Index" asp-route-moduleType="3" class="@((IsCurrentController("TransactionWorkspace") && Context.Request.Query["moduleType"] == "3") ? "is-active" : string.Empty)">Salary Details - Variable Others</a></li>
-                                <li class="@((IsCurrentController("TransactionWorkspace") && Context.Request.Query["moduleType"] == "4") ? "is-active" : string.Empty)"><a asp-controller="TransactionWorkspace" asp-action="Index" asp-route-moduleType="4" class="@((IsCurrentController("TransactionWorkspace") && Context.Request.Query["moduleType"] == "4") ? "is-active" : string.Empty)">Adjustment Entry - Earnings</a></li>
-                                <li class="@((IsCurrentController("TransactionWorkspace") && Context.Request.Query["moduleType"] == "5") ? "is-active" : string.Empty)"><a asp-controller="TransactionWorkspace" asp-action="Index" asp-route-moduleType="5" class="@((IsCurrentController("TransactionWorkspace") && Context.Request.Query["moduleType"] == "5") ? "is-active" : string.Empty)">Adjustment Entry - Deductions</a></li>
-                                <li class="@((IsCurrentController("TransactionWorkspace") && Context.Request.Query["moduleType"] == "6") ? "is-active" : string.Empty)"><a asp-controller="TransactionWorkspace" asp-action="Index" asp-route-moduleType="6" class="@((IsCurrentController("TransactionWorkspace") && Context.Request.Query["moduleType"] == "6") ? "is-active" : string.Empty)">Adjustment Entry - Others</a></li>
+                                <li class="@(!suppressTransactionSelection && IsCurrentController("SalaryWorkspace") ? "is-active" : string.Empty)"><a asp-controller="SalaryWorkspace" asp-action="Index" class="@(!suppressTransactionSelection && IsCurrentController("SalaryWorkspace") ? "is-active" : string.Empty)">Salary Workspace</a></li>
+                                <li class="@(!suppressTransactionSelection && IsCurrentController("EmployeeFinancialTrack") ? "is-active" : string.Empty)"><a asp-controller="EmployeeFinancialTrack" asp-action="Index" class="@(!suppressTransactionSelection && IsCurrentController("EmployeeFinancialTrack") ? "is-active" : string.Empty)">Employee Financial Track</a></li>
+                                <li class="@(!suppressTransactionSelection && IsCurrentController("TransactionWorkspace") && QueryEquals("moduleType", "1") ? "is-active" : string.Empty)"><a asp-controller="TransactionWorkspace" asp-action="Index" asp-route-moduleType="1" class="@(!suppressTransactionSelection && IsCurrentController("TransactionWorkspace") && QueryEquals("moduleType", "1") ? "is-active" : string.Empty)">Salary Details - Variable Earnings</a></li>
+                                <li class="@(!suppressTransactionSelection && IsCurrentController("TransactionWorkspace") && QueryEquals("moduleType", "2") ? "is-active" : string.Empty)"><a asp-controller="TransactionWorkspace" asp-action="Index" asp-route-moduleType="2" class="@(!suppressTransactionSelection && IsCurrentController("TransactionWorkspace") && QueryEquals("moduleType", "2") ? "is-active" : string.Empty)">Salary Details - Variable Deductions</a></li>
+                                <li class="@(!suppressTransactionSelection && IsCurrentController("TransactionWorkspace") && QueryEquals("moduleType", "3") ? "is-active" : string.Empty)"><a asp-controller="TransactionWorkspace" asp-action="Index" asp-route-moduleType="3" class="@(!suppressTransactionSelection && IsCurrentController("TransactionWorkspace") && QueryEquals("moduleType", "3") ? "is-active" : string.Empty)">Salary Details - Variable Others</a></li>
+                                <li class="@(!suppressTransactionSelection && IsCurrentController("TransactionWorkspace") && QueryEquals("moduleType", "4") ? "is-active" : string.Empty)"><a asp-controller="TransactionWorkspace" asp-action="Index" asp-route-moduleType="4" class="@(!suppressTransactionSelection && IsCurrentController("TransactionWorkspace") && QueryEquals("moduleType", "4") ? "is-active" : string.Empty)">Adjustment Entry - Earnings</a></li>
+                                <li class="@(!suppressTransactionSelection && IsCurrentController("TransactionWorkspace") && QueryEquals("moduleType", "5") ? "is-active" : string.Empty)"><a asp-controller="TransactionWorkspace" asp-action="Index" asp-route-moduleType="5" class="@(!suppressTransactionSelection && IsCurrentController("TransactionWorkspace") && QueryEquals("moduleType", "5") ? "is-active" : string.Empty)">Adjustment Entry - Deductions</a></li>
+                                <li class="@(!suppressTransactionSelection && IsCurrentController("TransactionWorkspace") && QueryEquals("moduleType", "6") ? "is-active" : string.Empty)"><a asp-controller="TransactionWorkspace" asp-action="Index" asp-route-moduleType="6" class="@(!suppressTransactionSelection && IsCurrentController("TransactionWorkspace") && QueryEquals("moduleType", "6") ? "is-active" : string.Empty)">Adjustment Entry - Others</a></li>
+                                <li class="@(!suppressTransactionSelection && IsCurrentController("TaxEntry") ? "is-active" : string.Empty)"><a asp-controller="TaxEntry" asp-action="Index" class="@(!suppressTransactionSelection && IsCurrentController("TaxEntry") ? "is-active" : string.Empty)">Tax Entry</a></li>
+                                <li class="@(!suppressTransactionSelection && IsCurrentController("TransactionWorkspace") && QueryEquals("moduleType", "8") ? "is-active" : string.Empty)"><a asp-controller="TransactionWorkspace" asp-action="Index" asp-route-moduleType="8" class="@(!suppressTransactionSelection && IsCurrentController("TransactionWorkspace") && QueryEquals("moduleType", "8") ? "is-active" : string.Empty)">Tax Adjustment Entry</a></li>
+                                <li class="@(!suppressTransactionSelection && IsCurrentController("LeaveEntry") ? "is-active" : string.Empty)"><a asp-controller="LeaveEntry" asp-action="Index" class="@(!suppressTransactionSelection && IsCurrentController("LeaveEntry") ? "is-active" : string.Empty)">Leave Entry</a></li>
+                                <li class="@(!suppressTransactionSelection && IsCurrentController("LicDetails") ? "is-active" : string.Empty)"><a asp-controller="LicDetails" asp-action="Index" class="@(!suppressTransactionSelection && IsCurrentController("LicDetails") ? "is-active" : string.Empty)">LIC Details</a></li>
+                                <li class="@(!suppressTransactionSelection && IsCurrentController("RentReceipt") ? "is-active" : string.Empty)"><a asp-controller="RentReceipt" asp-action="Index" class="@(!suppressTransactionSelection && IsCurrentController("RentReceipt") ? "is-active" : string.Empty)">Rent Receipt</a></li>
                             </ul>
                         </li>
                         <li class="sidebar-item sidebar-group @(isProcessingOpen ? "is-open is-active" : string.Empty)">
                             <button type="button" class="sidebar-link">Processing</button>
                             <ul class="sidebar-submenu">
                                 <li class="@(IsCurrent("Processing", "Process") ? "is-active" : string.Empty)"><a asp-controller="Processing" asp-action="Process" class="@(IsCurrent("Processing", "Process") ? "is-active" : string.Empty)">Process</a></li>
-                                <li class="@(IsCurrent("Processing", "ConfirmProcess") ? "is-active" : string.Empty)"><a asp-controller="Processing" asp-action="ConfirmProcess" class="@(IsCurrent("Processing", "ConfirmProcess") ? "is-active" : string.Empty)">Confirm Process</a></li>
-                                <li class="@(IsCurrent("Processing", "RevokeProcess") ? "is-active" : string.Empty)"><a asp-controller="Processing" asp-action="RevokeProcess" class="@(IsCurrent("Processing", "RevokeProcess") ? "is-active" : string.Empty)">Revoke Process</a></li>
+                                <li class="@(IsCurrentController("ConfirmProcess") ? "is-active" : string.Empty)"><a asp-controller="ConfirmProcess" asp-action="Index" class="@(IsCurrentController("ConfirmProcess") ? "is-active" : string.Empty)">Confirm Process</a></li>
+                                <li class="@(IsCurrentController("RevokeProcess") ? "is-active" : string.Empty)"><a asp-controller="RevokeProcess" asp-action="Index" class="@(IsCurrentController("RevokeProcess") ? "is-active" : string.Empty)">Reopen Payroll Period</a></li>
                             </ul>
                         </li>
-                        <li class="sidebar-item @(IsCurrent("Menu", "Import") ? "is-active" : string.Empty)"><a asp-controller="Menu" asp-action="Import" class="@(IsCurrent("Menu", "Import") ? "is-active" : string.Empty)">Import</a></li>
-                        <li class="sidebar-item @(IsCurrent("Menu", "Utilities") ? "is-active" : string.Empty)"><a asp-controller="Menu" asp-action="Utilities" class="@(IsCurrent("Menu", "Utilities") ? "is-active" : string.Empty)">Utilities</a></li>
+                        <li class="sidebar-item sidebar-group @(isImportOpen ? "is-open is-active" : string.Empty)">
+                            <button type="button" class="sidebar-link">Import</button>
+                            <ul class="sidebar-submenu">
+                                <li class="@(IsCurrentController("MasterImport") ? "is-active" : string.Empty)"><a asp-controller="MasterImport" asp-action="Index" class="@(IsCurrentController("MasterImport") ? "is-active" : string.Empty)">Master Import</a></li>
+                                <li class="@(IsCurrentController("Import") ? "is-active" : string.Empty)"><a asp-controller="Import" asp-action="Index" class="@(IsCurrentController("Import") ? "is-active" : string.Empty)">Fixed Salary Import</a></li>
+                                <li class="@((IsCurrentController("TransactionWorkspace") && QueryEquals("moduleType", "1") && QueryEquals("importMode", "true")) ? "is-active" : string.Empty)"><a asp-controller="TransactionWorkspace" asp-action="Import" asp-route-moduleType="1" class="@((IsCurrentController("TransactionWorkspace") && QueryEquals("moduleType", "1") && QueryEquals("importMode", "true")) ? "is-active" : string.Empty)">Variable Salary - Earning</a></li>
+                                <li class="@((IsCurrentController("TransactionWorkspace") && QueryEquals("moduleType", "2") && QueryEquals("importMode", "true")) ? "is-active" : string.Empty)"><a asp-controller="TransactionWorkspace" asp-action="Import" asp-route-moduleType="2" class="@((IsCurrentController("TransactionWorkspace") && QueryEquals("moduleType", "2") && QueryEquals("importMode", "true")) ? "is-active" : string.Empty)">Variable Salary - Deduction</a></li>
+                                <li class="@((IsCurrentController("TransactionWorkspace") && QueryEquals("moduleType", "3") && QueryEquals("importMode", "true")) ? "is-active" : string.Empty)"><a asp-controller="TransactionWorkspace" asp-action="Import" asp-route-moduleType="3" class="@((IsCurrentController("TransactionWorkspace") && QueryEquals("moduleType", "3") && QueryEquals("importMode", "true")) ? "is-active" : string.Empty)">Variable Salary - Others</a></li>
+                                <li class="@(IsCurrentController("PairedImport") && Context.Request.RouteValues["importType"]?.ToString() == "TaxDeclaration" ? "is-active" : string.Empty)"><a asp-controller="PairedImport" asp-action="Index" asp-route-importType="TaxDeclaration" class="@(IsCurrentController("PairedImport") && Context.Request.RouteValues["importType"]?.ToString() == "TaxDeclaration" ? "is-active" : string.Empty)">Tax Declaration</a></li>
+                                <li class="@(IsCurrentController("PairedImport") && Context.Request.RouteValues["importType"]?.ToString() == "TaxProof" ? "is-active" : string.Empty)"><a asp-controller="PairedImport" asp-action="Index" asp-route-importType="TaxProof" class="@(IsCurrentController("PairedImport") && Context.Request.RouteValues["importType"]?.ToString() == "TaxProof" ? "is-active" : string.Empty)">Tax Proof</a></li>
+                                <li class="@(IsCurrentController("PairedImport") && Context.Request.RouteValues["importType"]?.ToString() == "RentDeclaration" ? "is-active" : string.Empty)"><a asp-controller="PairedImport" asp-action="Index" asp-route-importType="RentDeclaration" class="@(IsCurrentController("PairedImport") && Context.Request.RouteValues["importType"]?.ToString() == "RentDeclaration" ? "is-active" : string.Empty)">Rent Declaration</a></li>
+                                <li class="@(IsCurrentController("PairedImport") && Context.Request.RouteValues["importType"]?.ToString() == "RentProof" ? "is-active" : string.Empty)"><a asp-controller="PairedImport" asp-action="Index" asp-route-importType="RentProof" class="@(IsCurrentController("PairedImport") && Context.Request.RouteValues["importType"]?.ToString() == "RentProof" ? "is-active" : string.Empty)">Rent Proof</a></li>
+                                <li class="@(IsCurrentController("EmployeeImport") && Context.Request.RouteValues["importType"]?.ToString() == "EmployeeOtherInformation" ? "is-active" : string.Empty)"><a asp-controller="EmployeeImport" asp-action="Index" asp-route-importType="EmployeeOtherInformation" class="@(IsCurrentController("EmployeeImport") && Context.Request.RouteValues["importType"]?.ToString() == "EmployeeOtherInformation" ? "is-active" : string.Empty)">Employees Other Information</a></li>
+                                <li class="@((IsCurrentController("TransactionWorkspace") && QueryEquals("moduleType", "8") && QueryEquals("importMode", "true")) ? "is-active" : string.Empty)"><a asp-controller="TransactionWorkspace" asp-action="Import" asp-route-moduleType="8" class="@((IsCurrentController("TransactionWorkspace") && QueryEquals("moduleType", "8") && QueryEquals("importMode", "true")) ? "is-active" : string.Empty)">Tax Adjustment</a></li>
+                                <li class="@(IsCurrentController("AdjustmentImport") ? "is-active" : string.Empty)"><a asp-controller="AdjustmentImport" asp-action="Index" class="@(IsCurrentController("AdjustmentImport") ? "is-active" : string.Empty)">Salary Adjustment</a></li>
+                                <li class="@((IsCurrentController("ReportsDocument") && QueryEquals("navigationSection", "Import")) ? "is-active" : string.Empty)"><a asp-controller="ReportsDocument" asp-action="Form16" asp-route-navigationSection="Import" class="@((IsCurrentController("ReportsDocument") && QueryEquals("navigationSection", "Import")) ? "is-active" : string.Empty)">Form 16 Data</a></li>
+                            </ul>
+                        </li>
+                        <li class="sidebar-item sidebar-group @(isUtilitiesOpen ? "is-open is-active" : string.Empty)">
+                            <button type="button" class="sidebar-link">Utilities</button>
+                            <ul class="sidebar-submenu">
+                                <li class="@(IsCurrentController("UtilitiesCopyComponent") ? "is-active" : string.Empty)"><a asp-controller="UtilitiesCopyComponent" asp-action="Index" class="@(IsCurrentController("UtilitiesCopyComponent") ? "is-active" : string.Empty)">Copy Component</a></li>
+                                <li class="@((IsCurrent("UtilitiesOperational", "Index") || IsCurrent("UtilitiesOperational", "ViewSalaryData") || (IsNavigationSection("Utilities") && QueryEquals("utilitiesSurface", "SalaryData"))) ? "is-active" : string.Empty)"><a asp-controller="UtilitiesOperational" asp-action="ViewSalaryData" class="@((IsCurrent("UtilitiesOperational", "Index") || IsCurrent("UtilitiesOperational", "ViewSalaryData") || (IsNavigationSection("Utilities") && QueryEquals("utilitiesSurface", "SalaryData"))) ? "is-active" : string.Empty)">View Salary Data</a></li>
+                                <li class="@(IsCurrent("UtilitiesOperational", "ViewTaxData") ? "is-active" : string.Empty)"><a asp-controller="UtilitiesOperational" asp-action="ViewTaxData" class="@(IsCurrent("UtilitiesOperational", "ViewTaxData") ? "is-active" : string.Empty)">View Tax Data</a></li>
+                                <li class="@(IsCurrent("UtilitiesOperational", "ViewLog") ? "is-active" : string.Empty)"><a asp-controller="UtilitiesOperational" asp-action="ViewLog" class="@(IsCurrent("UtilitiesOperational", "ViewLog") ? "is-active" : string.Empty)">View Log</a></li>
+                                <li class="@(IsCurrentController("UtilitiesPaySheetHeader") ? "is-active" : string.Empty)"><a asp-controller="UtilitiesPaySheetHeader" asp-action="Index" class="@(IsCurrentController("UtilitiesPaySheetHeader") ? "is-active" : string.Empty)">Pay Sheet Header Setting</a></li>
+                                <li class="@(IsCurrentController("UtilitiesTaxSheetHeader") ? "is-active" : string.Empty)"><a asp-controller="UtilitiesTaxSheetHeader" asp-action="Index" class="@(IsCurrentController("UtilitiesTaxSheetHeader") ? "is-active" : string.Empty)">Tax Sheet Header Setting</a></li>
+                                <li class="@((IsCurrentController("ReportsDocument") && IsNavigationSection("Utilities") && (IsCurrent("ReportsDocument", "ReportBrowser") || IsCurrent("ReportsDocument", "Index"))) ? "is-active" : string.Empty)"><a asp-controller="UtilitiesOperational" asp-action="PaySheet" class="@((IsCurrentController("ReportsDocument") && IsNavigationSection("Utilities") && (IsCurrent("ReportsDocument", "ReportBrowser") || IsCurrent("ReportsDocument", "Index"))) ? "is-active" : string.Empty)">Pay Sheet</a></li>
+                                <li class="@(IsCurrentController("UtilitiesTaxSheet") ? "is-active" : string.Empty)"><a asp-controller="UtilitiesTaxSheet" asp-action="Index" class="@(IsCurrentController("UtilitiesTaxSheet") ? "is-active" : string.Empty)">Tax Sheet</a></li>
+                                <li class="@(IsCurrent("UtilitiesOperational", "PayReconciliation") ? "is-active" : string.Empty)"><a asp-controller="UtilitiesOperational" asp-action="PayReconciliation" class="@(IsCurrent("UtilitiesOperational", "PayReconciliation") ? "is-active" : string.Empty)">Pay Reconciliation Statement</a></li>
+                                <li class="@(IsCurrent("UtilitiesOperational", "TaxComponentTree") ? "is-active" : string.Empty)"><a asp-controller="UtilitiesOperational" asp-action="TaxComponentTree" class="@(IsCurrent("UtilitiesOperational", "TaxComponentTree") ? "is-active" : string.Empty)">Tax Component Tree</a></li>
+                                <li class="@(IsCurrentController("UtilitiesMailEmployees") ? "is-active" : string.Empty)"><a asp-controller="UtilitiesMailEmployees" asp-action="Index" class="@(IsCurrentController("UtilitiesMailEmployees") ? "is-active" : string.Empty)">Mail Employees</a></li>
+                            </ul>
+                        </li>
                         <li class="sidebar-item @(IsCurrent("Menu", "Invoice") ? "is-active" : string.Empty)"><a asp-controller="Menu" asp-action="Invoice" class="@(IsCurrent("Menu", "Invoice") ? "is-active" : string.Empty)">Invoice</a></li>
                         <li class="sidebar-item @(IsCurrent("Menu", "Statutory") ? "is-active" : string.Empty)"><a asp-controller="Menu" asp-action="Statutory" class="@(IsCurrent("Menu", "Statutory") ? "is-active" : string.Empty)">Statutory</a></li>
-                        <li class="sidebar-item @(IsCurrent("Menu", "Reports") ? "is-active" : string.Empty)"><a asp-controller="Menu" asp-action="Reports" class="@(IsCurrent("Menu", "Reports") ? "is-active" : string.Empty)">Reports</a></li>
+                        <li class="sidebar-item @(isReportsOpen ? "is-active" : string.Empty)"><a asp-controller="Menu" asp-action="Reports" class="@(isReportsOpen ? "is-active" : string.Empty)">Reports</a></li>
                         <li class="sidebar-item @(IsCurrent("Menu", "Window") ? "is-active" : string.Empty)"><a asp-controller="Menu" asp-action="Window" class="@(IsCurrent("Menu", "Window") ? "is-active" : string.Empty)">Window</a></li>
                     </ul>
                 </nav>

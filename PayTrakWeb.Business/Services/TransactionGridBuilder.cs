@@ -44,7 +44,7 @@ public sealed class TransactionGridBuilder : ITransactionGridBuilder
                 DataType = "string",
                 IsEditable = false,
                 DisplayOrder = 0,
-                Width = 160,
+                Width = 120,
                 ComponentCode = EmployeeCodeColumnKey,
                 ComponentTypeId = 0,
                 IsFrozen = true,

@@ -1,0 +1,132 @@
+@model PayTrakWeb.Web.ViewModels.LossOfPayLifecycle.LossOfPayLifecycleViewModel
+
+@{
+    ViewData["Title"] = Model.Title;
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/loss-of-pay-lifecycle.css" asp-append-version="true" />
+}
+
+<section class="lop-lifecycle-page">
+    <div class="lop-lifecycle-hero">
+        <div>
+            <span class="lop-lifecycle-eyebrow">@Model.Section</span>
+            <h1 class="lop-lifecycle-title">@Model.Title</h1>
+            <p class="lop-lifecycle-subtitle">@Model.Description</p>
+        </div>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
+    {
+        <div class="alert alert-danger">@Model.ErrorMessage</div>
+    }
+
+    <section class="lop-lifecycle-card">
+        <header class="lop-lifecycle-card-header">
+            <h2>Lifecycle Guardrail</h2>
+            <p>@Model.LifecycleNotice</p>
+        </header>
+    </section>
+
+    <section class="lop-lifecycle-card">
+        <header class="lop-lifecycle-card-header">
+            <h2>Operational Context</h2>
+        </header>
+        <form method="get" asp-action="@ViewContext.RouteData.Values["action"]" class="lop-lifecycle-filter-grid">
+            <div>
+                <label for="payGroupId">Pay Group</label>
+                <select id="payGroupId" name="payGroupId" class="form-select form-select-sm">
+                    <option value="0">Select pay group</option>
+                    @foreach (var payGroup in Model.PayGroups)
+                    {
+                        <option value="@payGroup.Id" selected="@(payGroup.Id == Model.PayGroupId)">@payGroup.Name</option>
+                    }
+                </select>
+            </div>
+            <div>
+                <label for="employeeCode">Employee Code</label>
+                <input id="employeeCode" name="employeeCode" value="@Model.EmployeeCode" class="form-control form-control-sm" placeholder="Optional" />
+            </div>
+            <div class="lop-lifecycle-filter-actions">
+                <button type="submit" class="btn btn-sm btn-primary">Load Candidates</button>
+                <a asp-action="@ViewContext.RouteData.Values["action"]" class="btn btn-sm btn-outline-secondary">Clear</a>
+            </div>
+        </form>
+
+        <div class="lop-lifecycle-metrics">
+            <article class="lop-lifecycle-metric">
+                <span>Execution Key</span>
+                <strong>@Model.Execution.ExecutionKey</strong>
+            </article>
+            <article class="lop-lifecycle-metric">
+                <span>Renderer</span>
+                <strong>@Model.Execution.Renderer</strong>
+            </article>
+            <article class="lop-lifecycle-metric">
+                <span>Distribution</span>
+                <strong>@Model.Execution.DistributionStrategy</strong>
+            </article>
+            <article class="lop-lifecycle-metric">
+                <span>Period</span>
+                <strong>@Model.Execution.ResolvedWageDateFrom to @Model.Execution.ResolvedWageDateTo</strong>
+            </article>
+        </div>
+    </section>
+
+    <section class="lop-lifecycle-card">
+        <header class="lop-lifecycle-card-header">
+            <h2>Candidate LOP Rows</h2>
+            <p>These rows are sourced from the existing LOP operating model. Use the current Leave / LOP workspace for maintenance until delete and repay persistence rules are implemented.</p>
+        </header>
+
+        <div class="table-responsive">
+            <table class="table table-sm align-middle">
+                <thead>
+                    <tr>
+                        <th>Employee</th>
+                        <th>Leave Type</th>
+                        <th>From</th>
+                        <th>To</th>
+                        <th class="text-end">Days</th>
+                        <th>Reason</th>
+                        <th>Status</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.Rows.Count == 0)
+                    {
+                        <tr>
+                            <td colspan="8" class="text-center text-muted">Select a pay group to review loss-of-pay lifecycle candidates.</td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var row in Model.Rows)
+                        {
+                            <tr>
+                                <td>
+                                    <div class="fw-semibold">@row.EmployeeCode</div>
+                                    <div class="small text-muted">@row.EmployeeName</div>
+                                </td>
+                                <td>@row.LeaveTypeName</td>
+                                <td>@row.FromDate.ToString("dd-MMM-yyyy")</td>
+                                <td>@row.ToDate.ToString("dd-MMM-yyyy")</td>
+                                <td class="text-end">@row.TotalDays.ToString("0.##")</td>
+                                <td>@row.Reason</td>
+                                <td><span class="badge text-bg-warning">@row.LifecycleStatus</span></td>
+                                <td>
+                                    @if (!string.IsNullOrWhiteSpace(row.WorkspaceUrl))
+                                    {
+                                        <a class="btn btn-sm btn-outline-primary" href="@row.WorkspaceUrl">Open Source Workspace</a>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+</section>

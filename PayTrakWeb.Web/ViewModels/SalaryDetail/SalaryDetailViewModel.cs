@@ -9,4 +9,8 @@ public sealed class SalaryDetailViewModel
     public string Title { get; set; } = string.Empty;
 
     public string Section { get; set; } = string.Empty;
+
+    public int InitialPayGroupId { get; set; }
+
+    public string NavigationSection { get; set; } = string.Empty;
 }

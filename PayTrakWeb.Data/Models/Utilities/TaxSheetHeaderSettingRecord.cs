@@ -1,0 +1,16 @@
+namespace PayTrakWeb.Data.Models.Utilities;
+
+public sealed class TaxSheetHeaderSettingRecord
+{
+    public string TaxColumnName { get; set; } = string.Empty;
+
+    public string ComponentType { get; set; } = string.Empty;
+
+    public decimal SequenceOrder { get; set; }
+
+    public bool TaxSheet { get; set; }
+
+    public bool OneTimeTax { get; set; }
+
+    public bool Arrear { get; set; }
+}
